@@ -13,6 +13,23 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.9 — Haruki's day, and sound `NEEDS TESTING`
+
+No new models. **NOT** ANDROID VERIFIED; nobody has listened to the sounds yet.
+
+- **NEW `NpcSchedule`** + `data/schedules/haruki.json`: yard at dawn, drying rack, north
+  lane, stream, hearth, bridge, porch, then home to sleep (22:30-05:40). Rain sends
+  Haruki under the eaves. Derived from the clock, so nothing is saved; after resting or
+  loading Haruki is already in place. `NpcRoaming` walks it.
+- Dialogue condition `doing`; greetings match the place. The quest tracker says where
+  Haruki is.
+- **House A's porch and steps are solid** (invisible collision over the drawn ones).
+  The hearth moved 0.7 m to keep the steps clear.
+- **NEW sound**: `Sound` (autoload), `Ambience` (wind, rain, crickets, birds, the stream
+  from its nearest point; muffled indoors), `Footsteps` (earth/wood, player and Haruki),
+  cooking, pickup, door and button sounds. "Sound volume" in the pause menu.
+- Every sound is synthesised by `tools/make_sounds.py`: no samples, no licences.
+
 ### Phase 2 M2.8 — Cooking, gifts, bag `NEEDS TESTING`
 
 No new models: the owner's clay pot in the central yard is the hearth.

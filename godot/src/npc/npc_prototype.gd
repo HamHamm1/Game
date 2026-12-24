@@ -57,8 +57,12 @@ var _face_target: Vector3 = Vector3.INF
 var _desired_yaw: float = 0.0
 var _walk_playing: bool = false
 var _talk_timer: float = 0.0
+var _straight: Vector3 = Vector3.INF   # set while walking a straight line, off the navmesh
 
 func _ready() -> void:
+	var steps := Footsteps.new()
+	steps.positional = true
+	add_child(steps)
 	_build_model()
 	_build_agent()
 	_build_collision()
@@ -139,8 +143,29 @@ func is_busy_talking() -> bool:
 func go_to(dest: Vector3) -> void:
 	if _state == State.TALKING or _agent == null:
 		return
+	_straight = Vector3.INF
 	_agent.target_position = dest
 	_state = State.ROAMING
+
+## Walk a short, known-clear line (up the porch steps) without the navmesh.
+func go_straight(dest: Vector3) -> void:
+	if _state == State.TALKING:
+		return
+	_straight = dest
+	_state = State.ROAMING
+
+## Indoors: not seen, not in the way, not to be talked to.
+func set_away(away: bool) -> void:
+	if away == is_away():
+		return
+	visible = not away
+	(get_node("BodyCollision") as CollisionShape3D).set_deferred("disabled", away)
+	halt(false)
+	if away:
+		_state = State.SLEEPING
+
+func is_away() -> bool:
+	return _state == State.SLEEPING
 
 ## Stop cleanly where it stands (IDLE/RESTING). `rest` marks a longer pause.
 func halt(rest: bool = false) -> void:
@@ -199,10 +224,23 @@ func clear_look() -> void:
 # --- per-frame movement -----------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	if is_away():
+		return
 	velocity.y = 0.0 if is_on_floor() else velocity.y - GRAVITY * delta
 
 	var moving := false
-	if _state == State.ROAMING and _agent != null:
+	if _state == State.ROAMING and _straight != Vector3.INF:
+		var line := _straight - global_position
+		line.y = 0.0
+		if line.length() < 0.15:
+			_arrive()
+		else:
+			var way := line.normalized()
+			velocity.x = way.x * walk_speed * 0.8
+			velocity.z = way.z * walk_speed * 0.8
+			_desired_yaw = heading_yaw(way)
+			moving = true
+	elif _state == State.ROAMING and _agent != null:
 		if _agent.is_navigation_finished():
 			_arrive()
 		else:

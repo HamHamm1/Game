@@ -62,6 +62,8 @@ func _ready() -> void:
 	camera_rig.camera.add_child(ray)
 	interaction.ray = ray
 
+	add_child(Footsteps.new())
+
 	SaveManager.register_savable("player", self)
 
 func _physics_process(delta: float) -> void:

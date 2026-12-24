@@ -106,6 +106,14 @@ func random_destination(rng: RandomNumberGenerator, last: Vector3 = Vector3.INF)
 	var f: Vector2 = _anchors[0]
 	return Vector3(f.x, _ground.call(f.x, f.y), f.y)
 
+## A walkable point to stroll to within `radius` of a place.
+func destination_near(rng: RandomNumberGenerator, center: Vector2, radius: float) -> Vector3:
+	for _try in 20:
+		var p := center + Vector2.from_angle(rng.randf() * TAU) * radius * sqrt(rng.randf())
+		if is_walkable(p.x, p.y):
+			return Vector3(p.x, _ground.call(p.x, p.y), p.y)
+	return Vector3(center.x, _ground.call(center.x, center.y), center.y)
+
 func has_region() -> bool:
 	return _region != null and _region.navigation_mesh != null \
 		and _region.navigation_mesh.get_polygon_count() > 0

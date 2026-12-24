@@ -17,6 +17,7 @@ var _recipe: Dictionary = {}
 var _step: int = 0
 var _score: float = 0.0
 var _wait: float = 0.0
+var _fire: AudioStreamPlayer
 
 func _ready() -> void:
 	build_frame()
@@ -28,6 +29,11 @@ func _ready() -> void:
 	_grid = make_grid(_col)
 	_hint = make_label(_col, 20, Color(1, 1, 1, 0.55))
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_fire = AudioStreamPlayer.new()
+	_fire.stream = Sound.loop("fire")
+	_fire.volume_db = -10.0
+	add_child(_fire)
+	visibility_changed.connect(func(): _fire.playing = visible)
 	WorldEvents.cooking_requested.connect(open)
 	WorldEvents.game_loaded.connect(func(): set_open(false))
 
@@ -81,6 +87,7 @@ func _on_tap() -> void:
 		Stage.STEP:
 			var s := _bar.stop()
 			_score += s
+			Sound.play("sizzle" if s > 0.2 else "thud")
 			_text.text = "พอดีเป๊ะ!" if s > 0.95 else ("กำลังดี" if s > 0.6 else ("เกือบไป" if s > 0.2 else "พลาดจังหวะ"))
 			_stage = Stage.PAUSE
 			_wait = 0.7
@@ -100,6 +107,7 @@ func _process(delta: float) -> void:
 		return
 	var q := Cooking.finish(String(_recipe["id"]), _score / _step, player.inventory)
 	_stage = Stage.RESULT
+	Sound.play("dish" if q > 1 else "thud")
 	_wait = 0.4   # a late tap must not skip the result
 	_bar.visible = false
 	_text.text = "ได้ %s คุณภาพ: %s" % [_title.text, Cooking.QUALITY_NAMES[q]]

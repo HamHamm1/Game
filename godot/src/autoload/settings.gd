@@ -22,10 +22,13 @@ var camera_shake_strength: float = 1.0   # stored; no shake system yet
 # Touch
 var move_sensitivity: float = 1.0
 
+# Sound
+var sound_volume: float = 0.8            # 0 = off
+
 const _KEYS := [
 	"graphics_preset", "look_sensitivity_x", "look_sensitivity_y", "fov",
 	"camera_smoothing", "head_bob_strength", "camera_shake_strength",
-	"move_sensitivity",
+	"move_sensitivity", "sound_volume",
 ]
 
 func _ready() -> void:

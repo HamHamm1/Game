@@ -92,6 +92,7 @@ func _build() -> void:
 	_preset_option.item_selected.connect(_on_preset_selected)
 	inner.add_child(_preset_option)
 
+	_add_slider(inner, "Sound volume", 0.0, 1.0, 0.05, "sound_volume")
 	_add_slider(inner, "Look sensitivity X", 0.0005, 0.012, 0.0005, "look_sensitivity_x")
 	_add_slider(inner, "Look sensitivity Y", 0.0005, 0.012, 0.0005, "look_sensitivity_y")
 	_add_slider(inner, "Field of view", 60.0, 100.0, 1.0, "fov")

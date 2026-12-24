@@ -9,7 +9,7 @@ const QUESTS_DIR := "res://data/quests"
 
 const CONDITIONS: Array[String] = ["quest", "quest_ready", "daily_is", "flag", "not_flag",
 	"affinity", "affinity_below", "talked_today", "block", "not_block", "weather",
-	"can_gift", "not_can_gift", "gift_is", "gift_quality"]
+	"can_gift", "not_can_gift", "gift_is", "gift_quality", "doing"]
 const EFFECTS: Array[String] = ["set_flag", "start_quest", "complete_quest", "rest_until", "gift_dish"]
 ## Shared supplies the player may take each day.
 const RATION := {"fish": 2, "rice": 2, "firewood": 3}
@@ -27,6 +27,7 @@ var _quest_state: Dictionary = {}  # id -> "active" | "done"  (absent = "none")
 var _flags: Dictionary = {}        # flag -> true
 var _affinity: Dictionary = {}     # npc id -> int
 var _last_talk: Dictionary = {}    # npc id -> day index
+var _doing: Dictionary = {}        # npc id -> {"place", "where"} right now (not saved)
 var _ration_day: Dictionary = {}   # item -> day its ration was taken
 var _gift_day: Dictionary = {}     # npc id -> day of the last gift
 var _gift := {"id": "", "quality": 0}   # the gift being talked about (not saved)
@@ -138,7 +139,9 @@ func tracker_text() -> String:
 			continue
 		var out := String(quest(id)["title"])
 		if quest_ready(id):
-			return out + "\n" + String(quest(id).get("return_text", ""))
+			var giver := String(quest(id).get("giver", ""))
+			var where := String(_doing.get(giver, {}).get("where", ""))
+			return out + "\n" + String(quest(id).get("return_text", "")) + (" (%s)" % where if where != "" else "")
 		for n: Dictionary in quest(id)["needs"]:
 			var have := inventory.total_of(StringName(n["item"])) if is_instance_valid(inventory) else 0
 			out += "\n%s %d/%d (%s)" % [n["label"], mini(have, int(n["qty"])), int(n["qty"]), n["where"]]
@@ -149,6 +152,11 @@ func tracker_text() -> String:
 
 func has_flag(flag: String) -> bool:
 	return _flags.has(flag)
+
+## What a villager is up to: the place once there ("" on the way), and its name for
+## the player.
+func set_doing(npc: String, place: String, where: String) -> void:
+	_doing[npc] = {"place": place, "where": where}
 
 func affinity(npc: String) -> int:
 	return int(_affinity.get(npc, 0))
@@ -196,6 +204,10 @@ func matches(when: Dictionary) -> bool:
 				ok = true
 				for npc: String in v:
 					ok = ok and affinity(npc) < int(v[npc])
+			"doing":
+				ok = true
+				for npc: String in v:
+					ok = ok and String(_doing.get(npc, {}).get("place", "")) == String(v[npc])
 			"can_gift": ok = can_gift(String(v))
 			"not_can_gift": ok = not can_gift(String(v))
 			"gift_is": ok = String(_gift["id"]) == String(v)

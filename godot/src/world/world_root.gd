@@ -97,6 +97,11 @@ func _ready() -> void:
 	lamps.setup(player)
 	add_child(lamps)
 
+	var ambience := Ambience.new()
+	ambience.name = "Ambience"
+	ambience.setup(player, region_loader)
+	add_child(ambience)
+
 	var region := region_loader.load_region(START_REGION)
 	_place_player_at_spawn(region, "PlayerSpawn")
 	_resume_save()

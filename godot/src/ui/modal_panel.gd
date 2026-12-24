@@ -81,6 +81,7 @@ func make_button(parent: Control, text: String, on_pressed: Callable, font_size:
 	b.add_theme_stylebox_override("hover", make_box(Color(0.32, 0.26, 0.23, 0.95), 10, 16, 8))
 	b.add_theme_stylebox_override("pressed", make_box(Color(0.52, 0.36, 0.30, 0.95), 10, 16, 8))
 	b.add_theme_stylebox_override("disabled", make_box(Color(0.15, 0.14, 0.14, 0.7), 10, 16, 8))
+	b.pressed.connect(Sound.play.bind("tap"))
 	b.pressed.connect(on_pressed)
 	parent.add_child(b)
 	return b

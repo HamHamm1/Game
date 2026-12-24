@@ -63,6 +63,7 @@ func _run() -> void:
 	_test_dialogue_data()
 	_test_dialogue_quest()
 	_test_cooking()
+	_test_schedule_and_sound()
 
 ## Every conversation file: nodes exist, conditions/effects are known, and every
 ## line and choice list always has something to say (no dead ends on a phone).
@@ -114,6 +115,44 @@ func _test_dialogue_data() -> void:
 		for n: String in nodes:
 			if not reached.has(n): bad.append("unreachable node " + n)
 		_check(bad.is_empty(), "%s: conversation data is sound %s" % [id, bad])
+
+func _test_schedule_and_sound() -> void:
+	var s := NpcSchedule.load_for("haruki")
+	_check(s != null, "Haruki has a day")
+	var ok := true
+	for m in range(0, 1440, 5):
+		ok = ok and not s.place(s.place_id(m, false)).is_empty() and not s.place(s.place_id(m, true)).is_empty()
+	_check(ok, "every minute of the day has a place")
+	_check(s.place_id(60, false) == "home" and s.place_id(60, true) == "home", "asleep at night, rain or not")
+	_check(s.place_id(900, false) == "river" and s.place_id(900, true) == "porch", "rain moves Haruki under the eaves")
+	var region := (load("res://src/world/regions/hero_village.tscn") as PackedScene).instantiate()
+	add_child(region)
+	for id: String in s.place_ids():
+		var at: Vector2 = s.path_to(id)[0]
+		_check(region._nav.is_walkable(at.x, at.y), "place '%s' is walkable" % id)
+	var npc := region.find_child("NpcPrototype", true, false) as NpcPrototype
+	var talk := npc.get_node("NpcInteractable") as NpcInteractable
+	npc.set_away(true)
+	_check(not npc.visible and not talk.can_interact(null), "indoors Haruki is neither seen nor talked to")
+	npc.set_away(false)
+	_check(npc.visible and talk.can_interact(null), "and comes back out")
+	var water: Vector3 = region.nearest_stream(Vector3(0, 0, 0))
+	_check(water.z > 12.0 and water.z < 15.0, "the stream is heard from its nearest point")
+	region.free()
+	StoryState.set_doing("haruki", "river", "x")
+	_check(StoryState.matches({"doing": {"haruki": "river"}}) and not StoryState.matches({"doing": {"haruki": "hearth"}}),
+		"dialogue knows what Haruki is doing")
+	StoryState.set_doing("haruki", "", "")
+	for id: String in Sound.EFFECTS:
+		_check(Sound.effect(id) != null, "sound '%s' loads" % id)
+	for id: String in ["wind", "rain", "crickets", "stream", "fire"]:
+		_check((Sound.loop(id) as AudioStreamOggVorbis).loop, "loop '%s' loops" % id)
+	var rain := WeatherTypes.State.LIGHT_RAIN
+	_check(Ambience.level("rain", 700, rain, 0.3, false) > Ambience.level("rain", 700, rain, 0.3, true), "rain is softer indoors")
+	_check(Ambience.level("crickets", 700, 0, 0.3, false) == Ambience.SILENT
+		and Ambience.level("crickets", 60, 0, 0.3, false) > -40.0, "crickets sing only at night")
+	_check(Ambience.bird_gap(500, 0) > 0.0 and Ambience.bird_gap(60, 0) == 0.0 and Ambience.bird_gap(500, rain) == 0.0,
+		"birds sing by day, not in the rain")
 
 func _test_cooking() -> void:
 	var before := StoryState.get_save_data()

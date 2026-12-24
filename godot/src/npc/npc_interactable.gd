@@ -8,7 +8,7 @@ extends Interactable
 var npc: NpcPrototype
 
 func can_interact(_player: Player) -> bool:
-	return npc != null
+	return npc != null and not npc.is_away()
 
 func get_interaction_verb(_player: Player) -> String:
 	return npc.interact_verb if npc != null else "TALK"

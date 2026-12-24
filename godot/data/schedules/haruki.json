@@ -1,0 +1,25 @@
+{
+  "id": "haruki",
+  "places": {
+    "yard": {"label": "ลานกลางหมู่บ้าน", "at": [4.0, 6.0], "wander": 5.0},
+    "rack": {"label": "แถวราวตากของฝั่งตะวันตก", "at": [-17.0, 1.2], "look": [-21.0, 0.6]},
+    "lane": {"label": "ทางเดินทิศเหนือ", "at": [1.0, -14.0], "wander": 8.0},
+    "river": {"label": "ริมลำธาร", "at": [-4.0, 9.4], "look": [-3.5, 14.0]},
+    "hearth": {"label": "ข้างเตาดิน", "at": [1.2, 5.0], "look": [0.5, 3.4]},
+    "bridge": {"label": "ใกล้สะพาน", "at": [-0.5, 8.6], "look": [0.0, 14.0]},
+    "porch": {"label": "ใต้ชายคาบ้านกลาง", "at": [0.0, 5.4], "via": [[-1.48, 1.75], [-1.81, 0.93], [-2.73, 1.31]], "look": [0.0, 8.0]},
+    "home": {"label": "เข้าบ้านนอนแล้ว ไว้พรุ่งนี้เช้า", "at": [0.0, 5.4], "via": [[-1.48, 1.75], [-1.81, 0.93]], "indoors": true}
+  },
+  "day": [
+    {"from": 0, "place": "home"},
+    {"from": 340, "place": "yard"},
+    {"from": 555, "place": "rack"},
+    {"from": 700, "place": "lane"},
+    {"from": 840, "place": "river"},
+    {"from": 1010, "place": "hearth"},
+    {"from": 1150, "place": "bridge"},
+    {"from": 1250, "place": "porch"},
+    {"from": 1350, "place": "home"}
+  ],
+  "rain_place": "porch"
+}

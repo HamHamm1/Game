@@ -20,5 +20,6 @@
   ],
   "affinity": {
     "haruki": 1
-  }
+  },
+  "giver": "haruki"
 }

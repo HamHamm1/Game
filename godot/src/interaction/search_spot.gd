@@ -22,6 +22,7 @@ func interact(player: Player) -> void:
 		return
 	StoryState.take_ration(item_id)
 	player.inventory.add_item(item_id, n)
+	Sound.play("pickup")
 	WorldEvents.notice_posted.emit("ได้ %s x%d" % [ItemRegistry.label_of(item_id), n])
 	WorldEvents.interacted.emit(self)
 	AutosaveManager.request_autosave("quest_item", true)

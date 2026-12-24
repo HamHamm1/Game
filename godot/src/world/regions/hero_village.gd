@@ -282,6 +282,8 @@ const GLB_PROFILES := {
 	HOUSE_A: {   # hero: open engawa house, wide central veranda opening
 		"width": 7.6, "x_min": -0.68, "x_max": 0.68, "z_back": -0.34, "z_front": 0.47,
 		"y_top": 0.11, "door_x": 0.0, "door_gap": 0.5,
+		# Metres, measured off the mesh: stone porch and the steps up to it.
+		"porch": {"height": 0.40, "width": 5.8, "depth": 0.62, "steps_end": 1.12, "steps_width": 1.4},
 	},
 	HOUSE_B: {   # hero: gabled entry, door on the main block (left of +x wing)
 		"width": 6.8, "x_min": -0.85, "x_max": 0.90, "z_back": -0.45, "z_front": 0.45,
@@ -362,6 +364,20 @@ func _glb_house(path: String, pos: Vector3, yaw_deg: float,
 		entry.spawn_name = "PlayerSpawn"
 		entry.prompt = prompt
 		trigger.add_child(entry)
+
+	# The model's porch and its steps, solid enough to stand on (the drawn ones are
+	# only a picture): a deck, and a ramp over the steps.
+	if p.has("porch"):
+		var q: Dictionary = p["porch"]
+		var top: float = q["height"]
+		var z0 := hi.z + 0.06
+		h.add_child(_col(Vector3(q["width"], top, q["depth"]),
+			Vector3(doorx, top * 0.5, z0 + float(q["depth"]) * 0.5)))
+		var run := float(q["steps_end"]) - float(q["depth"])
+		var ramp := _col(Vector3(q["steps_width"], 0.2, Vector2(run, top).length()), Vector3.ZERO)
+		ramp.rotation.x = atan2(top, run)
+		ramp.position = Vector3(doorx, top * 0.5, z0 + float(q["depth"]) + run * 0.5) - ramp.basis.y * 0.1
+		h.add_child(ramp)
 
 	# Stone plinth under the walls (not out to the eaves), rotates with the house.
 	var pc := Vector3((lo.x + hi.x) * 0.5, 0.0, (lo.z + hi.z) * 0.5)
@@ -636,6 +652,16 @@ func _lamp(x: float, z: float) -> void:
 	light.add_to_group(NightLamps.GROUP)
 	add_child(light)
 
+## The point of the stream nearest to `at`, on the water.
+func nearest_stream(at: Vector3) -> Vector3:
+	var p := Vector2(at.x, at.z)
+	var best := STREAM[0]
+	for i in STREAM.size() - 1:
+		var q := Geometry2D.get_closest_point_to_segment(p, STREAM[i], STREAM[i + 1])
+		if q.distance_squared_to(p) < best.distance_squared_to(p):
+			best = q
+	return Vector3(best.x, TerrainField.WATER_Y, best.y)
+
 ## The owner's clay pot of ash in the central yard doubles as the cooking hearth.
 func _hearth(x: float, z: float) -> void:
 	var n := PropKit.make(PropKit.PLANTER, 0.35, "box")
@@ -673,7 +699,7 @@ func _place_props() -> void:
 
 	# House A area (~ x-3,z-1) central: a lived-in yard.
 	_prop(PropKit.BASKETS, -4.5, 2.2, 40.0, 0.5)
-	_hearth(-0.2, 3.3)
+	_hearth(0.5, 3.4)   # clear of the way to House A's steps
 	_lamp(2.4, 3.2)
 
 	# Houses D/F (west, ~ x-22..-26): fenced gardens, firewood, drying, tools.
