@@ -24,12 +24,16 @@ const WATER_Y := -0.55            # stream surface height (below banks, above be
 # simply ends at the village boundary and everything beyond is open sky, so the
 # village reads as a small local area inside a much larger unseen world. The
 # height stays low (never a raised platform).
+## Lowest the ground may dip outside the stream channel. Keeps every yard above
+## WATER_Y, so nothing off the stream can end up below the water level.
+const MIN_GROUND := -0.25
+
 const PLAY_RADIUS := 40.0         # walkable village radius (from the village centre)
 
 var _pads: Array = []             # [{c:Vector2, r:float, blend:float, h:float}]
 var _stream: PackedVector2Array = PackedVector2Array()
-var _stream_half := 2.6           # stream half-width (bank to centre) baseline
-var _stream_bank := 2.2           # extra distance the channel eases up over (steeper, defined banks)
+var _stream_half := 2.0           # stream half-width (bank to centre) baseline
+var _stream_bank := 1.6           # extra distance the channel eases up over (steeper, defined banks)
 var _stream_depth := 1.35         # channel depth below the local bank (a real carved channel)
 var _village_center := Vector2(0.0, -14.0)
 
@@ -48,16 +52,16 @@ func configure(pads: Array, stream: PackedVector2Array) -> void:
 			"h": _base(c.x, c.y),
 		})
 
-## Ground height at world XZ (metres). Base roll, stream carve, then pad levelling
-## (pads win, so houses never sit on a slope or in the channel).
+## Ground height at world XZ (metres). Base roll, pad levelling, then the stream
+## carve LAST: a pad must never fill in the channel (that used to dam the stream
+## beside two houses). Regions route the stream clear of the pads themselves.
 func height_at(x: float, z: float) -> float:
 	var h := _base(x, z)
-	h = _carve_stream(x, z, h)
 	for pad in _pads:
 		var d := Vector2(x, z).distance_to(pad["c"])
 		var t := smoothstep(float(pad["r"]), float(pad["r"]) + float(pad["blend"]), d)
 		h = lerpf(float(pad["h"]), h, t)
-	return h
+	return _carve_stream(x, z, h)
 
 ## Distance (XZ) from a point to the stream centreline, for shoreline dressing +
 ## exclusions. Large value when there is no stream configured.
@@ -71,6 +75,23 @@ func stream_points() -> PackedVector2Array:
 
 func stream_half_width() -> float:
 	return _stream_half
+
+## Distance from the centreline at which the banks are fully back at ground level.
+func stream_reach() -> float:
+	return _stream_half + _stream_bank
+
+## (x,z) pushed straight away from the stream until it is `clear` metres from the
+## centreline. Points already clear are returned unchanged.
+func push_off_stream(x: float, z: float, clear: float) -> Vector2:
+	var p := Vector2(x, z)
+	for _i in 4:   # a bend can push toward another segment, so re-check
+		var near := _nearest_on_stream(p)
+		var d := p.distance_to(near)
+		if d >= clear:
+			break
+		var away := (p - near) / d if d > 0.01 else Vector2(0.0, 1.0)
+		p = near + away * (clear + 0.01)
+	return p
 
 ## Village centre and the compact walkable radius — for the play-area boundary
 ## and for keeping the localized vegetation inside the small ground patch.
@@ -92,7 +113,7 @@ func _base(x: float, z: float) -> float:
 	# The ground stays low so it never reads as a raised island/platform; the mesh
 	# just ends at the compact village bounds and the rest is open sky.
 	var amp := lerpf(0.4, 0.6, smoothstep(6.0, 30.0, d))
-	return roll * amp
+	return maxf(roll * amp, MIN_GROUND)
 
 func _carve_stream(x: float, z: float, h: float) -> float:
 	if _stream.size() < 2:
@@ -103,8 +124,16 @@ func _carve_stream(x: float, z: float, h: float) -> float:
 		return h
 	# Deepest (bed) at the centreline, easing up to 0 at the bank reach.
 	var t := smoothstep(0.0, 1.0, d / reach)
-	var carve := lerpf(-_stream_depth, 0.0, t)
-	return minf(h, carve)
+	# Ease from the bed to the ACTUAL local ground, so the bank top never steps.
+	return lerpf(-_stream_depth, h, t)
+
+func _nearest_on_stream(p: Vector2) -> Vector2:
+	var best := Vector2(1.0e9, 1.0e9)
+	for i in _stream.size() - 1:
+		var q := Geometry2D.get_closest_point_to_segment(p, _stream[i], _stream[i + 1])
+		if p.distance_squared_to(q) < p.distance_squared_to(best):
+			best = q
+	return best
 
 func _dist_to_polyline(p: Vector2) -> float:
 	var best := 1.0e9

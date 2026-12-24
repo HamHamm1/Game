@@ -42,10 +42,11 @@ static func _find_mesh(n: Node) -> MeshInstance3D:
 static func scatter(path: String, x0: float, z0: float, x1: float, z1: float,
 		tile: float, per_tile: int, smin: float, smax: float, lod_end: float,
 		seed: int, excl: Array, keep_c: Vector2, keep_r: float,
-		max_r: float = 0.0, y_sink: float = 0.0) -> Node3D:
+		max_r: float = 0.0) -> Node3D:
 	var root := Node3D.new()
 	root.name = "GlbScatter"
 	var d := _extract(path)
+	var ground: Dictionary = PropKit.base_of(path)
 	if d.is_empty():
 		push_error("GlbScatter: no mesh in '%s'" % path)
 		return root
@@ -53,7 +54,7 @@ static func scatter(path: String, x0: float, z0: float, x1: float, z1: float,
 	# Lift base to y=0 + centre on XZ (same convention as PropKit), in mesh units.
 	var base := Vector3(
 		-(aabb.position.x + aabb.size.x * 0.5),
-		-aabb.position.y - y_sink,   # sink the base slightly (buries a grass soil disc)
+		-aabb.position.y - float(ground["sink"]),   # bury the model's own base
 		-(aabb.position.z + aabb.size.z * 0.5))
 	var rng := RandomNumberGenerator.new()
 	var nx := int(ceil((x1 - x0) / tile))
@@ -77,8 +78,9 @@ static func scatter(path: String, x0: float, z0: float, x1: float, z1: float,
 				if _blocked(excl, x, z):
 					continue
 				var s := rng.randf_range(smin, smax)
-				var b := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(s, s, s))
-				var gy := GroundSampler.height_at(x, z)
+				var b := PropKit.ground_basis(path, rng.randf_range(0.0, TAU),
+					GroundSampler.normal_at(x, z)).scaled(Vector3(s, s, s))
+				var gy := GroundSampler.low_height(x, z, float(ground["r"]) * s)
 				var world_origin := Vector3(x, gy, z) + b * base
 				# Store transforms RELATIVE to the tile centre so visibility_range
 				# is measured per tile (the node sits at the tile centre).

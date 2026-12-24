@@ -36,6 +36,21 @@ static func height_at(x: float, z: float) -> float:
 		return float(_height_provider.call(x, z))
 	return GROUND_Y
 
+## Upward ground normal at a world XZ (straight up on the flat world).
+static func normal_at(x: float, z: float) -> Vector3:
+	const E := 0.4
+	return Vector3(height_at(x - E, z) - height_at(x + E, z), 2.0 * E,
+		height_at(x, z - E) - height_at(x, z + E)).normalized()
+
+## Lowest ground under a round base of radius `r`, so no edge hangs in the air.
+static func low_height(x: float, z: float, r: float) -> float:
+	var lo := height_at(x, z)
+	if r > 0.0:
+		for i in 8:
+			var a := TAU * float(i) / 8.0
+			lo = minf(lo, height_at(x + cos(a) * r, z + sin(a) * r))
+	return lo
+
 ## Optional runtime backend: raycast straight down against real collision and
 ## return the hit Y, or NAN on a miss. Not used by the flat blockout (height_at
 ## is exact there) and not headless-testable; provided for the terrain phase.

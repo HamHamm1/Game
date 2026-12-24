@@ -37,6 +37,32 @@ const RIVER_ROCKS := "res://assets/meshes/veg/river_rocks.glb"    # flat spread 
 const PINE := "res://assets/meshes/veg/pine.glb"                  # Japanese pine / cedar
 const PATH_ROCKS := "res://assets/meshes/veg/path_rocks.glb"      # flat angular flagstone edging
 
+## How each plant GLB meets the ground, in RAW mesh units (multiply by scale).
+## Measured from the models: the grass clump ships on a grey soil disc 0.14 tall
+## and the small cherry on a thin round slab — both must be buried so only the
+## plant shows. `sink` = depth to bury, `r` = base radius, `tilt` = lean with the
+## slope (low ground cover only; trunks stay upright).
+const BASE := {
+	GRASS_CLUMP: {"sink": 0.17, "r": 0.0, "tilt": true},
+	SAKURA_SMALL: {"sink": 0.05, "r": 0.27, "tilt": false},
+	SAKURA_LARGE: {"sink": 0.03, "r": 0.20, "tilt": false},
+	PINE: {"sink": 0.03, "r": 0.20, "tilt": false},
+	FLOWERS: {"sink": 0.04, "r": 0.13, "tilt": false},
+	RIVER_ROCKS: {"sink": 0.13, "r": 0.0, "tilt": true},
+	PATH_ROCKS: {"sink": 0.03, "r": 0.0, "tilt": true},
+}
+const _NO_BASE := {"sink": 0.0, "r": 0.0, "tilt": false}
+
+static func base_of(path: String) -> Dictionary:
+	return BASE.get(path, _NO_BASE)
+
+## Rotation for a prop of heading `yaw` (radians) standing on ground `normal`.
+static func ground_basis(path: String, yaw: float, normal: Vector3) -> Basis:
+	var b := Basis(Vector3.UP, yaw)
+	if bool(base_of(path)["tilt"]) and normal.y < 0.9999:
+		b = Basis(Quaternion(Vector3.UP, normal)) * b
+	return b
+
 static var _aabb_cache: Dictionary = {}   # path -> AABB (raw, unscaled)
 
 ## Instantiate `path` uniformly scaled by `s`, centred on XZ with its base at

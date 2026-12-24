@@ -62,12 +62,31 @@ const NPC_PROTO := "res://src/npc/npc_prototype.tscn"   # M2.5 first NPC prototy
 # world). Centred ~ the village.
 const TERR_MIN := Vector2(-42.0, -54.0)
 const TERR_MAX := Vector2(44.0, 26.0)
-const TERR_RES := 2.5
-static var STREAM := PackedVector2Array([
-	Vector2(40.0, -12.0), Vector2(34.0, -6.0), Vector2(28.0, 1.0), Vector2(21.0, 7.0),
-	Vector2(12.0, 11.0), Vector2(1.0, 13.5), Vector2(-11.0, 14.5), Vector2(-18.0, 15.5),
-	Vector2(-29.0, 16.5),
+# 1 m grid: divides the bounds exactly (at 2.5 m it did not, which left the
+# collider half a metre off the visible ground) and follows the banks closely, so
+# props grounded on the height field sit on the drawn surface too.
+const TERR_RES := 1.0
+# The stream skirts SOUTH of every house levelling pad (E and F used to sit on
+# top of it) and runs from the east ground edge to the west one.
+static var STREAM := _smooth([
+	Vector2(44.0, 9.5), Vector2(36.0, 11.5), Vector2(28.0, 12.8), Vector2(19.0, 13.3),
+	Vector2(8.0, 13.5), Vector2(-3.0, 13.5), Vector2(-10.0, 15.0), Vector2(-16.0, 18.0),
+	Vector2(-23.0, 20.6), Vector2(-32.0, 22.0), Vector2(-42.0, 22.4),
 ])
+
+## Catmull-Rom subdivision of a coarse centreline (3 steps per span), so the
+## stream bends instead of kinking.
+static func _smooth(pts: Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in pts.size() - 1:
+		var a: Vector2 = pts[maxi(i - 1, 0)]
+		var b: Vector2 = pts[i]
+		var c: Vector2 = pts[i + 1]
+		var d: Vector2 = pts[mini(i + 2, pts.size() - 1)]
+		for k in 3:
+			out.append(b.cubic_interpolate(c, a, d, float(k) / 3.0))
+	out.append(pts[pts.size() - 1])
+	return out
 
 ## The 8 approved houses (A–H), every one enterable. [path, pos, yaw, prompt].
 const HOUSE_LAYOUT := [
@@ -89,7 +108,7 @@ var _nav: NpcNavigation
 # M2.4-D.4 — path centrelines (also drive the terrain gravel zone + path-edge
 # rocks + vegetation exclusions) and cultivated garden discs (farming-soil zone).
 static var LANES := [
-	{"pts": [Vector2(0, 17.6), Vector2(0, 13.0), Vector2(0.5, 9.4), Vector2(-1.5, 4.0),
+	{"pts": [Vector2(0, 20.0), Vector2(0, 13.0), Vector2(0.5, 9.4), Vector2(-1.5, 4.0),
 		Vector2(1.0, -1.0), Vector2(-1.2, -7.0), Vector2(0.8, -13.0), Vector2(1.6, -19.0),
 		Vector2(-0.6, -25.0), Vector2(-4.0, -32.0)], "w": 2.6},
 	{"pts": [Vector2(1.0, -1.0), Vector2(7.0, -2.0), Vector2(13.0, -3.5)], "w": 2.0},
@@ -116,7 +135,7 @@ func _ready() -> void:
 		TERR_RES, _zone_weights))
 
 	# Player starts to the south, looking north across the stream to the village.
-	BlockoutUtil.add_spawn(self, "PlayerSpawn", Vector3(0.0, _g(0.0, 17.0) + 0.2, 17.0))
+	BlockoutUtil.add_spawn(self, "PlayerSpawn", Vector3(0.0, _g(0.0, 18.8) + 0.2, 18.8))
 	_place_glb_houses()
 	_build_stream()
 	_build_lanes()
@@ -381,7 +400,9 @@ func _stream_tangent(i: int) -> Vector2:
 	return (STREAM[i + 1] - STREAM[i - 1]).normalized()
 
 func _build_water_ribbon() -> void:
-	var half := _terrain.stream_half_width()
+	# Wide enough to run INTO both banks: the visible shoreline is then the real
+	# line where the ground rises out of the water, never the edge of this strip.
+	var half := _terrain.stream_reach() * 0.9
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()
@@ -390,11 +411,8 @@ func _build_water_ribbon() -> void:
 	for i in STREAM.size():
 		var c := STREAM[i]
 		var nrm := Vector2(-_stream_tangent(i).y, _stream_tangent(i).x)
-		# Independent, varying left/right widths -> irregular natural shoreline.
-		var wl := half * (0.95 + 0.35 * sin(float(i) * 1.3) + 0.18 * sin(float(i) * 2.7))
-		var wr := half * (0.95 + 0.32 * cos(float(i) * 1.1) + 0.18 * sin(float(i) * 3.1))
-		var lp := c + nrm * wl
-		var rp := c - nrm * wr
+		var lp := c + nrm * half
+		var rp := c - nrm * half
 		verts.append(Vector3(lp.x, TerrainField.WATER_Y, lp.y))
 		verts.append(Vector3(rp.x, TerrainField.WATER_Y, rp.y))
 		normals.append(Vector3.UP)
@@ -421,12 +439,16 @@ func _build_water_ribbon() -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 
-## Exclude the water channel from vegetation placement (reeds still grow on the
-## banks, just outside this radius).
+## Exclude the whole channel, banks included, from scattered vegetation. Stepped
+## every metre: excluding only the centreline's control points left gaps where
+## trees and grass landed in the water.
 func _add_stream_exclusions() -> void:
-	var r := _terrain.stream_half_width() + 0.6
-	for c in STREAM:
-		_excl.append(Rect2(c.x - r, c.y - r, r * 2.0, r * 2.0))
+	var r := _terrain.stream_reach() + 0.4
+	for i in STREAM.size() - 1:
+		var steps := maxi(int(ceil(STREAM[i].distance_to(STREAM[i + 1]))), 1)
+		for k in steps + 1:
+			var c := STREAM[i].lerp(STREAM[i + 1], float(k) / float(steps))
+			_excl.append(Rect2(c.x - r, c.y - r, r * 2.0, r * 2.0))
 
 # --- PLAY-AREA BOUNDARY ------------------------------------------------------
 #
@@ -482,16 +504,65 @@ func _build_lanes() -> void:
 
 ## Place one grounded prop. `s` uniform scale; `collide`/`cap` per PropKit;
 ## `y_off` raises it (e.g. a hung lantern); `lod` fades big vegetation; `excl`
-## carves a grass-exclusion square of that size.
+## carves a grass-exclusion square of that size. Anything aimed into the stream
+## channel is moved out onto the bank — only _bank_rocks and the bridge belong there.
 func _prop(path: String, x: float, z: float, yaw: float, s: float,
 		collide: String = "", cap: float = 0.0, y_off: float = 0.0,
 		lod: float = 0.0, excl: float = 0.0) -> void:
-	var n := PropKit.make(path, s, collide, cap, lod)
-	n.position = Vector3(x, _g(x, z) + y_off, z)
-	n.rotation_degrees = Vector3(0.0, yaw, 0.0)
-	add_child(n)
+	var p := _terrain.push_off_stream(x, z, _terrain.stream_reach() + 0.2)
+	x = p.x
+	z = p.y
+	_stand(PropKit.make(path, s, collide, cap, lod), path, x, z, yaw, s, y_off)
 	if excl > 0.0:
 		_excl.append(Rect2(x - excl * 0.5, z - excl * 0.5, excl, excl))
+
+## Stand a prop on the ground: its own base buried, no edge hanging over a slope.
+func _stand(n: Node3D, path: String, x: float, z: float, yaw: float, s: float,
+		y_off: float = 0.0) -> void:
+	var base: Dictionary = PropKit.base_of(path)
+	var y := GroundSampler.low_height(x, z, float(base["r"]) * s)
+	n.position = Vector3(x, y - float(base["sink"]) * s + y_off, z)
+	n.basis = PropKit.ground_basis(path, deg_to_rad(yaw), GroundSampler.normal_at(x, z))
+	add_child(n)
+
+## The footbridge, spanning the stream along Z at (x, z): its stone abutments sit
+## in the two banks and the ends of its deck meet the path level. (It used to be
+## grounded at its centre, i.e. on the stream bed.) Collision follows the measured
+## deck profile, plus the two railings.
+const BRIDGE_SCALE := 3.0
+const BRIDGE_DECK := [[0.0, 0.215], [0.3, 0.255], [0.7, 0.28], [0.95, 0.283],
+	[1.2, 0.28], [1.6, 0.255], [1.9, 0.215]]   # [along, height] raw mesh units
+func _bridge(x: float, z: float) -> void:
+	var s := BRIDGE_SCALE
+	var n := PropKit.make(PropKit.BRIDGE, s)
+	var end := PropKit.footprint(PropKit.BRIDGE, s).x * 0.5
+	var bank := minf(_g(x, z - end), _g(x, z + end))
+	n.position = Vector3(x, bank - float(BRIDGE_DECK[0][1]) * s + 0.04, z)
+	n.rotation_degrees = Vector3(0.0, 90.0, 0.0)
+	var body := StaticBody3D.new()
+	body.name = "PropCollision"
+	var pts := PackedVector3Array()
+	var half_w := 0.36 * s
+	for side: float in [-half_w, half_w]:
+		# Short ramps into the ground at both ends, so there is no lip to trip on.
+		pts.append(Vector3(-end - 0.8, 0.30, side))
+		pts.append(Vector3(end + 0.8, 0.30, side))
+		for d in BRIDGE_DECK:
+			pts.append(Vector3(float(d[0]) * s - end, float(d[1]) * s, side))
+	var hull := ConvexPolygonShape3D.new()
+	hull.points = pts
+	var deck := CollisionShape3D.new()
+	deck.shape = hull
+	body.add_child(deck)
+	for side: float in [-half_w, half_w]:
+		var rail := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(end * 2.0, 1.1, 0.12)
+		rail.shape = box
+		rail.position = Vector3(0.0, 1.35, side)
+		body.add_child(rail)
+	n.add_child(body)
+	add_child(n)
 
 ## A CONTIGUOUS fence run from (x0,z0) to (x1,z1): panels are stepped by their
 ## own width so they join edge-to-edge (no gaps) and face along the run.
@@ -517,17 +588,17 @@ func _lamp(x: float, z: float) -> void:
 
 func _place_props() -> void:
 	# ZONE 1 — VILLAGE ENTRANCE (south bank, by the spawn) ------------------
-	_prop(PropKit.SIGNPOST, 2.6, 18.2, -20.0, 0.85, "post", 0.0, 0.0, 0.0, 1.0)
-	_lamp(-2.2, 17.4)
-	_lamp(3.0, 16.2)
+	_prop(PropKit.SIGNPOST, 3.6, 19.6, -20.0, 0.85, "post", 0.0, 0.0, 0.0, 1.0)
+	_lamp(-2.2, 17.6)
+	_lamp(2.2, 17.6)
 	# (Entrance trees + blossoms are vegetation — see _place_vegetation ZONE-A.)
 
 	# ZONE 2 — STREAM / BRIDGE ---------------------------------------------
 	# Bridge across the crossing (span along Z, the path direction).
-	_prop(PropKit.BRIDGE, 0.0, 13.5, 90.0, 2.6, "deck", 0.15, 0.0, 0.0, 3.0)
-	_prop(PropKit.BENCH, 6.0, 15.4, 200.0, 0.85, "box", 0.5, 0.0, 0.0, 1.6)
-	_prop(PropKit.BENCH, -6.2, 15.8, 150.0, 0.85, "box", 0.5, 0.0, 0.0, 1.6)
-	_lamp(2.0, 15.6)
+	_bridge(0.0, 13.5)
+	_prop(PropKit.BENCH, 6.0, 18.2, 200.0, 0.85, "box", 0.5, 0.0, 0.0, 1.6)
+	_prop(PropKit.BENCH, -6.2, 18.9, 150.0, 0.85, "box", 0.5, 0.0, 0.0, 1.6)
+	_lamp(2.2, 9.4)
 	# (River rocks + bankside blossoms are vegetation — see _place_vegetation.)
 
 	# ZONE 3 — RESIDENTIAL LANE + GARDENS (around the houses) --------------
@@ -742,40 +813,36 @@ func _place_vegetation() -> void:
 	# ZONE-A — ENTRANCE: a hero cherry landmark + framing pines + welcome blossoms.
 	_prop(PropKit.SAKURA_LARGE, -7.5, 20.5, 20.0, 3.0, "post", 0.0, 0.0, 170.0, 3.0)
 	_prop(PropKit.PINE, 9.5, 20.5, -30.0, 3.6, "post", 0.0, 0.0, 160.0, 2.5)
-	_prop(PropKit.PINE, -12.0, 18.0, 15.0, 3.3, "post", 0.0, 0.0, 160.0, 2.5)
+	_prop(PropKit.PINE, -12.5, 22.4, 15.0, 3.3, "post", 0.0, 0.0, 160.0, 2.5)
 	_cluster(PropKit.FLOWERS, -4.5, 18.0, 2, 1.0, 0.32, 0.42, 45.0, 6001)
 	_cluster(PropKit.FLOWERS, 5.0, 18.6, 2, 1.0, 0.32, 0.42, 45.0, 6002)
-	_cluster(PropKit.GRASS_CLUMP, 2.6, 16.4, 3, 1.2, 0.26, 0.36, 42.0, 6003, -0.12)
-	_cluster(PropKit.GRASS_CLUMP, -2.6, 15.6, 3, 1.2, 0.26, 0.36, 42.0, 6004, -0.12)
+	_cluster(PropKit.GRASS_CLUMP, 3.4, 18.0, 3, 1.2, 0.26, 0.36, 42.0, 6003)
+	_cluster(PropKit.GRASS_CLUMP, -3.4, 18.6, 3, 1.2, 0.26, 0.36, 42.0, 6004)
 
 	# ZONE-STREAM — cherries by the water + river rocks lining the banks + tufts.
-	_prop(PropKit.SAKURA_LARGE, 11.0, 10.5, -25.0, 2.8, "post", 0.0, 0.0, 170.0, 3.0)
-	_prop(PropKit.SAKURA_LARGE, -11.5, 15.0, 30.0, 2.7, "post", 0.0, 0.0, 170.0, 3.0)
-	_prop(PropKit.SAKURA_SMALL, 6.5, 16.6, 60.0, 1.5, "post", 0.0, 0.0, 150.0, 2.0)
+	_prop(PropKit.SAKURA_LARGE, 11.5, 8.0, -25.0, 2.8, "post", 0.0, 0.0, 170.0, 3.0)
+	_prop(PropKit.SAKURA_LARGE, -11.8, 10.6, 30.0, 2.7, "post", 0.0, 0.0, 170.0, 3.0)
+	_prop(PropKit.SAKURA_SMALL, 8.4, 18.8, 60.0, 1.5, "post", 0.0, 0.0, 150.0, 2.0)
 	# River-rock GLB spreads set along the banks (following the stream centreline).
-	_rocks(PropKit.RIVER_ROCKS, 8.5, 12.2, 20.0, 1.3, "box", 0.35, 2.4)
-	_rocks(PropKit.RIVER_ROCKS, -8.5, 14.6, -40.0, 1.35, "box", 0.35, 2.5)
-	_rocks(PropKit.RIVER_ROCKS, 15.0, 9.2, 60.0, 1.0, "", 0.0, 2.0)
-	_rocks(PropKit.RIVER_ROCKS, -16.5, 15.6, 10.0, 1.1, "", 0.0, 2.1)
-	_rocks(PropKit.RIVER_ROCKS, 22.5, 6.0, -20.0, 1.2, "box", 0.3, 2.3)
-	_rocks(PropKit.RIVER_ROCKS, -22.0, 16.6, 45.0, 1.0, "", 0.0, 2.0)
-	# Heavier concentration flanking the bridge approaches (a focal point).
-	_rocks(PropKit.RIVER_ROCKS, 3.2, 12.0, 10.0, 1.25, "box", 0.35, 2.3)
-	_rocks(PropKit.RIVER_ROCKS, -3.4, 15.4, -30.0, 1.2, "box", 0.35, 2.2)
-	_rocks(PropKit.RIVER_ROCKS, 2.2, 16.2, 70.0, 0.85, "", 0.0, 1.6)
-	_rocks(PropKit.RIVER_ROCKS, -2.0, 11.6, 120.0, 0.9, "", 0.0, 1.7)
-	_cluster(PropKit.GRASS_CLUMP, 12.0, 12.0, 4, 2.0, 0.24, 0.34, 45.0, 6011, -0.12)
-	_cluster(PropKit.GRASS_CLUMP, -12.0, 15.5, 4, 2.0, 0.24, 0.34, 45.0, 6012, -0.12)
-	_cluster(PropKit.FLOWERS, 7.5, 15.4, 2, 1.2, 0.30, 0.40, 42.0, 6013)
+	# [x along the stream, bank (-1 north / +1 south), yaw, scale]. Heavier by the
+	# bridge approaches (a focal point), sparser further out.
+	for e in [[8.5, -1, 20.0, 1.3], [-9.0, 1, -40.0, 1.35], [15.0, 1, 60.0, 1.0],
+			[-15.5, -1, 10.0, 1.1], [22.5, -1, -20.0, 1.2], [-22.0, 1, 45.0, 1.0],
+			[3.4, -1, 10.0, 1.25], [-3.6, 1, -30.0, 1.2], [3.2, 1, 70.0, 0.85],
+			[-3.2, -1, 120.0, 0.9]]:
+		_bank_rocks(e[0], e[1], e[2], e[3])
+	_cluster(PropKit.GRASS_CLUMP, 13.0, 18.4, 4, 2.0, 0.24, 0.34, 45.0, 6011)
+	_cluster(PropKit.GRASS_CLUMP, -8.5, 10.0, 4, 2.0, 0.24, 0.34, 45.0, 6012)
+	_cluster(PropKit.FLOWERS, 7.6, 18.6, 2, 1.2, 0.30, 0.40, 42.0, 6013)
 
 	# ZONE-GARDENS — selective grass + flowers inside the fenced house yards.
 	_cluster(PropKit.FLOWERS, 24.0, 3.6, 3, 1.2, 0.30, 0.42, 42.0, 6021)   # east garden
-	_cluster(PropKit.GRASS_CLUMP, 17.5, 3.0, 3, 1.4, 0.24, 0.34, 42.0, 6022, -0.12)
+	_cluster(PropKit.GRASS_CLUMP, 17.5, 3.0, 3, 1.4, 0.24, 0.34, 42.0, 6022)
 	_cluster(PropKit.FLOWERS, -20.0, 9.4, 3, 1.4, 0.30, 0.42, 42.0, 6023)  # west garden
-	_cluster(PropKit.GRASS_CLUMP, -18.5, 6.5, 3, 1.4, 0.24, 0.34, 42.0, 6024, -0.12)
+	_cluster(PropKit.GRASS_CLUMP, -18.5, 6.5, 3, 1.4, 0.24, 0.34, 42.0, 6024)
 	_prop(PropKit.SAKURA_SMALL, 22.8, 6.2, 40.0, 1.4, "post", 0.0, 0.0, 150.0, 2.0)
 	_prop(PropKit.SAKURA_SMALL, -23.0, 10.2, -20.0, 1.4, "post", 0.0, 0.0, 150.0, 2.0)
-	_cluster(PropKit.GRASS_CLUMP, -3.5, 1.2, 3, 1.4, 0.24, 0.34, 42.0, 6025, -0.12)  # central yard
+	_cluster(PropKit.GRASS_CLUMP, -3.5, 1.2, 3, 1.4, 0.24, 0.34, 42.0, 6025)  # central yard
 	_prop(PropKit.SAKURA_SMALL, -4.0, 4.2, 15.0, 1.4, "post", 0.0, 0.0, 150.0, 2.0)
 
 	# ZONE-D — MANOR FORECOURT: a big cherry landmark + flanking blossoms.
@@ -787,7 +854,7 @@ func _place_vegetation() -> void:
 	# ZONE-PATHS — flat flagstone edging set beside the lanes (decorative, no coll).
 	for e in [[2.4, -1.0, 0.0], [-2.6, -7.0, 20.0], [2.0, -13.0, -15.0],
 			[-2.6, -19.0, 10.0], [1.8, -25.0, -20.0], [10.0, -3.2, 40.0],
-			[-13.0, -11.0, -30.0], [2.6, 17.4, 0.0], [-2.6, 17.4, 12.0]]:
+			[-13.0, -11.0, -30.0], [2.4, 20.6, 0.0], [-2.4, 20.6, 12.0]]:
 		_prop(PropKit.PATH_ROCKS, e[0], e[1], e[2], 0.85)
 
 	# ZONE-BACKGROUND — a believable village silhouette from LARGE pines massed
@@ -822,7 +889,7 @@ func _place_vegetation() -> void:
 	var play := _terrain.play_radius()
 	# Framing pines (WITH trunk collision) at the village edge.
 	for f in [[-20.0, -6.0, 3.4], [22.0, -10.0, 3.6], [-26.0, -24.0, 3.8],
-			[26.0, -26.0, 3.8], [-16.0, 9.0, 3.0], [18.0, 12.0, 3.0]]:
+			[26.0, -26.0, 3.8], [-16.0, 9.0, 3.0], [18.5, 19.0, 3.0]]:
 		_prop(PropKit.PINE, f[0], f[1], 0.0, f[2], "post", 0.0, 0.0, 140.0, 2.5)
 	var box := Rect2(vc - Vector2(play, play), Vector2(play * 2.0, play * 2.0))
 	# A light ring of pines just inside the ground edge to frame the village (no
@@ -834,9 +901,21 @@ func _place_vegetation() -> void:
 	# clumps only render near the player; the terrain texture covers the rest.
 	add_child(GlbScatter.scatter(PropKit.GRASS_CLUMP, box.position.x, box.position.y,
 		box.end.x, box.end.y, 16.0, 3, 0.22, 0.42, 26.0, 5203, _excl,
-		vc, 0.0, play - 1.5, 0.12))
+		vc, 0.0, play - 1.5))
 
-## A river/path rock GLB spread grounded on the terrain (box collision optional).
-func _rocks(path: String, x: float, z: float, yaw: float, s: float,
-		collide: String, cap: float, excl: float) -> void:
-	_prop(path, x, z, yaw, s, collide, cap, 0.0, 110.0, excl)
+## River rocks lying ON the bank at the waterline, beside the stream at `x`: the
+## outer stones are on dry ground and only the inner edge touches the water.
+func _bank_rocks(x: float, side: int, yaw: float, s: float) -> void:
+	for i in STREAM.size() - 1:
+		var a := STREAM[i]
+		var b := STREAM[i + 1]
+		if x > a.x or x < b.x:   # the stream runs east -> west
+			continue
+		var c := a.lerp(b, (a.x - x) / (a.x - b.x))
+		var out := Vector2((b - a).y, -(b - a).x).normalized()   # north or south
+		if signf(out.y) != signf(float(side)):
+			out = -out
+		var p := c + out * (_terrain.stream_half_width() + 0.45 * s + 0.4)
+		_stand(PropKit.make(PropKit.RIVER_ROCKS, s, "box", 0.3), PropKit.RIVER_ROCKS,
+			p.x, p.y, yaw, s)
+		return

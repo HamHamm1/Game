@@ -13,6 +13,33 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.5.2 — Back to 3D; sunken props, repeating ground, grass bases `NEEDS TESTING`
+
+The 2D pixel pivot (`4571be8`) is reverted at the owner's direction; the 3D
+village is the game again. The Android CI fix (`926c944`) is kept. No model, tree,
+rock or sprite was added: only the owner's existing GLBs/textures are used, and
+the ground is the same ~86×80 m size. **NOT** ANDROID VERIFIED.
+
+- **Sunken props**: the stream ran across the level pads of two houses (which
+  dammed it) and the bridge, benches, lamps, cherries and rocks were placed in the
+  channel. The stream now skirts south of the houses as one open, narrower channel
+  carved after the pads; ground off the stream can no longer dip below the water
+  (`TerrainField.MIN_GROUND`); the bridge stands on both banks at path level with
+  a collider that follows its deck; bank rocks lie at the waterline. `_prop` moves
+  anything aimed into the channel onto the bank, and stream exclusions now cover
+  the whole channel instead of just its control points.
+- **Terrain grid** 2.5 m → 1 m: 2.5 m did not divide the bounds, so the collider
+  sat 0.5 m off the visible ground.
+- **Repeating ground**: the eight ground photos are not tileable and are ~1.8:1.
+  `terrain_splat.gdshader` now samples them as randomly placed/rotated hex patches
+  that never reach a photo edge (no seams, no repeat grid, correct aspect), and
+  the textures import with mipmaps. Heavier per pixel than before — frame rate on
+  the phone needs checking.
+- **Plant bases**: `PropKit.BASE` holds each plant GLB's measured base; the grey
+  soil disc under the grass clump and the slab under the small cherry are buried,
+  and low ground cover leans with the slope. Shared by `_prop` and `GlbScatter`.
+- **Tests**: `_test_village_grounding` guards all of the above.
+
 ### Phase 2 M2.5.1-fix — NPC forward-axis / facing correction `NEEDS TESTING`
 
 The NPC visibly walked backwards and turned its back to the player on TALK: the

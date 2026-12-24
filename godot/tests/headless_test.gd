@@ -57,6 +57,7 @@ func _run() -> void:
 	_test_terrain()
 	_test_props()
 	_test_only_glb_vegetation()
+	_test_village_grounding()
 	_test_npc_prototype()
 	_test_npc_navigation()
 
@@ -734,6 +735,53 @@ func _test_only_glb_vegetation() -> void:
 			if m != null and not (m is PrimitiveMesh):
 				complex += 1
 	_check(complex >= 30, "region stages many imported vegetation/prop GLB instances (>=30)")
+	region.free()
+
+## Nothing in the village stands in the stream, the stream is never dammed by a
+## house pad, plant models' own soil discs are buried, and the ground photos are
+## mipmapped. Guards the device-reported "sunken props / repeating ground /
+## visible grass base" problems.
+func _test_village_grounding() -> void:
+	var region := (load("res://src/world/regions/hero_village.tscn") as PackedScene).instantiate()
+	add_child(region)
+	var t: TerrainField = region._terrain
+	var dammed := 0
+	for p in region.STREAM:
+		if t.height_at(p.x, p.y) > TerrainField.WATER_Y - 0.4:
+			dammed += 1
+	_check(dammed == 0, "the stream channel is open along its whole length")
+	var flooded := 0
+	for x in range(-42, 45, 2):
+		for z in range(-54, 27, 2):
+			if t.stream_distance(x, z) > t.stream_reach() and t.height_at(x, z) <= TerrainField.WATER_Y:
+				flooded += 1
+	_check(flooded == 0, "no ground off the stream lies below the water level")
+	var wet: Array[String] = []
+	for n in region.get_children():
+		if not (n is Node3D) or n.name in ["Terrain", "StreamWater", "PlayBoundary", "NpcNavigation"]:
+			continue
+		var src := ""
+		for c in n.get_children():
+			if not c.scene_file_path.is_empty():
+				src = c.scene_file_path
+			if c is MultiMeshInstance3D:
+				var mmi := c as MultiMeshInstance3D
+				for i in mmi.multimesh.instance_count:
+					var o := mmi.position + mmi.multimesh.get_instance_transform(i) \
+						* mmi.multimesh.mesh.get_aabb().get_center()
+					if t.stream_distance(o.x, o.z) < t.stream_reach():
+						wet.append("scatter@%s" % o)
+		if src in [PropKit.BRIDGE, PropKit.RIVER_ROCKS] or n.name.begins_with("GlbScatter"):
+			continue
+		var pos := (n as Node3D).position
+		if t.stream_distance(pos.x, pos.z) < t.stream_reach():
+			wet.append("%s@%s" % [src.get_file(), pos])
+	_check(wet.is_empty(), "nothing but the bridge + bank rocks is in the channel %s" % [wet])
+	# The grey soil disc under the grass model is 0.14 tall (raw): it must be buried.
+	_check(float(PropKit.base_of(PropKit.GRASS_CLUMP)["sink"]) > 0.14, "grass soil disc is buried")
+	for tex in TerrainBuilder.TEX:
+		var img := (load(TerrainBuilder.TEXROOT + tex) as Texture2D).get_image()
+		_check(img.has_mipmaps(), "ground texture has mipmaps: %s" % tex)
 	region.free()
 
 ## M2.5 — first NPC prototype: the owner-provided rigged GLB imports with a real
