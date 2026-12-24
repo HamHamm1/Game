@@ -13,6 +13,21 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.11 — Fishing, and the notebook `NEEDS TESTING`
+
+No new models: no rod or fish is drawn. **NOT** ANDROID VERIFIED.
+
+- **NEW `Fishing`** (autoload) + `data/fish/*.json`: Haruki lends a rod after the first
+  quest; aim at the water anywhere along the stream (`FishSpot`, an invisible volume only
+  the interaction ray sees). Wait, strike, then two to four timed taps. Three fish keep
+  different hours; the longest of each is remembered. Rings on the water come from the
+  stream shader. New `plop` and `splash` sounds.
+- **The old koi**: a rare catch for a practised angler at dawn or in mist, always let go;
+  Haruki knows it from childhood.
+- Three recipes, each learnt by catching its fish; Haruki has words for all of them.
+- **Notebook**: the bag gained tabs for memories (`data/journal/memories.json`), fish and
+  dishes, and how close Haruki and the player are.
+
 ### Phase 2 M2.10 — Signs of life, and "Dinner by the stream" `NEEDS TESTING`
 
 No new models. **NOT** ANDROID VERIFIED.

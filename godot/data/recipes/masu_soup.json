@@ -1,0 +1,24 @@
+{
+  "id": "masu_soup",
+  "order": 6,
+  "ingredients": [
+    {
+      "item": "masu",
+      "qty": 1
+    },
+    {
+      "item": "firewood",
+      "qty": 1
+    }
+  ],
+  "steps": [
+    "รอให้น้ำเดือดพล่าน",
+    "ใส่ปลาแล้วช้อนฟองออก",
+    "ปิดฝาตอนน้ำเริ่มใส"
+  ],
+  "speed": 0.7,
+  "when": {
+    "flag": "caught_masu"
+  },
+  "locked_text": "ต้องเคยจับปลามาสึก่อน"
+}

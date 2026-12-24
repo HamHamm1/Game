@@ -60,6 +60,11 @@ func _ready() -> void:
 	cooking.player = player
 	add_child(cooking)
 
+	var fishing := FishingPanel.new()
+	fishing.name = "FishingPanel"
+	fishing.player = player
+	add_child(fishing)
+
 	var bag := BagPanel.new()
 	bag.name = "BagPanel"
 	bag.player = player

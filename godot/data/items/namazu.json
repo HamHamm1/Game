@@ -1,0 +1,13 @@
+{
+  "id": "namazu",
+  "display_name": "Catfish",
+  "label": "ปลาดุกนามาซุ",
+  "category": "ingredient",
+  "stack_size": 20,
+  "base_value": 14,
+  "tags": [
+    "ingredient",
+    "fish",
+    "perishable"
+  ]
+}

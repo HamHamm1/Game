@@ -58,6 +58,7 @@ func _ready() -> void:
 	ray.name = "InteractionRay"
 	ray.target_position = Vector3(0.0, 0.0, -interaction_range)
 	ray.collide_with_bodies = true
+	ray.set_collision_mask_value(FishSpot.LAYER, true)   # water: aimed at, never bumped into
 	ray.collide_with_areas = false
 	ray.enabled = true
 	camera_rig.camera.add_child(ray)

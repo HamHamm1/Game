@@ -195,6 +195,23 @@ def sizzle():
     return fade(shaped_noise(len(d), band(2200, 8000, 3)) * (np.exp(-d * 6) + 0.1) * slow(len(d), 0.05, 0.3), 0.01, 0.1)
 
 
+def plop():
+    d = t(0.32)
+    return fade(tone(300 + 520 * np.exp(-((d - 0.07) / 0.05) ** 2), np.exp(-d * 17))
+                + 0.12 * shaped_noise(len(d), band(500, 2500, 3)) * np.exp(-d * 40), 0.004, 0.05)
+
+
+def splash():
+    d = t(0.75)
+    x = 0.5 * shaped_noise(len(d), band(500, 3600, 3)) * np.minimum(d / 0.02, 1) * np.exp(-d * 8)
+    for _ in range(26):   # drops falling back
+        e = t(rng.uniform(0.02, 0.06))
+        b = tone(rng.uniform(500, 1900) * (1 + 3 * e), np.exp(-e * 70)) * rng.uniform(0.1, 0.6)
+        k = int(rng.uniform(0.05, 0.6) * SR)
+        x[k:k + len(e)] += fade(b, 0.002, 0.004)
+    return fade(x, 0.003, 0.1)
+
+
 def tap():
     d = t(0.06)
     return fade(np.sin(2 * np.pi * 720 * d) * np.exp(-d * 90) + 0.4 * np.sin(2 * np.pi * 1500 * d) * np.exp(-d * 160), 0.002)
@@ -229,4 +246,6 @@ if __name__ == "__main__":
     write("pickup", tune([587.3, 880.0], 0.09), 0.5)
     write("dish", tune([440.0, 587.3, 659.3, 880.0], 0.13), 0.55)
     write("sizzle", sizzle(), 0.5)
+    write("plop", plop(), 0.5)
+    write("splash", splash(), 0.55)
     write("thud", 0.8 * step_wood(), 0.4)

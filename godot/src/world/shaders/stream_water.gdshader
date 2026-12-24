@@ -12,6 +12,7 @@ uniform float flow_speed = 0.35;
 uniform float wave_scale = 0.35;
 uniform float wave_amp = 0.10;
 uniform float water_roughness = 0.06;
+uniform vec3 ripple = vec3(0.0);   // rings around a point: world x, z, strength 0..1
 
 void fragment() {
 	vec3 wp = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -20,10 +21,16 @@ void fragment() {
 	// Analytic gradient of a small sum-of-sines height field -> ripple normal.
 	float dx = cos(p.x * 1.3 + t * 2.0) * 1.3 + cos((p.x + p.y) * 0.9 + t) * 0.9;
 	float dz = cos(p.y * 1.1 - t * 1.6) * 1.1 + cos((p.x + p.y) * 0.9 + t) * 0.9;
+	vec2 away = wp.xz - ripple.xy;
+	float r = length(away);
+	float ring = sin(r * 16.0 - TIME * 9.0) * exp(-r * 1.9) * ripple.z;
+	dx += away.x / max(r, 0.02) * ring * 7.0;
+	dz += away.y / max(r, 0.02) * ring * 7.0;
 	vec3 wn = normalize(vec3(-dx * wave_amp, 1.0, -dz * wave_amp));
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 	float fres = pow(1.0 - clamp(dot(normalize(-VERTEX), NORMAL), 0.0, 1.0), 3.0);
 	ALBEDO = mix(shallow_color.rgb, deep_color.rgb, clamp(fres, 0.0, 1.0));
+	ALBEDO += vec3(0.30, 0.33, 0.33) * max(ring, 0.0);
 	ROUGHNESS = water_roughness;
 	METALLIC = 0.0;
 	SPECULAR = 0.6;

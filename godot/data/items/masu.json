@@ -1,0 +1,13 @@
+{
+  "id": "masu",
+  "display_name": "Masu Trout",
+  "label": "ปลามาสึ",
+  "category": "ingredient",
+  "stack_size": 20,
+  "base_value": 14,
+  "tags": [
+    "ingredient",
+    "fish",
+    "perishable"
+  ]
+}

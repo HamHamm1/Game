@@ -65,6 +65,7 @@ func _run() -> void:
 	_test_cooking()
 	_test_schedule_and_sound()
 	_test_dinner_chapter()
+	_test_fishing()
 	_test_life()
 
 ## Every conversation file: nodes exist, conditions/effects are known, and every
@@ -155,6 +156,76 @@ func _test_schedule_and_sound() -> void:
 		and Ambience.level("crickets", 60, 0, 0.3, false) > -40.0, "crickets sing only at night")
 	_check(Ambience.bird_gap(500, 0) > 0.0 and Ambience.bird_gap(60, 0) == 0.0 and Ambience.bird_gap(500, rain) == 0.0,
 		"birds sing by day, not in the rain")
+
+func _test_fishing() -> void:
+	var saved := StoryState.get_save_data()
+	var catches := Fishing.get_save_data()
+	var minute := TimeManager.minutes_into_day
+	var sky := WeatherManager.state
+	var player := Player.new()
+	add_child(player)
+	var inv := player.inventory
+	StoryState.inventory = inv
+	StoryState.load_save_data({"quests": {"haruki_supper": "done"}, "flags": ["met_haruki", "dinner_asked"], "affinity": {"haruki": 2}})
+	Fishing.load_save_data({})
+	var spot := FishSpot.new()
+	spot.nearest_water = func(p: Vector3): return p
+	var asked := [0]
+	var on_ask := func(_p: Vector3): asked[0] += 1
+	WorldEvents.fishing_requested.connect(on_ask)
+	spot.interact(player)
+	_check(asked[0] == 0, "no rod, no fishing")
+	DialogueManager.start("haruki", null)
+	_check(_pick_choice("rod") and Fishing.has_rod(), "Haruki lends the rod")
+	DialogueManager.end()
+	spot.interact(player)
+	_check(asked[0] == 1, "with the rod the stream can be fished")
+	WorldEvents.fishing_requested.disconnect(on_ask)
+	spot.free()
+	var always := true
+	for w: int in WeatherTypes.State.values():
+		WeatherManager.state = w
+		for m in range(0, 1440, 30):
+			TimeManager.minutes_into_day = m
+			for roll: float in [0.0, 0.5, 0.999]:
+				var id := Fishing.pick(roll)
+				always = always and id != "" and id != "old_koi" and Fishing.weight(id) > 0.0
+	_check(always, "something bites at any hour, but never the old koi at first")
+	for d: Dictionary in Fishing.all():
+		var id := String(d["id"])
+		var item := ItemRegistry.has_definition(StringName(id))
+		_check(item != bool(d.get("release", false)), "%s is an item unless let go" % id)
+		var r := Fishing.land(id, 1.0, 1.0, inv)
+		_check(r["record"] and is_equal_approx(r["size"], d["size"][1]) and inv.total_of(StringName(id)) == int(item), "%s landed" % id)
+		_check(not Fishing.land(id, 0.3, 0.0, inv)["record"], "a smaller %s is no record" % id)
+	for id: String in ["salt_ayu", "masu_soup", "namazu_rice"]:
+		_check(Cooking.is_known(id), "catching the fish teaches " + id)
+	DialogueManager.start("haruki", null)
+	_check(_pick_choice("koi_wait") and StoryState.has_flag("koi_told"), "Haruki hears about the old koi, once")
+	DialogueManager.end()
+	StoryState.load_save_data({"quests": {"haruki_supper": "done"}, "flags": ["met_haruki", "has_rod"], "affinity": {"haruki": 2}})
+	WeatherManager.state = WeatherTypes.State.CLEAR
+	TimeManager.minutes_into_day = 400
+	_check(Fishing.weight("old_koi") > 0.0, "a practised angler may meet it at dawn")
+	var kept := Fishing.get_save_data()
+	Fishing.load_save_data(JSON.parse_string(JSON.stringify(kept)))
+	_check(Fishing.caught("ayu") == 2 and is_equal_approx(Fishing.best("ayu"), 26.0), "catches survive saving")
+	Fishing.load_save_data(catches)
+	# The notebook: known conditions, and each tab shows something.
+	var bag := BagPanel.new()
+	bag.player = player
+	add_child(bag)
+	for m: Dictionary in bag._memories:
+		_check(m["when"].keys().all(func(k): return k in StoryState.CONDITIONS) and DialogueManager.pick(m["text"]) != "", "memory '%s'" % m["title"])
+	_check(bag.memories().size() == 3 and bag.memories()[0]["title"] == "เบ็ดคันเก่า", "the newest memory comes first")
+	for i in BagPanel.TABS.size():
+		bag.show_tab(i)
+		_check(bag._list.get_child_count() > 0, "notebook tab %d has text" % i)
+	bag.free()
+	player.free()
+	TimeManager.minutes_into_day = minute
+	WeatherManager.state = sky
+	StoryState.load_save_data(saved)
 
 func _test_dinner_chapter() -> void:
 	var saved := StoryState.get_save_data()
@@ -340,7 +411,7 @@ func _test_dialogue_quest() -> void:
 	_check(StoryState.affinity("haruki") == 1, "Haruki likes the player a little more")
 	hook.interact(player)
 	_talk_on()
-	_check(DialogueManager.choices.size() == 4 and DialogueManager.choices[0]["next"] == "daily_offer",
+	_check(DialogueManager.choices.size() == 5 and DialogueManager.choices[0]["next"] == "daily_offer",
 		"the finished quest gives way to a daily errand")
 	# --- errands: one a day, and resting brings the next day ---
 	var wood := SearchSpot.new()

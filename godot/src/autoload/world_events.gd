@@ -47,6 +47,8 @@ signal notice_posted(text: String)
 
 ## The player wants to cook at a hearth.
 signal cooking_requested()
+## The player wants to fish; `spot` is where the line lands.
+signal fishing_requested(spot: Vector3)
 
 # --- Save/load (ARCHITECTURE.md §11) ---
 signal game_saved()

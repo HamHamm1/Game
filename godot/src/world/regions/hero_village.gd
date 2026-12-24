@@ -416,6 +416,7 @@ func _place_glb_houses() -> void:
 ## rocks or reeds any more.
 func _build_stream() -> void:
 	_build_water_ribbon()
+	_build_fish_spot()
 	_add_stream_exclusions()
 
 func _water_material() -> ShaderMaterial:
@@ -429,6 +430,28 @@ func _stream_tangent(i: int) -> Vector2:
 	if i == STREAM.size() - 1:
 		return (STREAM[i] - STREAM[i - 1]).normalized()
 	return (STREAM[i + 1] - STREAM[i - 1]).normalized()
+
+## The water as something to aim at (FishSpot): a low invisible volume over the
+## stream, on a layer that nothing walks into.
+func _build_fish_spot() -> void:
+	var body := StaticBody3D.new()
+	body.name = "FishWater"
+	body.collision_layer = 1 << (FishSpot.LAYER - 1)
+	body.collision_mask = 0
+	var spot := FishSpot.new()
+	spot.nearest_water = nearest_stream
+	body.add_child(spot)
+	for i in STREAM.size() - 1:
+		var a := STREAM[i]
+		var b := STREAM[i + 1]
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(_terrain.stream_reach() * 1.5, 0.45, a.distance_to(b) + 0.4)
+		var cs := CollisionShape3D.new()
+		cs.shape = shape
+		cs.position = Vector3((a.x + b.x) * 0.5, TerrainField.WATER_Y + 0.2, (a.y + b.y) * 0.5)
+		cs.rotation.y = atan2(b.x - a.x, b.y - a.y)
+		body.add_child(cs)
+	add_child(body)
 
 func _build_water_ribbon() -> void:
 	# Wide enough to run INTO both banks: the visible shoreline is then the real
@@ -465,6 +488,7 @@ func _build_water_ribbon() -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	var mi := MeshInstance3D.new()
 	mi.name = "StreamWater"
+	mi.add_to_group(&"stream_water")
 	mi.mesh = mesh
 	mi.material_override = _water_material()
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

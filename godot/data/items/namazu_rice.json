@@ -1,0 +1,11 @@
+{
+  "id": "namazu_rice",
+  "display_name": "Catfish Rice Bowl",
+  "label": "ข้าวหน้าปลาดุก",
+  "category": "dish",
+  "stack_size": 10,
+  "base_value": 26,
+  "tags": [
+    "dish"
+  ]
+}

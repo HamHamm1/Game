@@ -101,7 +101,7 @@ func _enter(id: String) -> void:
 
 func _show() -> void:
 	var lines: Array = _node["lines"]
-	text = _pick(lines[_line])
+	text = pick(lines[_line])
 	if is_instance_valid(_npc):
 		_npc.speak(text)
 	choices = []
@@ -111,7 +111,8 @@ func _show() -> void:
 				choices.append(c)
 	changed.emit()
 
-func _pick(line: Variant) -> String:
+## The first variant that fits, of a line given as text or a list of variants.
+func pick(line: Variant) -> String:
 	if line is String:
 		return line
 	for v: Dictionary in line:

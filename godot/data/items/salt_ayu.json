@@ -1,0 +1,11 @@
+{
+  "id": "salt_ayu",
+  "display_name": "Salt-grilled Ayu",
+  "label": "ปลาอายุย่างเกลือ",
+  "category": "dish",
+  "stack_size": 10,
+  "base_value": 26,
+  "tags": [
+    "dish"
+  ]
+}

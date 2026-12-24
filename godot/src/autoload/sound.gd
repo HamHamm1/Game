@@ -8,7 +8,8 @@ const VOICES := 8
 ## Effect -> [number of variants (0 = a single file), volume dB, pitch wobble].
 const EFFECTS := {
 	"tap": [0, -14.0, 0.03], "pickup": [0, -10.0, 0.0], "dish": [0, -8.0, 0.0],
-	"sizzle": [0, -9.0, 0.06], "thud": [0, -6.0, 0.05], "door": [0, -10.0, 0.04],
+	"sizzle": [0, -9.0, 0.06], "thud": [0, -6.0, 0.05], "splash": [0, -8.0, 0.08], "plop": [0, -8.0, 0.08],
+	"door": [0, -10.0, 0.04],
 	"step_dirt": [4, -14.0, 0.08], "step_wood": [4, -13.0, 0.06], "bird": [4, -20.0, 0.05],
 }
 

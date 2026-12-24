@@ -176,6 +176,9 @@ func has_flag(flag: String) -> bool:
 func set_doing(npc: String, place: String, where: String) -> void:
 	_doing[npc] = {"place": place, "where": where}
 
+func is_doing(npc: String, places: Array) -> bool:
+	return String(_doing.get(npc, {}).get("place", "")) in places
+
 func affinity(npc: String) -> int:
 	return int(_affinity.get(npc, 0))
 
