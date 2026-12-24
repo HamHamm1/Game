@@ -163,3 +163,11 @@ is no third-party mesh, texture, or pack behind them, so there is nothing to
 license: they are owner-authored project source. The same applies to the shared
 interior `house_interior_wood.gd` and all environmental dressing (fences,
 firewood, lanterns, pots) — all code-built primitives.
+
+## Pixel art — 2D game (M3.0)
+
+The entire 2D pixel-art set (`godot/assets/pixel/*.png`: terrain tiles, the
+sakura tree, rock, house, lantern, sign, and the player/NPC walk sheets) is
+**owner-authored project source** — generated procedurally in-engine by
+`godot/tools/pixel_baker.gd` (char-grid sprites + seeded-noise tiles). There is
+no third-party mesh, texture or pack behind it, so there is nothing to license.

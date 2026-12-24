@@ -13,6 +13,39 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 3 M3.0 — Pixel-art 2D game pivot `NEEDS TESTING`
+
+Owner direction: pivot from the 3D first-person village to a **top-down 2D pixel
+game** (the 3D models were a supply bottleneck; pixel art Claude can generate
+itself). The 3D game stays in git history (last at `c1c780c`); this makes a new
+pixel game the main scene. **NOT** ANDROID VERIFIED.
+
+- **All art is procedurally baked in-engine** — **NEW `tools/pixel_baker.gd`**
+  writes the whole pixel set to `assets/pixel/` (grass / flower-grass / dirt road
+  / water tiles; sakura tree, rock, house, lantern, sign; and 3×4 walk sheets for
+  a green-clad player and a blue-jinbei villager that echoes the old 3D NPC). No
+  3D models, no external assets.
+- **NEW `src/pixel/`**: `PixelArt` (builds a terrain TileSet — water collidable —
+  and 4-direction `SpriteFrames`); `PixelPlayer` (CharacterBody2D top-down move +
+  walk anim + follow camera + interact, locks during dialogue); `PixelNpc`
+  (lightweight 2D wander near a home spot, pauses, stops + faces the player to
+  talk, resumes after); `DialogueBox` (styled panel, one line per interact,
+  renders Thai); `PixelWorld` (the main scene: TileMapLayer village with a stream
+  + bridge + road crossroads, Y-sorted houses/trees/rocks with base collision,
+  player, three villagers with dialogue, and **on-screen touch controls** — D-pad
+  + A — so it plays on Android).
+- **Project**: main scene → `pixel_world.tscn`; nearest-neighbour canvas filter +
+  pixel-snapped transforms for crisp pixels. The Android export now **excludes
+  the unused 3D assets** (`assets/meshes/*`, `assets/npc/*`, the 3D terrain/fx
+  textures) so the pixel APK slims from ~700 MB (files stay on disk; the 3D
+  tests still run).
+- **Tests** 267 → 277: `_test_pixel_game` (terrain built, water collidable,
+  player + ≥3 villagers + dialogue box present; interact opens dialogue + locks
+  the player + holds the NPC; ending it releases both). The 3D suite stays green.
+- Validation: static 115 · headless import/boot clean · 277/277 · composition
+  confirmed via offscreen renders (village, entrance, dialogue). **NOT** ANDROID
+  VERIFIED.
+
 ### Phase 2 M2.5.1-fix — NPC forward-axis / facing correction `NEEDS TESTING`
 
 The NPC visibly walked backwards and turned its back to the player on TALK: the

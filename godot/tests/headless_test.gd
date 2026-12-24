@@ -59,6 +59,7 @@ func _run() -> void:
 	_test_only_glb_vegetation()
 	_test_npc_prototype()
 	_test_npc_navigation()
+	_test_pixel_game()
 
 func _test_item_registry() -> void:
 	_check(ItemRegistry.has_definition(&"fish"), "ItemRegistry has fish")
@@ -806,6 +807,41 @@ func _test_npc_prototype() -> void:
 			npcs += 1
 	_check(npcs == 1, "hero_village stages exactly one NPC prototype")
 	region.free()
+
+## M3.0 — the new 2D PIXEL game: the main scene builds a terrain TileMapLayer
+## (water collidable), a player, wandering villager NPCs, a dialogue box and touch
+## controls; interacting opens a dialogue that locks the player and holds the NPC,
+## and ending it resumes both. All art is the baked pixel set.
+func _test_pixel_game() -> void:
+	var world := (load("res://src/pixel/pixel_world.tscn") as PackedScene).instantiate()
+	add_child(world)
+	var tm := world.get_node_or_null("Terrain") as TileMapLayer
+	_check(tm != null and tm.tile_set != null, "pixel world builds a terrain TileMapLayer")
+	if tm != null and tm.tile_set != null:
+		var water := tm.tile_set.get_source(PixelArt.Tile.WATER) as TileSetAtlasSource
+		var td := water.get_tile_data(Vector2i(0, 0), 0)
+		_check(td.get_collision_polygons_count(0) > 0, "water tile is collidable (no walking on water)")
+	var player := world.get_node_or_null("Entities/Player") as PixelPlayer
+	_check(player != null, "pixel world spawns a player")
+	var npcs := get_tree().get_nodes_in_group("npc")
+	_check(npcs.size() >= 3, "pixel world spawns wandering villager NPCs (>=3)")
+	var dlg := world.get_node_or_null("Dialogue") as DialogueBox
+	_check(dlg != null, "pixel world has a dialogue box")
+	if player != null and npcs.size() > 0 and dlg != null:
+		var npc := npcs[0] as PixelNpc
+		player.global_position = npc.global_position
+		world.player_interact(player, Vector2.DOWN)
+		_check(dlg.is_open(), "interacting with a villager opens a dialogue")
+		_check(player.input_locked, "player is locked during dialogue")
+		_check(npc.is_talking(), "the NPC holds still (TALK) during dialogue")
+		var guard := 0
+		while dlg.is_open() and guard < 20:
+			dlg.advance()
+			guard += 1
+		world._end_dialogue()
+		_check(not player.input_locked, "player is released when the dialogue ends")
+		_check(not npc.is_talking(), "the NPC resumes after the dialogue ends")
+	world.free()
 
 ## M2.5.1 — village NPC navigation: the region builds a reusable NavigationRegion3D
 ## whose walkable navmesh EXCLUDES houses, the stream and the play edge (so the NPC

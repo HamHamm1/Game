@@ -10,7 +10,7 @@ config_version=5
 
 config/name="Project Aletheia (Phase 1 Foundation)"
 config/description="First-person open-world life-sim RPG, Android-first. See repo-root DESIGN.md / ARCHITECTURE.md / MOBILE_FIRST.md."
-run/main_scene="res://main.tscn"
+run/main_scene="res://src/pixel/pixel_world.tscn"
 config/features=PackedStringArray("4.3", "Forward Plus")
 config/icon="res://icon.svg"
 ; Cap render to the physics tick rate (60). The FP camera is a child of the
@@ -59,3 +59,8 @@ renderer/rendering_method.mobile="mobile"
 ; Required for Android export (Godot 4.3 fails the Android build config
 ; check without it — with an empty error message). Not a gameplay change.
 textures/vram_compression/import_etc2_astc=true
+; M3.0 — 2D pixel game: crisp nearest-neighbour filtering for all canvas art +
+; pixel-snapped transforms so sprites never shimmer between pixels.
+textures/canvas_textures/default_texture_filter=0
+2d/snap/snap_2d_transforms_to_pixel=true
+2d/snap/snap_2d_vertices_to_pixel=true
