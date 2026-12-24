@@ -37,6 +37,21 @@ const RIVER_ROCKS := "res://assets/meshes/veg/river_rocks.glb"    # flat spread 
 const PINE := "res://assets/meshes/veg/pine.glb"                  # Japanese pine / cedar
 const PATH_ROCKS := "res://assets/meshes/veg/path_rocks.glb"      # flat angular flagstone edging
 
+# Phone-weight copies of the SAME owner GLBs (tools/make_lite_veg.py: decimated,
+# coloured from the original photo) — for planting densely and for distance.
+const GRASS_LITE := "res://assets/meshes/veg/lite/grass_clump.glb"
+const FLOWERS_LITE := "res://assets/meshes/veg/lite/flowers.glb"
+const PINE_LITE := "res://assets/meshes/veg/lite/pine.glb"
+const SAKURA_LARGE_LITE := "res://assets/meshes/veg/lite/sakura_large.glb"
+const SAKURA_SMALL_LITE := "res://assets/meshes/veg/lite/sakura_small.glb"
+const RIVER_ROCKS_LITE := "res://assets/meshes/veg/lite/river_rocks.glb"
+# Same idea, more detail — for the hand-placed plants seen up close.
+const FLOWERS_MID := "res://assets/meshes/veg/mid/flowers.glb"
+const PINE_MID := "res://assets/meshes/veg/mid/pine.glb"
+const SAKURA_LARGE_MID := "res://assets/meshes/veg/mid/sakura_large.glb"
+const SAKURA_SMALL_MID := "res://assets/meshes/veg/mid/sakura_small.glb"
+const RIVER_ROCKS_MID := "res://assets/meshes/veg/mid/river_rocks.glb"
+
 ## How each plant GLB meets the ground, in RAW mesh units (multiply by scale).
 ## Measured from the models: the grass clump ships on a grey soil disc 0.14 tall
 ## and the small cherry on a thin round slab — both must be buried so only the
@@ -49,6 +64,18 @@ const BASE := {
 	PINE: {"sink": 0.03, "r": 0.20, "tilt": false},
 	FLOWERS: {"sink": 0.04, "r": 0.13, "tilt": false},
 	RIVER_ROCKS: {"sink": 0.13, "r": 0.0, "tilt": true},
+	# The lite grass has no soil disc left; just root it.
+	GRASS_LITE: {"sink": 0.05, "r": 0.0, "tilt": true},
+	FLOWERS_LITE: {"sink": 0.05, "r": 0.13, "tilt": false},
+	FLOWERS_MID: {"sink": 0.05, "r": 0.13, "tilt": false},
+	PINE_LITE: {"sink": 0.04, "r": 0.20, "tilt": false},
+	PINE_MID: {"sink": 0.04, "r": 0.20, "tilt": false},
+	SAKURA_LARGE_LITE: {"sink": 0.04, "r": 0.20, "tilt": false},
+	SAKURA_LARGE_MID: {"sink": 0.04, "r": 0.20, "tilt": false},
+	SAKURA_SMALL_LITE: {"sink": 0.06, "r": 0.27, "tilt": false},
+	SAKURA_SMALL_MID: {"sink": 0.06, "r": 0.27, "tilt": false},
+	RIVER_ROCKS_LITE: {"sink": 0.13, "r": 0.0, "tilt": true},
+	RIVER_ROCKS_MID: {"sink": 0.13, "r": 0.0, "tilt": true},
 	PATH_ROCKS: {"sink": 0.03, "r": 0.0, "tilt": true},
 }
 const _NO_BASE := {"sink": 0.0, "r": 0.0, "tilt": false}
@@ -85,6 +112,7 @@ static func make(path: String, s: float, collide: String = "", col_cap: float = 
 		-(aabb.position.x + aabb.size.x * 0.5) * s,
 		-aabb.position.y * s,
 		-(aabb.position.z + aabb.size.z * 0.5) * s)
+	HeroAsset.add_shadow_stand_in(root, path, inst)
 	if lod_end > 0.0:
 		for mi in _all_meshes(inst):
 			mi.visibility_range_end = lod_end

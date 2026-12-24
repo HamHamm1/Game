@@ -757,6 +757,7 @@ func _test_village_grounding() -> void:
 				flooded += 1
 	_check(flooded == 0, "no ground off the stream lies below the water level")
 	var wet: Array[String] = []
+	var cover := 0
 	for n in region.get_children():
 		if not (n is Node3D) or n.name in ["Terrain", "StreamWater", "PlayBoundary", "NpcNavigation"]:
 			continue
@@ -764,19 +765,19 @@ func _test_village_grounding() -> void:
 		for c in n.get_children():
 			if not c.scene_file_path.is_empty():
 				src = c.scene_file_path
-			if c is MultiMeshInstance3D:
-				var mmi := c as MultiMeshInstance3D
-				for i in mmi.multimesh.instance_count:
-					var o := mmi.position + mmi.multimesh.get_instance_transform(i) \
-						* mmi.multimesh.mesh.get_aabb().get_center()
-					if t.stream_distance(o.x, o.z) < t.stream_reach():
-						wet.append("scatter@%s" % o)
-		if src in [PropKit.BRIDGE, PropKit.RIVER_ROCKS] or n.name.begins_with("GlbScatter"):
+		if n.has_meta("feet"):
+			for p: Vector2 in n.get_meta("feet"):
+				cover += 1
+				if t.stream_distance(p.x, p.y) < t.stream_reach():
+					wet.append("cover@%s" % p)
+			continue
+		if src in [PropKit.BRIDGE, PropKit.RIVER_ROCKS_MID]:
 			continue
 		var pos := (n as Node3D).position
 		if t.stream_distance(pos.x, pos.z) < t.stream_reach():
 			wet.append("%s@%s" % [src.get_file(), pos])
 	_check(wet.is_empty(), "nothing but the bridge + bank rocks is in the channel %s" % [wet])
+	_check(cover > 5000, "the open ground is densely planted (%d plants)" % cover)
 	# The grey soil disc under the grass model is 0.14 tall (raw): it must be buried.
 	_check(float(PropKit.base_of(PropKit.GRASS_CLUMP)["sink"]) > 0.14, "grass soil disc is buried")
 	for tex in TerrainBuilder.TEX:

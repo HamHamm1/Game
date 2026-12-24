@@ -1,13 +1,9 @@
 class_name GlbScatter
 extends RefCounted
-## M2.4-D.3 — mobile-scale forest/meadow scatter of a real GLB's mesh via chunked
-## MultiMesh (GPU instancing). This is how the big floating island gets DENSE
-## trees + grass on a phone: one shared imported mesh + material per species,
-## GPU-instanced into per-tile MultiMeshInstance3D chunks, each with a
-## visibility_range so distant chunks stop rendering entirely. It is NOT a
-## primitive/placeholder — the instanced mesh is the owner-supplied GLB itself.
-## Instances are grounded on the current GroundSampler height and skip an
-## exclusion list + a central keep-out (the village core is planted by hand).
+## Dense planting of an owner GLB on a phone: one shared mesh + material per
+## species, GPU-instanced into per-tile MultiMeshInstance3D chunks, each with a
+## visibility_range so distant chunks are not drawn at all. The caller chooses the
+## positions; this never creates geometry of its own.
 
 static var _cache: Dictionary = {}   # path -> {mesh, mat, aabb}
 
@@ -34,80 +30,52 @@ static func _find_mesh(n: Node) -> MeshInstance3D:
 			return r
 	return null
 
-## Scatter `path` over the rect [x0,z0]..[x1,z1] as chunked MultiMesh tiles.
-## `tile` metres per chunk; `per_tile` attempts per chunk; scale in [smin,smax];
-## `lod_end` culls a whole tile past that distance; `excl` rects + a `keep_*`
-## central disc are skipped. Returns a Node3D holding the MultiMeshInstance3D
-## tiles (add it to the scene). Grounded on GroundSampler (must be active).
-static func scatter(path: String, x0: float, z0: float, x1: float, z1: float,
-		tile: float, per_tile: int, smin: float, smax: float, lod_end: float,
-		seed: int, excl: Array, keep_c: Vector2, keep_r: float,
-		max_r: float = 0.0) -> Node3D:
+## Build chunked MultiMesh tiles of `path` from ready world transforms (feet at the
+## given origins). `tints` (one per transform) multiplies the model's colour, so a
+## meadow isn't one flat green. Tiles past `lod_end` are not drawn.
+static func from_points(path: String, xforms: Array[Transform3D], tints: PackedColorArray,
+		tile: float, lod_end: float) -> Node3D:
 	var root := Node3D.new()
 	root.name = "GlbScatter"
 	var d := _extract(path)
-	var ground: Dictionary = PropKit.base_of(path)
 	if d.is_empty():
 		push_error("GlbScatter: no mesh in '%s'" % path)
 		return root
 	var aabb: AABB = d["aabb"]
-	# Lift base to y=0 + centre on XZ (same convention as PropKit), in mesh units.
-	var base := Vector3(
-		-(aabb.position.x + aabb.size.x * 0.5),
-		-aabb.position.y - float(ground["sink"]),   # bury the model's own base
+	var base := Vector3(-(aabb.position.x + aabb.size.x * 0.5),
+		-aabb.position.y - float(PropKit.base_of(path)["sink"]),
 		-(aabb.position.z + aabb.size.z * 0.5))
-	var rng := RandomNumberGenerator.new()
-	var nx := int(ceil((x1 - x0) / tile))
-	var nz := int(ceil((z1 - z0) / tile))
-	for tj in nz:
-		for ti in nx:
-			var tx0 := x0 + float(ti) * tile
-			var tz0 := z0 + float(tj) * tile
-			var cx := tx0 + tile * 0.5
-			var cz := tz0 + tile * 0.5
-			rng.seed = seed + ti * 73856093 + tj * 19349663
-			var xforms: Array[Transform3D] = []
-			for _k in per_tile:
-				var x := rng.randf_range(tx0, minf(tx0 + tile, x1))
-				var z := rng.randf_range(tz0, minf(tz0 + tile, z1))
-				var dc := Vector2(x, z).distance_to(keep_c)
-				if keep_r > 0.0 and dc < keep_r:
-					continue
-				if max_r > 0.0 and dc > max_r:
-					continue   # keep off the cliff / out of the void
-				if _blocked(excl, x, z):
-					continue
-				var s := rng.randf_range(smin, smax)
-				var b := PropKit.ground_basis(path, rng.randf_range(0.0, TAU),
-					GroundSampler.normal_at(x, z)).scaled(Vector3(s, s, s))
-				var gy := GroundSampler.low_height(x, z, float(ground["r"]) * s)
-				var world_origin := Vector3(x, gy, z) + b * base
-				# Store transforms RELATIVE to the tile centre so visibility_range
-				# is measured per tile (the node sits at the tile centre).
-				xforms.append(Transform3D(b, world_origin - Vector3(cx, 0.0, cz)))
-			if xforms.is_empty():
-				continue
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = d["mesh"]
-			mm.instance_count = xforms.size()
-			for idx in xforms.size():
-				mm.set_instance_transform(idx, xforms[idx])
-			var mmi := MultiMeshInstance3D.new()
-			mmi.multimesh = mm
-			mmi.position = Vector3(cx, 0.0, cz)
-			if d["mat"] != null:
-				mmi.material_override = d["mat"]
-			mmi.visibility_range_end = lod_end
-			mmi.visibility_range_end_margin = lod_end * 0.2
-			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			root.add_child(mmi)
+	# Kept for tests/tools: a headless MultiMesh cannot be read back.
+	var feet := PackedVector2Array()
+	for t in xforms:
+		feet.append(Vector2(t.origin.x, t.origin.z))
+	root.set_meta("feet", feet)
+	var tiles := {}   # Vector2i -> Array of indices
+	for i in xforms.size():
+		var o := xforms[i].origin
+		var key := Vector2i(floori(o.x / tile), floori(o.z / tile))
+		if not tiles.has(key):
+			tiles[key] = []
+		tiles[key].append(i)
+	for key: Vector2i in tiles:
+		var ids: Array = tiles[key]
+		var centre := Vector3((key.x + 0.5) * tile, 0.0, (key.y + 0.5) * tile)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = d["mesh"]
+		mm.instance_count = ids.size()
+		for k in ids.size():
+			var t := xforms[ids[k]]
+			t.origin += t.basis * base - centre
+			mm.set_instance_transform(k, t)
+			mm.set_instance_color(k, tints[ids[k]])
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.position = centre
+		mmi.visibility_range_end = lod_end
+		mmi.visibility_range_end_margin = lod_end * 0.2
+		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mmi)
 	return root
-
-static func _blocked(excl: Array, x: float, z: float) -> bool:
-	var p := Vector2(x, z)
-	for r in excl:
-		if (r as Rect2).has_point(p):
-			return true
-	return false

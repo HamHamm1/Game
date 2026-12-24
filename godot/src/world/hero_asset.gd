@@ -33,6 +33,8 @@ static func make_house(glb_path: String, target_width: float = 7.0,
 	inst.position = Vector3(-aabb.position.x * s, -aabb.position.y * s, -aabb.position.z * s)
 	root.add_child(inst)
 
+	add_shadow_stand_in(root, glb_path, inst)
+
 	if collide:
 		var body := StaticBody3D.new()
 		body.name = "Collision"
@@ -45,6 +47,20 @@ static func make_house(glb_path: String, target_width: float = 7.0,
 		body.add_child(col)
 		root.add_child(body)
 	return root
+
+## Let a decimated copy of the same model (<dir>/shadow/<file>, made by
+## tools/make_lite_veg.py) cast the shadow of `inst`: the shadow pass otherwise
+## redraws all 300k-550k triangles. No copy on disk = normal shadows.
+static func add_shadow_stand_in(root: Node3D, glb_path: String, inst: Node3D) -> void:
+	var path := glb_path.get_base_dir() + "/shadow/" + glb_path.get_file()
+	var mi := _find_mesh(inst)
+	if mi == null or not ResourceLoader.exists(path):
+		return
+	var caster := (load(path) as PackedScene).instantiate() as Node3D
+	caster.transform = inst.transform
+	_find_mesh(caster).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(caster)
 
 ## The mesh AABB (in raw GLB-local space) and the uniform scale make_house
 ## applies for a given target width. Lets a caller map REAL measured points on

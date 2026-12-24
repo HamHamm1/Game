@@ -101,6 +101,8 @@ const HOUSE_LAYOUT := [
 ]
 
 var _excl: Array[Rect2] = []
+var _open_ground: Array[Rect2] = []
+var _stream_excl := {}
 var _terrain: TerrainField
 var _house_centers: Array[Vector2] = []
 var _nav: NpcNavigation
@@ -140,6 +142,9 @@ func _ready() -> void:
 	_build_stream()
 	_build_lanes()
 	_place_props()      # M2.4-C dressing: real GLB structure props staged by area
+	# What ground cover must keep off: everything so far except the stream's coarse
+	# rects (the cover tests the true stream distance instead).
+	_open_ground = _excl.filter(func(q: Rect2) -> bool: return not _stream_excl.has(q))
 	_place_vegetation() # M2.4-D: ONLY owner-supplied vegetation + rock GLBs
 	_play_boundary()    # M2.4-D.3: invisible edge wall at the small ground's rim
 	_build_navigation() # M2.5.1: village navmesh from terrain + collider footprints
@@ -197,7 +202,7 @@ func _zone_weights(x: float, z: float) -> PackedFloat32Array:
 	var w := PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
 	# 6 river rock — in/at the channel; 3 moist soil — the wet bank just beyond.
 	var river := smoothstep(half + 1.4 + n * 0.6, half - 0.4, ds)
-	var moist := clampf(smoothstep(half + 5.0, half + 0.8, ds) - river, 0.0, 1.0)
+	var moist := clampf(smoothstep(half + 3.4, half + 0.8, ds) - river, 0.0, 1.0)
 	# 2 gravel — worn path; 7 path-edge rock — a thin irregular band along it.
 	var gravel := smoothstep(pw + 0.5 + n * 0.4, pw - 0.5, dp)
 	var pathrock := clampf(smoothstep(pw + 1.5 + n * 0.6, pw + 0.3, dp) - gravel, 0.0, 1.0) * 0.7
@@ -208,11 +213,11 @@ func _zone_weights(x: float, z: float) -> PackedFloat32Array:
 	# 1 dry soil — maintained/worn ground around the houses (yards).
 	var dry := 0.0
 	for c in _house_centers:
-		dry = maxf(dry, smoothstep(9.0, 3.0, p.distance_to(c)))
+		dry = maxf(dry, smoothstep(7.5, 3.0, p.distance_to(c)))
 	dry *= 0.75 * (0.7 + 0.6 * n)
 	# 5 fallen leaves — the outer forest-edge ring (under the pines).
 	var dc := p.distance_to(_terrain.village_center())
-	var leaves := smoothstep(24.0, 34.0, dc) * (0.5 + 0.5 * n)
+	var leaves := smoothstep(33.0, 42.0, dc) * (0.5 + 0.5 * n)
 
 	w[6] = river * 1.4
 	w[3] = moist
@@ -224,7 +229,7 @@ func _zone_weights(x: float, z: float) -> PackedFloat32Array:
 	# 0 grass — fills whatever the zones above leave, so most open ground reads as
 	# short grass with soil showing through (never a bare single fill).
 	var taken := w[1] + w[2] + w[3] + w[4] + w[5] + w[6] + w[7]
-	w[0] = maxf(0.12, 1.1 - taken) * (0.75 + 0.5 * n)
+	w[0] = maxf(0.12, 1.5 - taken) * (0.75 + 0.5 * n)
 	return w
 
 ## Compute a flat levelling pad {center, radius} under each house from its real
@@ -448,7 +453,9 @@ func _add_stream_exclusions() -> void:
 		var steps := maxi(int(ceil(STREAM[i].distance_to(STREAM[i + 1]))), 1)
 		for k in steps + 1:
 			var c := STREAM[i].lerp(STREAM[i + 1], float(k) / float(steps))
-			_excl.append(Rect2(c.x - r, c.y - r, r * 2.0, r * 2.0))
+			var rect := Rect2(c.x - r, c.y - r, r * 2.0, r * 2.0)
+			_excl.append(rect)
+			_stream_excl[rect] = true
 
 # --- PLAY-AREA BOUNDARY ------------------------------------------------------
 #
@@ -756,21 +763,6 @@ func _cluster(path: String, cx: float, cz: float, count: int, radius: float,
 		_prop(path, x, z, rng.randf_range(0.0, 360.0), rng.randf_range(smin, smax),
 			"", 0.0, y_off, lod, 0.0)
 
-## A loose cluster of SMALL pines (the pine GLB at reduced scale) around (cx,cz):
-## irregular spacing/scale/rotation, trunk collision, kept off exclusions.
-func _small_pines(cx: float, cz: float, count: int, radius: float, seed: int) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed
-	for i in count:
-		var a := rng.randf() * TAU
-		var r := radius * sqrt(rng.randf())
-		var x := cx + cos(a) * r
-		var z := cz + sin(a) * r
-		if _in_excl(x, z):
-			continue
-		_prop(PropKit.PINE, x, z, rng.randf_range(0.0, 360.0),
-			rng.randf_range(1.5, 2.4), "post", 0.0, 0.0, 120.0, 1.6)
-
 ## True if (x,z) falls inside any registered exclusion (a house pad, a lane, the
 ## stream channel, or a placed prop) — so scattered ground cover never grows on a
 ## path, in a building, or in the water.
@@ -781,48 +773,20 @@ func _in_excl(x: float, z: float) -> bool:
 			return true
 	return false
 
-## Fill the village-bounded rect [x0..x1, z0..z1] with `count` naturally jittered
-## copies of `path` (grounded, LOD-faded), skipping any that land on an exclusion.
-## This is how the lush countryside ground cover (grass tufts + field stones) gets
-## its density WITHOUT a uniform primitive field and WITHOUT overrunning paths,
-## houses or the stream. `collide`/`cap` add simple collision (used for stones).
-func _scatter_field(path: String, x0: float, z0: float, x1: float, z1: float,
-		count: int, smin: float, smax: float, lod: float, seed: int,
-		y_off: float = 0.0, collide: String = "", cap: float = 0.0) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed
-	var placed := 0
-	var tries := 0
-	# Keep every scattered item inside the small ground patch (never out toward the
-	# open-sky edge).
-	var pc := _terrain.village_center()
-	var pr := _terrain.play_radius() - 1.5
-	while placed < count and tries < count * 8:
-		tries += 1
-		var x := rng.randf_range(x0, x1)
-		var z := rng.randf_range(z0, z1)
-		if Vector2(x, z).distance_to(pc) > pr:
-			continue
-		if _in_excl(x, z):
-			continue
-		_prop(path, x, z, rng.randf_range(0.0, 360.0), rng.randf_range(smin, smax),
-			collide, cap, y_off, lod, 0.0)
-		placed += 1
-
 func _place_vegetation() -> void:
 	# ZONE-A — ENTRANCE: a hero cherry landmark + framing pines + welcome blossoms.
-	_prop(PropKit.SAKURA_LARGE, -7.5, 20.5, 20.0, 3.0, "post", 0.0, 0.0, 170.0, 3.0)
-	_prop(PropKit.PINE, 9.5, 20.5, -30.0, 3.6, "post", 0.0, 0.0, 160.0, 2.5)
-	_prop(PropKit.PINE, -12.5, 22.4, 15.0, 3.3, "post", 0.0, 0.0, 160.0, 2.5)
-	_cluster(PropKit.FLOWERS, -4.5, 18.0, 2, 1.0, 0.32, 0.42, 45.0, 6001)
-	_cluster(PropKit.FLOWERS, 5.0, 18.6, 2, 1.0, 0.32, 0.42, 45.0, 6002)
-	_cluster(PropKit.GRASS_CLUMP, 3.4, 18.0, 3, 1.2, 0.26, 0.36, 42.0, 6003)
-	_cluster(PropKit.GRASS_CLUMP, -3.4, 18.6, 3, 1.2, 0.26, 0.36, 42.0, 6004)
+	_prop(PropKit.SAKURA_LARGE_MID, -7.5, 20.5, 20.0, 3.0, "post", 0.0, 0.0, 170.0, 3.0)
+	_prop(PropKit.PINE_MID, 9.5, 20.5, -30.0, 3.6, "post", 0.0, 0.0, 160.0, 2.5)
+	_prop(PropKit.PINE_MID, -12.5, 22.4, 15.0, 3.3, "post", 0.0, 0.0, 160.0, 2.5)
+	_cluster(PropKit.FLOWERS_MID, -4.5, 18.0, 2, 1.0, 0.32, 0.42, 45.0, 6001)
+	_cluster(PropKit.FLOWERS_MID, 5.0, 18.6, 2, 1.0, 0.32, 0.42, 45.0, 6002)
+	_cluster(PropKit.GRASS_LITE, 3.4, 18.0, 3, 1.2, 0.26, 0.36, 42.0, 6003)
+	_cluster(PropKit.GRASS_LITE, -3.4, 18.6, 3, 1.2, 0.26, 0.36, 42.0, 6004)
 
 	# ZONE-STREAM — cherries by the water + river rocks lining the banks + tufts.
-	_prop(PropKit.SAKURA_LARGE, 11.5, 8.0, -25.0, 2.8, "post", 0.0, 0.0, 170.0, 3.0)
-	_prop(PropKit.SAKURA_LARGE, -11.8, 10.6, 30.0, 2.7, "post", 0.0, 0.0, 170.0, 3.0)
-	_prop(PropKit.SAKURA_SMALL, 8.4, 18.8, 60.0, 1.5, "post", 0.0, 0.0, 150.0, 2.0)
+	_prop(PropKit.SAKURA_LARGE_MID, 11.5, 8.0, -25.0, 2.8, "post", 0.0, 0.0, 170.0, 3.0)
+	_prop(PropKit.SAKURA_LARGE_MID, -11.8, 10.6, 30.0, 2.7, "post", 0.0, 0.0, 170.0, 3.0)
+	_prop(PropKit.SAKURA_SMALL_MID, 8.4, 18.8, 60.0, 1.5, "post", 0.0, 0.0, 150.0, 2.0)
 	# River-rock GLB spreads set along the banks (following the stream centreline).
 	# [x along the stream, bank (-1 north / +1 south), yaw, scale]. Heavier by the
 	# bridge approaches (a focal point), sparser further out.
@@ -831,25 +795,25 @@ func _place_vegetation() -> void:
 			[3.4, -1, 10.0, 1.25], [-3.6, 1, -30.0, 1.2], [3.2, 1, 70.0, 0.85],
 			[-3.2, -1, 120.0, 0.9]]:
 		_bank_rocks(e[0], e[1], e[2], e[3])
-	_cluster(PropKit.GRASS_CLUMP, 13.0, 18.4, 4, 2.0, 0.24, 0.34, 45.0, 6011)
-	_cluster(PropKit.GRASS_CLUMP, -8.5, 10.0, 4, 2.0, 0.24, 0.34, 45.0, 6012)
-	_cluster(PropKit.FLOWERS, 7.6, 18.6, 2, 1.2, 0.30, 0.40, 42.0, 6013)
+	_cluster(PropKit.GRASS_LITE, 13.0, 18.4, 4, 2.0, 0.24, 0.34, 45.0, 6011)
+	_cluster(PropKit.GRASS_LITE, -8.5, 10.0, 4, 2.0, 0.24, 0.34, 45.0, 6012)
+	_cluster(PropKit.FLOWERS_MID, 7.6, 18.6, 2, 1.2, 0.30, 0.40, 42.0, 6013)
 
 	# ZONE-GARDENS — selective grass + flowers inside the fenced house yards.
-	_cluster(PropKit.FLOWERS, 24.0, 3.6, 3, 1.2, 0.30, 0.42, 42.0, 6021)   # east garden
-	_cluster(PropKit.GRASS_CLUMP, 17.5, 3.0, 3, 1.4, 0.24, 0.34, 42.0, 6022)
-	_cluster(PropKit.FLOWERS, -20.0, 9.4, 3, 1.4, 0.30, 0.42, 42.0, 6023)  # west garden
-	_cluster(PropKit.GRASS_CLUMP, -18.5, 6.5, 3, 1.4, 0.24, 0.34, 42.0, 6024)
-	_prop(PropKit.SAKURA_SMALL, 22.8, 6.2, 40.0, 1.4, "post", 0.0, 0.0, 150.0, 2.0)
-	_prop(PropKit.SAKURA_SMALL, -23.0, 10.2, -20.0, 1.4, "post", 0.0, 0.0, 150.0, 2.0)
-	_cluster(PropKit.GRASS_CLUMP, -3.5, 1.2, 3, 1.4, 0.24, 0.34, 42.0, 6025)  # central yard
-	_prop(PropKit.SAKURA_SMALL, -4.0, 4.2, 15.0, 1.4, "post", 0.0, 0.0, 150.0, 2.0)
+	_cluster(PropKit.FLOWERS_MID, 24.0, 3.6, 3, 1.2, 0.30, 0.42, 42.0, 6021)   # east garden
+	_cluster(PropKit.GRASS_LITE, 17.5, 3.0, 3, 1.4, 0.24, 0.34, 42.0, 6022)
+	_cluster(PropKit.FLOWERS_MID, -20.0, 9.4, 3, 1.4, 0.30, 0.42, 42.0, 6023)  # west garden
+	_cluster(PropKit.GRASS_LITE, -18.5, 6.5, 3, 1.4, 0.24, 0.34, 42.0, 6024)
+	_prop(PropKit.SAKURA_SMALL_MID, 22.8, 6.2, 40.0, 1.4, "post", 0.0, 0.0, 150.0, 2.0)
+	_prop(PropKit.SAKURA_SMALL_MID, -23.0, 10.2, -20.0, 1.4, "post", 0.0, 0.0, 150.0, 2.0)
+	_cluster(PropKit.GRASS_LITE, -3.5, 1.2, 3, 1.4, 0.24, 0.34, 42.0, 6025)  # central yard
+	_prop(PropKit.SAKURA_SMALL_MID, -4.0, 4.2, 15.0, 1.4, "post", 0.0, 0.0, 150.0, 2.0)
 
 	# ZONE-D — MANOR FORECOURT: a big cherry landmark + flanking blossoms.
-	_prop(PropKit.SAKURA_LARGE, 5.5, -34.0, -10.0, 3.0, "post", 0.0, 0.0, 170.0, 3.0)
-	_prop(PropKit.SAKURA_SMALL, -6.0, -33.0, 25.0, 1.5, "post", 0.0, 0.0, 150.0, 2.0)
-	_cluster(PropKit.FLOWERS, -7.0, -28.0, 2, 1.2, 0.30, 0.42, 42.0, 6031)
-	_cluster(PropKit.FLOWERS, 7.0, -28.0, 2, 1.2, 0.30, 0.42, 42.0, 6032)
+	_prop(PropKit.SAKURA_LARGE_MID, 5.5, -34.0, -10.0, 3.0, "post", 0.0, 0.0, 170.0, 3.0)
+	_prop(PropKit.SAKURA_SMALL_MID, -6.0, -33.0, 25.0, 1.5, "post", 0.0, 0.0, 150.0, 2.0)
+	_cluster(PropKit.FLOWERS_MID, -7.0, -28.0, 2, 1.2, 0.30, 0.42, 42.0, 6031)
+	_cluster(PropKit.FLOWERS_MID, 7.0, -28.0, 2, 1.2, 0.30, 0.42, 42.0, 6032)
 
 	# ZONE-PATHS — flat flagstone edging set beside the lanes (decorative, no coll).
 	for e in [[2.4, -1.0, 0.0], [-2.6, -7.0, 20.0], [2.0, -13.0, -15.0],
@@ -857,51 +821,136 @@ func _place_vegetation() -> void:
 			[-13.0, -11.0, -30.0], [2.4, 20.6, 0.0], [-2.4, 20.6, 12.0]]:
 		_prop(PropKit.PATH_ROCKS, e[0], e[1], e[2], 0.85)
 
-	# ZONE-BACKGROUND — a believable village silhouette from LARGE pines massed
-	# behind the houses (north edge), asymmetric, varied scale — depth, not a wall.
-	# Large sakura are woven in so the far skyline shows blossom too.
-	for bp in [[-30.0, -46.0, 4.6], [-22.0, -49.0, 4.2], [-13.0, -47.0, 4.8],
-			[6.0, -48.0, 4.4], [16.0, -46.0, 4.9], [27.0, -47.0, 4.3], [33.0, -40.0, 4.0]]:
-		_prop(PropKit.PINE, bp[0], bp[1], randf() * 360.0, bp[2], "post", 0.0, 0.0, 150.0, 2.5)
-	_prop(PropKit.SAKURA_LARGE, -34.0, -30.0, -20.0, 3.1, "post", 0.0, 0.0, 170.0, 3.0)
-	_prop(PropKit.SAKURA_LARGE, 33.0, -22.0, 40.0, 3.0, "post", 0.0, 0.0, 170.0, 3.0)
-	# Extra foreground large sakura framing the entrance view (asymmetric pair).
-	_prop(PropKit.SAKURA_LARGE, 14.0, 22.0, -35.0, 3.2, "post", 0.0, 0.0, 170.0, 3.0)
+	# ZONE-BACKGROUND — a woodland belt just inside the ground edge closes the view
+	# on every side (the ground itself is no bigger), with cherries woven in.
+	_prop(PropKit.SAKURA_LARGE_MID, 14.0, 22.0, -35.0, 3.2, "post", 0.0, 0.0, 170.0, 3.0)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5201
+	var c := _terrain.village_center()
+	const BELT := 58
+	for i in BELT:
+		var a := TAU * (float(i) + rng.randf_range(-0.35, 0.35)) / float(BELT)
+		var r := rng.randf_range(32.5, 39.0)
+		var x := c.x + cos(a) * r
+		var z := c.y + sin(a) * r
+		if absf(x) < 5.0 and z > 12.0:
+			continue   # keep the entrance open
+		_tree(rng, x, z, 0.24, 3.2, 4.9)
 
-	# SMALL PINES — the pine GLB at a smaller scale, in loose 2–4 clusters filling
-	# midground/background gaps (varied spacing/rotation, clear of paths/houses).
-	_small_pines(-33.0, 2.0, 3, 5.0, 8401)
-	_small_pines(29.0, -8.0, 3, 5.5, 8402)
-	_small_pines(-30.0, -40.0, 4, 6.0, 8403)
-	_small_pines(24.0, -38.0, 3, 5.0, 8404)
-	_small_pines(-18.0, 16.0, 2, 4.0, 8405)
+	# ZONE-GROVES — loose groups of 3-5 trees filling the gaps between the houses.
+	for g in [[-12.0, -20.0], [-11.0, -27.5], [9.0, -19.0], [28.5, -9.0], [-13.0, 1.5],
+			[-32.0, -5.0], [29.0, -30.0], [11.5, 3.0], [-33.0, -24.0], [-10.5, -15.0],
+			[8.5, -27.0], [24.0, 18.5], [13.0, 20.5], [-13.0, -40.0]]:
+		for _k in rng.randi_range(3, 5):
+			var a := rng.randf() * TAU
+			var r := 3.4 * sqrt(rng.randf())
+			_tree(rng, g[0] + cos(a) * r, g[1] + sin(a) * r, 0.5, 1.9, 3.6)
 
-	# GROUND FLOWERS — a few extra small natural clusters (not a uniform field);
-	# most flowers are the hand-placed clusters by houses/paths/river/sakura above.
-	_scatter_field(PropKit.FLOWERS, -34.0, -44.0, 34.0, 20.0, 14, 0.26, 0.42, 40.0, 7110)
+	_ground_cover()
 
-	# ZONE-FOREST — LOCAL vegetation only, kept INSIDE the small ground patch (no
-	# forest filling the empty surrounding space). Supplied tree + grass GLBs,
-	# GPU-instanced (GlbScatter chunked MultiMesh, tight LOD) so it stays cheap on
-	# mobile. The grass-textured terrain greens the patch; nothing is placed beyond
-	# the play radius (so it can't spill into the open sky around the village).
-	var vc := _terrain.village_center()
-	var play := _terrain.play_radius()
-	# Framing pines (WITH trunk collision) at the village edge.
-	for f in [[-20.0, -6.0, 3.4], [22.0, -10.0, 3.6], [-26.0, -24.0, 3.8],
-			[26.0, -26.0, 3.8], [-16.0, 9.0, 3.0], [18.5, 19.0, 3.0]]:
-		_prop(PropKit.PINE, f[0], f[1], 0.0, f[2], "post", 0.0, 0.0, 140.0, 2.5)
-	var box := Rect2(vc - Vector2(play, play), Vector2(play * 2.0, play * 2.0))
-	# A light ring of pines just inside the ground edge to frame the village (no
-	# per-tree collision — the play boundary keeps the player in).
-	add_child(GlbScatter.scatter(PropKit.PINE, box.position.x, box.position.y,
-		box.end.x, box.end.y, 26.0, 2, 3.0, 4.4, 90.0, 5201, _excl,
-		vc, play - 16.0, play - 1.5))
-	# Grass tufts across the patch (village included), tight LOD so the heavy
-	# clumps only render near the player; the terrain texture covers the rest.
-	add_child(GlbScatter.scatter(PropKit.GRASS_CLUMP, box.position.x, box.position.y,
-		box.end.x, box.end.y, 16.0, 3, 0.22, 0.42, 26.0, 5203, _excl,
-		vc, 0.0, play - 1.5))
+## One background/filler tree: `cherry` = chance of a cherry instead of a pine.
+## Skipped where it would stand on a path, house, prop, the stream or another tree.
+func _tree(rng: RandomNumberGenerator, x: float, z: float, cherry: float,
+		smin: float, smax: float) -> void:
+	var path := PropKit.PINE_LITE
+	var s := rng.randf_range(smin, smax)
+	if rng.randf() < cherry:
+		path = PropKit.SAKURA_LARGE_LITE if rng.randf() < 0.6 else PropKit.SAKURA_SMALL_LITE
+		s *= 0.72
+	var yaw := rng.randf_range(0.0, 360.0)
+	if _in_excl(x, z) or Vector2(x, z).distance_to(_terrain.village_center()) > 39.3:
+		return
+	_prop(path, x, z, yaw, s, "post", 0.0, 0.0, 150.0, 2.2)
+
+# --- Ground cover ------------------------------------------------------------
+#
+# Meadow grass, wild flowers and field stones over all the open ground, drawn as
+# chunked MultiMeshes of the lite GLBs. The amount follows the graphics preset
+# ("vegetation"), and short draw distances keep the phone's load bounded.
+
+const COVER_CELL := 0.5
+
+## Byte map (COVER_CELL grid) of ground the cover must leave clear.
+func _cover_blocked(w: int, d: int) -> PackedByteArray:
+	var map := PackedByteArray()
+	map.resize(w * d)
+	for r in _open_ground:
+		var i0 := clampi(floori((r.position.x - TERR_MIN.x) / COVER_CELL), 0, w - 1)
+		var i1 := clampi(floori((r.end.x - TERR_MIN.x) / COVER_CELL), 0, w - 1)
+		var j0 := clampi(floori((r.position.y - TERR_MIN.y) / COVER_CELL), 0, d - 1)
+		var j1 := clampi(floori((r.end.y - TERR_MIN.y) / COVER_CELL), 0, d - 1)
+		for j in range(j0, j1 + 1):
+			for i in range(i0, i1 + 1):
+				map[j * w + i] = 1
+	# The stream by its true distance, so plants reach the top of the bank.
+	for r: Rect2 in _stream_excl:
+		for j in range(maxi(floori((r.position.y - TERR_MIN.y) / COVER_CELL), 0),
+				mini(floori((r.end.y - TERR_MIN.y) / COVER_CELL) + 1, d)):
+			for i in range(maxi(floori((r.position.x - TERR_MIN.x) / COVER_CELL), 0),
+					mini(floori((r.end.x - TERR_MIN.x) / COVER_CELL) + 1, w)):
+				if map[j * w + i] == 0:
+					var ds := _terrain.stream_distance(TERR_MIN.x + (i + 0.5) * COVER_CELL,
+						TERR_MIN.y + (j + 0.5) * COVER_CELL)
+					map[j * w + i] = 1 if ds < _terrain.stream_reach() + 0.4 else 2
+	return map
+
+func _ground_cover() -> void:
+	var amount := float(GraphicsManager.get_params()["vegetation"])
+	var w := int((TERR_MAX.x - TERR_MIN.x) / COVER_CELL)
+	var d := int((TERR_MAX.y - TERR_MIN.y) / COVER_CELL)
+	var blocked := _cover_blocked(w, d)
+	# A low short-range layer thickens the grass around the player; a taller,
+	# sparser one carries it into the distance.
+	_cover(PropKit.GRASS_LITE, blocked, w, d, 7.0 * amount, 0.24, 0.42, 13.0, 7001, 0)
+	_cover(PropKit.GRASS_LITE, blocked, w, d, 3.2 * amount, 0.34, 0.58, 27.0, 7002, 0)
+	_cover(PropKit.FLOWERS_LITE, blocked, w, d, 1.0 * amount, 0.24, 0.42, 24.0, 7003, 1)
+	_cover(PropKit.RIVER_ROCKS_LITE, blocked, w, d, 0.035 * amount, 0.22, 0.6, 32.0, 7004, 2)
+
+## Spread `per_m2` copies over the open ground. kind 0 = grass (thick and thin
+## drifts), 1 = flowers (only inside scattered patches), 2 = stones (anywhere).
+func _cover(path: String, blocked: PackedByteArray, w: int, d: int, per_m2: float,
+		smin: float, smax: float, lod: float, seed: int, kind: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var noise := FastNoiseLite.new()
+	noise.seed = seed
+	noise.frequency = 0.14 if kind == 1 else 0.09
+	var shape := (get_node("Terrain/TerrainCollision") as CollisionShape3D).shape as HeightMapShape3D
+	var heights := shape.map_data
+	var gw := shape.map_width
+	var xf: Array[Transform3D] = []
+	var tints := PackedColorArray()
+	for _i in int(per_m2 * w * d * COVER_CELL * COVER_CELL):
+		var x := rng.randf_range(TERR_MIN.x + 0.5, TERR_MAX.x - 0.5)
+		var z := rng.randf_range(TERR_MIN.y + 0.5, TERR_MAX.y - 0.5)
+		var yaw := rng.randf() * TAU
+		var s := rng.randf_range(smin, smax)
+		var roll := rng.randf()
+		var tone := rng.randf()
+		if blocked[int((z - TERR_MIN.y) / COVER_CELL) * w + int((x - TERR_MIN.x) / COVER_CELL)] == 1:
+			continue
+		var n := noise.get_noise_2d(x, z)   # about -0.6..0.6
+		if kind == 0 and roll > 0.85 + n * 1.2:
+			continue
+		if kind == 1 and n < 0.2:
+			continue
+		# Height + slope straight from the built terrain grid (tens of thousands of
+		# lookups: evaluating the height function for each would slow loading).
+		var gx := (x - TERR_MIN.x) / TERR_RES
+		var gz := (z - TERR_MIN.y) / TERR_RES
+		var q := int(gz) * gw + int(gx)
+		var fx := gx - floorf(gx)
+		var fz := gz - floorf(gz)
+		var h0 := lerpf(heights[q], heights[q + 1], fx)
+		var h1 := lerpf(heights[q + gw], heights[q + gw + 1], fx)
+		var up := Vector3(heights[q] - heights[q + 1], TERR_RES,
+			heights[q] - heights[q + gw]).normalized()
+		var b := PropKit.ground_basis(path, yaw, up)
+		xf.append(Transform3D(b.scaled(Vector3(s, s, s)), Vector3(x, lerpf(h0, h1, fz), z)))
+		# Settle the model's bright green into the ground photo's olive tones.
+		tints.append(Color(0.86, 0.72, 0.62).lerp(Color(0.62, 0.62, 0.60), tone) if kind == 0
+			else Color.WHITE)
+	add_child(GlbScatter.from_points(path, xf, tints, 7.0, lod))
 
 ## River rocks lying ON the bank at the waterline, beside the stream at `x`: the
 ## outer stones are on dry ground and only the inner edge touches the water.
@@ -916,6 +965,6 @@ func _bank_rocks(x: float, side: int, yaw: float, s: float) -> void:
 		if signf(out.y) != signf(float(side)):
 			out = -out
 		var p := c + out * (_terrain.stream_half_width() + 0.45 * s + 0.4)
-		_stand(PropKit.make(PropKit.RIVER_ROCKS, s, "box", 0.3), PropKit.RIVER_ROCKS,
+		_stand(PropKit.make(PropKit.RIVER_ROCKS_MID, s, "box", 0.3), PropKit.RIVER_ROCKS_MID,
 			p.x, p.y, yaw, s)
 		return

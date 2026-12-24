@@ -163,3 +163,8 @@ is no third-party mesh, texture, or pack behind them, so there is nothing to
 license: they are owner-authored project source. The same applies to the shared
 interior `house_interior_wood.gd` and all environmental dressing (fences,
 firewood, lanterns, pots) — all code-built primitives.
+
+### Derived copies (M2.5.3)
+`godot/assets/meshes/{veg/lite,veg/mid,houses/shadow,props/shadow}` are decimated
+copies of the owner-supplied GLBs above, produced by `tools/make_lite_veg.py`; same
+ownership and terms as their originals.

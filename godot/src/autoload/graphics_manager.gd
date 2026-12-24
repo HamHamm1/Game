@@ -12,28 +12,28 @@ signal changed()
 
 const PRESETS: Dictionary = {
 	"LOW": {
-		"shadows": false, "shadow_max_distance": 20.0, "view_distance": 90.0,
+		"shadows": false, "shadow_max_distance": 20.0, "shadow_splits": 0, "view_distance": 90.0,
 		"fog": true, "fog_density": 0.020, "glow": false, "ssao": false,
 		"scale_3d": 0.7, "msaa": 0,
-		"reflections": false, "vegetation": 0.4, "effects": 0.4,
+		"reflections": false, "vegetation": 0.4, "lod_px": 8.0, "effects": 0.4,
 	},
 	"MEDIUM": {
-		"shadows": true, "shadow_max_distance": 40.0, "view_distance": 160.0,
+		"shadows": true, "shadow_max_distance": 40.0, "shadow_splits": 0, "view_distance": 160.0,
 		"fog": true, "fog_density": 0.012, "glow": false, "ssao": false,
 		"scale_3d": 0.85, "msaa": 0,
-		"reflections": false, "vegetation": 0.7, "effects": 0.7,
+		"reflections": false, "vegetation": 0.7, "lod_px": 4.0, "effects": 0.7,
 	},
 	"HIGH": {
-		"shadows": true, "shadow_max_distance": 80.0, "view_distance": 300.0,
+		"shadows": true, "shadow_max_distance": 80.0, "shadow_splits": 1, "view_distance": 300.0,
 		"fog": true, "fog_density": 0.008, "glow": true, "ssao": true,
 		"scale_3d": 1.0, "msaa": 1,
-		"reflections": true, "vegetation": 1.0, "effects": 1.0,
+		"reflections": true, "vegetation": 1.0, "lod_px": 2.0, "effects": 1.0,
 	},
 	"ULTRA": {
-		"shadows": true, "shadow_max_distance": 150.0, "view_distance": 500.0,
+		"shadows": true, "shadow_max_distance": 150.0, "shadow_splits": 2, "view_distance": 500.0,
 		"fog": true, "fog_density": 0.006, "glow": true, "ssao": true,
 		"scale_3d": 1.0, "msaa": 2,
-		"reflections": true, "vegetation": 1.0, "effects": 1.0,
+		"reflections": true, "vegetation": 1.0, "lod_px": 2.0, "effects": 1.0,
 	},
 }
 

@@ -143,6 +143,8 @@ func _apply_graphics() -> void:
 		return
 	var p := GraphicsManager.get_params()
 	_sun.shadow_enabled = bool(p["shadows"])
+	# Each extra split redraws the whole scene once more; phones get one.
+	_sun.directional_shadow_mode = int(p["shadow_splits"]) as DirectionalLight3D.ShadowMode
 	_sun.directional_shadow_max_distance = float(p["shadow_max_distance"])
 	_environment.fog_enabled = bool(p["fog"])
 	_environment.fog_density = float(p["fog_density"])
@@ -154,3 +156,6 @@ func _apply_graphics() -> void:
 	if vp != null:
 		vp.scaling_3d_scale = float(p["scale_3d"])
 		vp.msaa_3d = int(p["msaa"])
+		# The supplied GLBs are 100k-500k triangles each; let their import LODs take
+		# over sooner (allowed on-screen error, px) or a phone cannot keep up.
+		vp.mesh_lod_threshold = float(p["lod_px"])

@@ -13,6 +13,25 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.5.3 — Dense village, about a tenth of the triangles `NEEDS TESTING`
+
+Owner feedback on M2.5.2: far too bare. Filled in with code-placed copies of the
+owner's existing GLBs only (no new models, no primitives, same ground size).
+**NOT** ANDROID VERIFIED.
+
+- **NEW `tools/make_lite_veg.py`**: decimated copies of the owner's own plant and
+  rock GLBs, coloured from their original photos (`veg/lite` for mass planting,
+  `veg/mid` for hand-placed plants). The grass clump was 336k triangles, the
+  reason dense grass was impossible; the lite one is ~400. Originals untouched.
+- **Ground cover** (`_ground_cover`): meadow grass in two layers, flower drifts
+  and field stones over all open ground, clear of houses, lanes, props and the
+  stream; the amount follows the graphics preset. **Trees**: a belt inside the
+  ground edge plus groves between the houses. Ground photo zones shifted from
+  dead leaves/dry soil toward grass.
+- **Cost**: spawn view 45.0M -> under 5M triangles per frame on MEDIUM. Houses and
+  the biggest props cast shadows through a decimated stand-in, phones use one shadow split
+  instead of four, and import LODs take over sooner (`lod_px`).
+
 ### Phase 2 M2.5.2 — Back to 3D; sunken props, repeating ground, grass bases `NEEDS TESTING`
 
 The 2D pixel pivot (`4571be8`) is reverted at the owner's direction; the 3D
