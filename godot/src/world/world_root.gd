@@ -55,6 +55,16 @@ func _ready() -> void:
 	dialogue_box.name = "DialogueBox"
 	add_child(dialogue_box)
 
+	var cooking := CookingPanel.new()
+	cooking.name = "CookingPanel"
+	cooking.player = player
+	add_child(cooking)
+
+	var bag := BagPanel.new()
+	bag.name = "BagPanel"
+	bag.player = player
+	add_child(bag)
+
 	pause_menu = PauseMenu.new()
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)

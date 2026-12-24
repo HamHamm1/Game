@@ -1,0 +1,11 @@
+{
+  "id": "rice_porridge",
+  "display_name": "Rice Porridge",
+  "label": "ข้าวต้มไข่",
+  "category": "dish",
+  "stack_size": 10,
+  "base_value": 28,
+  "tags": [
+    "dish"
+  ]
+}

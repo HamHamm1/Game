@@ -1,0 +1,26 @@
+{
+  "id": "rolled_omelette",
+  "order": 4,
+  "ingredients": [
+    {
+      "item": "egg",
+      "qty": 2
+    },
+    {
+      "item": "firewood",
+      "qty": 1
+    }
+  ],
+  "steps": [
+    "เทไข่ลงตอนกระทะร้อน",
+    "ม้วนตอนไข่ยังนุ่ม",
+    "ม้วนรอบสุดท้าย"
+  ],
+  "speed": 0.85,
+  "when": {
+    "affinity": {
+      "haruki": 4
+    }
+  },
+  "locked_text": "สนิทกับ Haruki มากกว่านี้"
+}

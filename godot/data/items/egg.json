@@ -4,5 +4,9 @@
   "category": "ingredient",
   "stack_size": 30,
   "base_value": 5,
-  "tags": ["ingredient", "perishable"]
+  "tags": [
+    "ingredient",
+    "perishable"
+  ],
+  "label": "ไข่"
 }

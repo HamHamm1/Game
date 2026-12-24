@@ -40,7 +40,7 @@ func _set_open(value: bool) -> void:
 	_root.visible = value
 	get_tree().paused = value
 	if not GameInput.touch_ui_enabled:
-		Input.mouse_mode = (Input.MOUSE_MODE_VISIBLE if value or DialogueManager.is_open() else Input.MOUSE_MODE_CAPTURED)
+		Input.mouse_mode = (Input.MOUSE_MODE_VISIBLE if value or GameInput.is_panel_open() else Input.MOUSE_MODE_CAPTURED)
 
 func _build() -> void:
 	_dim = ColorRect.new()

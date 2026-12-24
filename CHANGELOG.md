@@ -13,6 +13,21 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.8 — Cooking, gifts, bag `NEEDS TESTING`
+
+No new models: the owner's clay pot in the central yard is the hearth.
+**NOT** ANDROID VERIFIED.
+
+- **NEW `Cooking`** (autoload) + `data/recipes/*.json` (GAME_SYSTEMS.md §7): four
+  dishes, three timed taps each, five quality tiers, practice helps a little, never a
+  total failure. Two recipes open as Haruki gets closer.
+- **Gifts**: hand Haruki a dish once a day; quality and favourites raise affinity.
+- **Supplies**: racks and storehouses give a small shared ration every day.
+- **Bag** panel (button on phones, I/Tab on desktop). Items carry `quality`; old
+  saves load unchanged. Items have a Thai `label`.
+- `ModalPanel`: one shared frame for the conversation, cooking and bag panels.
+- NOT done: eating (there is no energy/hunger yet), selling.
+
 ### Phase 2 M2.7 — Sky, evenings, daily errands, resting `NEEDS TESTING`
 
 No new models. **NOT** ANDROID VERIFIED.

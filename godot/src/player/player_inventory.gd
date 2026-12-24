@@ -7,7 +7,7 @@ extends Node
 
 var _slots: Array[ItemInstance] = []
 
-func add_item(id: StringName, qty: int = 1) -> void:
+func add_item(id: StringName, qty: int = 1, quality: int = 0) -> void:
 	if qty <= 0:
 		return
 	if not ItemRegistry.has_definition(id):
@@ -18,7 +18,7 @@ func add_item(id: StringName, qty: int = 1) -> void:
 
 	if stack > 1:
 		for inst in _slots:
-			if inst.definition_id == id and inst.quantity < stack:
+			if inst.definition_id == id and inst.quality == quality and inst.quantity < stack:
 				var add := mini(stack - inst.quantity, remaining)
 				inst.quantity += add
 				remaining -= add
@@ -27,7 +27,7 @@ func add_item(id: StringName, qty: int = 1) -> void:
 
 	while remaining > 0:
 		var chunk := mini(stack, remaining) if stack > 1 else 1
-		_slots.append(ItemInstance.new(id, chunk))
+		_slots.append(ItemInstance.new(id, chunk, quality))
 		remaining -= chunk
 
 	WorldEvents.inventory_changed.emit()
@@ -47,6 +47,21 @@ func remove_item(id: StringName, qty: int = 1) -> bool:
 	if remaining < qty:
 		WorldEvents.inventory_changed.emit()
 	return remaining <= 0
+
+## The best cooked dish carried, or null.
+func best_dish() -> ItemInstance:
+	var best: ItemInstance = null
+	for inst in _slots:
+		if inst.quality > 0 and (best == null or inst.quality > best.quality):
+			best = inst
+	return best
+
+## Take one out of this very stack.
+func take_one(inst: ItemInstance) -> void:
+	inst.quantity -= 1
+	if inst.quantity <= 0:
+		_slots.erase(inst)
+	WorldEvents.inventory_changed.emit()
 
 func total_of(id: StringName) -> int:
 	var sum := 0

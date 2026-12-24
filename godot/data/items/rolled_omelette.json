@@ -1,0 +1,11 @@
+{
+  "id": "rolled_omelette",
+  "display_name": "Rolled Omelette",
+  "label": "ไข่ม้วน",
+  "category": "dish",
+  "stack_size": 10,
+  "base_value": 34,
+  "tags": [
+    "dish"
+  ]
+}

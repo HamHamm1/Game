@@ -62,6 +62,7 @@ func _run() -> void:
 	_test_npc_navigation()
 	_test_dialogue_data()
 	_test_dialogue_quest()
+	_test_cooking()
 
 ## Every conversation file: nodes exist, conditions/effects are known, and every
 ## line and choice list always has something to say (no dead ends on a phone).
@@ -114,6 +115,53 @@ func _test_dialogue_data() -> void:
 			if not reached.has(n): bad.append("unreachable node " + n)
 		_check(bad.is_empty(), "%s: conversation data is sound %s" % [id, bad])
 
+func _test_cooking() -> void:
+	var before := StoryState.get_save_data()
+	StoryState.load_save_data({})
+	var player := Player.new()
+	add_child(player)
+	var inv := player.inventory
+	for r: Dictionary in Cooking.recipes():
+		var ok := ItemRegistry.has_definition(StringName(r["id"])) and (r["steps"] as Array).size() > 0
+		for n: Dictionary in r["ingredients"]:
+			ok = ok and ItemRegistry.has_definition(StringName(n["item"]))
+		_check(ok, "recipe %s uses known items" % r["id"])
+	_check(not Cooking.begin("grilled_fish", inv), "cannot cook without ingredients")
+	var rack := SearchSpot.new()
+	rack.item_id = &"fish"
+	_check(rack.can_interact(player), "the daily ration is there without a quest")
+	rack.interact(player)
+	_check(inv.total_of(&"fish") == 2 and not rack.can_interact(player), "the ration is once a day")
+	rack.free()
+	inv.add_item(&"firewood", 3)
+	inv.add_item(&"egg", 4)
+	_check(not Cooking.can_cook("rolled_omelette", inv), "a locked recipe stays locked")
+	_check(Cooking.begin("grilled_fish", inv) and inv.total_of(&"fish") == 1 and inv.total_of(&"firewood") == 2,
+		"cooking uses the ingredients")
+	_check(Cooking.finish("grilled_fish", 0.0, inv) == 1, "missing every step still gives a plain dish")
+	Cooking.begin("grilled_fish", inv)
+	_check(Cooking.finish("grilled_fish", 1.0, inv) == 5, "perfect timing gives a perfect dish")
+	_check(inv.best_dish().quality == 5, "dishes of different quality do not mix")
+	var saved: Variant = JSON.parse_string(JSON.stringify(inv.get_save_data()))
+	inv.load_save_data(saved)
+	_check(inv.best_dish() != null and inv.best_dish().quality == 5 and inv.total_of(&"grilled_fish") == 2,
+		"quality survives save/load")
+	_check(StoryState.apply({"gift_dish": "haruki"}) and StoryState.affinity("haruki") == 2, "a fine gift counts double")
+	_check(StoryState.matches({"gift_is": "grilled_fish", "gift_quality": 5}), "Haruki notices what it was")
+	_check(not StoryState.can_gift("haruki") and inv.best_dish().quality == 1, "one gift a day, best dish first")
+	_check(Cooking.is_known("rice_porridge") and not Cooking.is_known("rolled_omelette"), "friendship opens recipes")
+	var bar := TimingBar.new()
+	bar.start(0.5, 1.0)
+	bar._t = 0.5
+	_check(bar.stop() == 1.0, "tap on the bright spot scores full")
+	bar._t = 0.95
+	_check(bar.stop() == 0.0, "tap far away scores nothing")
+	bar.free()
+	SaveManager.unregister_savable("player")
+	player.free()
+	Cooking.load_save_data({})
+	StoryState.load_save_data(before)
+
 ## Tap through text until a choice or the end.
 func _talk_on() -> void:
 	for i in 12:
@@ -141,7 +189,8 @@ func _test_dialogue_quest() -> void:
 	rack.item_id = &"fish"
 	var shed := SearchSpot.new()
 	shed.item_id = &"rice"
-	_check(not rack.can_interact(player), "drying rack offers nothing before the quest")
+	StoryState._ration_day = {"fish": TimeManager.day_index, "rice": TimeManager.day_index}
+	_check(not rack.can_interact(player), "a used-up ration leaves the rack empty")
 
 	hook.interact(player)
 	_check(DialogueManager.is_open() and npc.is_busy_talking(), "talking to Haruki opens the conversation")

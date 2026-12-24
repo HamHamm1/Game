@@ -636,6 +636,13 @@ func _lamp(x: float, z: float) -> void:
 	light.add_to_group(NightLamps.GROUP)
 	add_child(light)
 
+## The owner's clay pot of ash in the central yard doubles as the cooking hearth.
+func _hearth(x: float, z: float) -> void:
+	var n := PropKit.make(PropKit.PLANTER, 0.35, "box")
+	n.add_child(CookSpot.new())
+	_stand(n, PropKit.PLANTER, x, z, 0.0, 0.35)
+	_excl.append(Rect2(x - 0.9, z - 0.9, 1.8, 1.8))
+
 func _place_props() -> void:
 	# ZONE 1 — VILLAGE ENTRANCE (south bank, by the spawn) ------------------
 	_prop(PropKit.SIGNPOST, 3.6, 19.6, -20.0, 0.85, "post", 0.0, 0.0, 0.0, 1.0)
@@ -666,7 +673,7 @@ func _place_props() -> void:
 
 	# House A area (~ x-3,z-1) central: a lived-in yard.
 	_prop(PropKit.BASKETS, -4.5, 2.2, 40.0, 0.5)
-	_prop(PropKit.PLANTER, -1.6, 2.6, 0.0, 0.35)
+	_hearth(-0.2, 3.3)
 	_lamp(2.4, 3.2)
 
 	# Houses D/F (west, ~ x-22..-26): fenced gardens, firewood, drying, tools.

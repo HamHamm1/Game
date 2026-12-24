@@ -54,6 +54,11 @@ func _load_file(path: String) -> void:
 func get_definition(id: StringName) -> ItemDefinition:
 	return _defs.get(id, null)
 
+## Name to show the player.
+func label_of(id: StringName) -> String:
+	var def := get_definition(id)
+	return def.label if def != null else String(id)
+
 func has_definition(id: StringName) -> bool:
 	return _defs.has(id)
 

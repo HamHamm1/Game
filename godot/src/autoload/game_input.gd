@@ -10,6 +10,8 @@ extends Node
 ## while adding touch as a first-class, co-equal source.
 
 signal touch_ui_changed(enabled: bool)
+## A panel took over (true) or gave the game back (false).
+signal gameplay_lock_changed(locked: bool)
 
 ## True when touch controls should be shown/active (mobile, or forced for
 ## dev preview). Set at boot from platform detection; overridable.
@@ -42,6 +44,7 @@ func _register_default_actions() -> void:
 	_bind("jump", [KEY_SPACE])
 	_bind("interact", [KEY_E])
 	_bind("pause", [KEY_ESCAPE])
+	_bind("bag", [KEY_I, KEY_TAB])
 	_bind("quicksave", [KEY_F5])
 	_bind("quickload", [KEY_F9])
 
@@ -85,6 +88,11 @@ func set_gameplay_locked(value: bool) -> void:
 	_touch_move = Vector2.ZERO
 	_touch_held.clear()
 	_latched.clear()
+	gameplay_lock_changed.emit(value)
+
+## A panel is open right now (without the short unlock delay).
+func is_panel_open() -> bool:
+	return _locked
 
 func is_gameplay_locked() -> bool:
 	return _locked or Time.get_ticks_msec() < _unlock_at_ms

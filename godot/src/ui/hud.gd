@@ -50,7 +50,7 @@ func _ready() -> void:
 	WorldEvents.story_changed.connect(_refresh_info)
 	WorldEvents.time_skipped.connect(_on_time_skipped)
 	WorldEvents.notice_posted.connect(_show_toast)
-	DialogueManager.changed.connect(_on_dialogue_changed)
+	GameInput.gameplay_lock_changed.connect(_on_lock_changed)
 	WorldEvents.game_saved.connect(_on_saved)
 	WorldEvents.game_loaded.connect(_on_loaded)
 
@@ -100,7 +100,10 @@ func _on_loaded() -> void:
 func _refresh_info() -> void:
 	var clock := TimeManager.clock_string()
 	var block := TimeManager.block_name(TimeManager.current_block())
-	var items := player.inventory.slot_count() if (player != null and player.inventory != null) else 0
+	var items := 0
+	if player != null and player.inventory != null:
+		for inst in player.inventory.slots():
+			items += inst.quantity
 	var hint := "" if GameInput.touch_ui_enabled else "\n[F5] save   [F9] load"
 	_info.text = "Day %d   %s  (%s)\nItems: %d%s" % [
 		TimeManager.day_index, clock, block, items, hint]
@@ -118,8 +121,8 @@ func _on_time_skipped() -> void:
 	tw.tween_property(dark, "color:a", 0.0, 1.4)
 	tw.tween_callback(dark.queue_free)
 
-func _on_dialogue_changed() -> void:
-	_crosshair.visible = not DialogueManager.is_open()
+func _on_lock_changed(locked: bool) -> void:
+	_crosshair.visible = not locked
 	_prompt.visible = _crosshair.visible
 
 func _show_toast(text: String) -> void:

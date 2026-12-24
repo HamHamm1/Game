@@ -4,5 +4,10 @@
   "category": "ingredient",
   "stack_size": 20,
   "base_value": 12,
-  "tags": ["ingredient", "fish", "perishable"]
+  "tags": [
+    "ingredient",
+    "fish",
+    "perishable"
+  ],
+  "label": "ปลาตากแห้ง"
 }

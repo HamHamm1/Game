@@ -1,0 +1,11 @@
+{
+  "id": "onigiri",
+  "display_name": "Onigiri",
+  "label": "ข้าวปั้นไส้ปลา",
+  "category": "dish",
+  "stack_size": 10,
+  "base_value": 18,
+  "tags": [
+    "dish"
+  ]
+}

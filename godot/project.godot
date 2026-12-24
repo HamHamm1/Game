@@ -35,6 +35,7 @@ TimeManager="*res://src/autoload/time_manager.gd"
 WeatherManager="*res://src/autoload/weather_manager.gd"
 AutosaveManager="*res://src/autoload/autosave_manager.gd"
 StoryState="*res://src/autoload/story_state.gd"
+Cooking="*res://src/autoload/cooking.gd"
 DialogueManager="*res://src/autoload/dialogue_manager.gd"
 AppLifecycle="*res://src/autoload/app_lifecycle.gd"
 

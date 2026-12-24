@@ -1,0 +1,30 @@
+{
+  "id": "rice_porridge",
+  "order": 3,
+  "ingredients": [
+    {
+      "item": "rice",
+      "qty": 1
+    },
+    {
+      "item": "egg",
+      "qty": 1
+    },
+    {
+      "item": "firewood",
+      "qty": 1
+    }
+  ],
+  "steps": [
+    "ต้มน้ำให้เดือด",
+    "คนข้าวไม่ให้ติดก้น",
+    "ตอกไข่ลงตอนไฟอ่อน"
+  ],
+  "speed": 0.7,
+  "when": {
+    "affinity": {
+      "haruki": 2
+    }
+  },
+  "locked_text": "สนิทกับ Haruki อีกนิด"
+}

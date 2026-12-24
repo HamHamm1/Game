@@ -8,8 +8,12 @@ extends Node
 const QUESTS_DIR := "res://data/quests"
 
 const CONDITIONS: Array[String] = ["quest", "quest_ready", "daily_is", "flag", "not_flag",
-	"affinity", "affinity_below", "talked_today", "block", "not_block", "weather"]
-const EFFECTS: Array[String] = ["set_flag", "start_quest", "complete_quest", "rest_until"]
+	"affinity", "affinity_below", "talked_today", "block", "not_block", "weather",
+	"can_gift", "not_can_gift", "gift_is", "gift_quality"]
+const EFFECTS: Array[String] = ["set_flag", "start_quest", "complete_quest", "rest_until", "gift_dish"]
+## Shared supplies the player may take each day.
+const RATION := {"fish": 2, "rice": 2, "firewood": 3}
+const FAVOURITE := {"haruki": "rolled_omelette"}
 ## Stands for the errand of the day wherever a quest id is expected.
 const DAILY := "daily"
 ## When resting, the minute each block is entered at.
@@ -23,6 +27,9 @@ var _quest_state: Dictionary = {}  # id -> "active" | "done"  (absent = "none")
 var _flags: Dictionary = {}        # flag -> true
 var _affinity: Dictionary = {}     # npc id -> int
 var _last_talk: Dictionary = {}    # npc id -> day index
+var _ration_day: Dictionary = {}   # item -> day its ration was taken
+var _gift_day: Dictionary = {}     # npc id -> day of the last gift
+var _gift := {"id": "", "quality": 0}   # the gift being talked about (not saved)
 var _daily_done_day: int = -1      # the last day an errand was finished
 
 func _ready() -> void:
@@ -85,12 +92,15 @@ func still_needed(item: StringName) -> int:
 				return maxi(int(n["qty"]) - inventory.total_of(item), 0)
 	return 0
 
-func label_of(item: StringName) -> String:
-	for id in _quests:
-		for n: Dictionary in _quests[id]["needs"]:
-			if StringName(n["item"]) == item:
-				return String(n["label"])
-	return String(item)
+## What the player may take from a rack or storehouse now: today's shared ration, or
+## more if a quest needs more.
+func available(item: StringName) -> int:
+	var left := int(RATION.get(String(item), 0)) \
+		if int(_ration_day.get(String(item), -1)) != TimeManager.day_index else 0
+	return maxi(left, still_needed(item))
+
+func take_ration(item: StringName) -> void:
+	_ration_day[String(item)] = TimeManager.day_index
 
 func quest_ready(id: String) -> bool:
 	if quest_state(id) != "active" or not is_instance_valid(inventory):
@@ -143,6 +153,24 @@ func has_flag(flag: String) -> bool:
 func affinity(npc: String) -> int:
 	return int(_affinity.get(npc, 0))
 
+## One dish a day per person.
+func can_gift(npc: String) -> bool:
+	return is_instance_valid(inventory) and inventory.best_dish() != null \
+		and int(_gift_day.get(npc, -1)) != TimeManager.day_index
+
+## Hand over the best dish. A good one, or a favourite, counts for more.
+func gift_dish(npc: String) -> bool:
+	if not can_gift(npc):
+		return false
+	var dish := inventory.best_dish()
+	_gift = {"id": String(dish.definition_id), "quality": dish.quality}
+	_gift_day[npc] = TimeManager.day_index
+	inventory.take_one(dish)
+	_affinity[npc] = affinity(npc) + 1 + (1 if int(_gift["quality"]) >= 4 else 0) \
+		+ (1 if _gift["id"] == FAVOURITE.get(npc, "") else 0)
+	_changed("gift")
+	return true
+
 func mark_talked(npc: String) -> void:
 	_last_talk[npc] = TimeManager.day_index
 
@@ -168,6 +196,10 @@ func matches(when: Dictionary) -> bool:
 				ok = true
 				for npc: String in v:
 					ok = ok and affinity(npc) < int(v[npc])
+			"can_gift": ok = can_gift(String(v))
+			"not_can_gift": ok = not can_gift(String(v))
+			"gift_is": ok = String(_gift["id"]) == String(v)
+			"gift_quality": ok = int(_gift["quality"]) >= int(v)
 			"flag": ok = has_flag(String(v))
 			"not_flag": ok = not has_flag(String(v))
 			"talked_today": ok = int(_last_talk.get(String(v), -1)) == TimeManager.day_index
@@ -188,6 +220,7 @@ func apply(effects: Dictionary) -> bool:
 			"set_flag": _flags[v] = true
 			"start_quest": ok = start_quest(v) and ok
 			"complete_quest": ok = complete_quest(v) and ok
+			"gift_dish": ok = gift_dish(v) and ok
 			"rest_until": TimeManager.skip_to(int(REST_MINUTE[v]))
 			_:
 				push_error("StoryState: unknown effect '%s'" % key)
@@ -203,7 +236,8 @@ func _changed(reason: String) -> void:
 func get_save_data() -> Dictionary:
 	return {"quests": _quest_state.duplicate(), "flags": _flags.keys(),
 		"affinity": _affinity.duplicate(), "last_talk": _last_talk.duplicate(),
-		"daily_done_day": _daily_done_day}
+		"daily_done_day": _daily_done_day, "ration_day": _ration_day.duplicate(),
+		"gift_day": _gift_day.duplicate()}
 
 func load_save_data(data: Dictionary) -> void:
 	_quest_state.clear()
@@ -212,6 +246,8 @@ func load_save_data(data: Dictionary) -> void:
 		if _quests.has(id) and saved[id] in ["active", "done"]:
 			_quest_state[id] = saved[id]
 	_daily_done_day = int(data.get("daily_done_day", -1))
+	_ration_day = (data.get("ration_day", {}) as Dictionary).duplicate()
+	_gift_day = (data.get("gift_day", {}) as Dictionary).duplicate()
 	_flags.clear()
 	for f in data.get("flags", []):
 		_flags[String(f)] = true

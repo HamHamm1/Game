@@ -45,6 +45,9 @@ signal story_changed()
 ## A short message for the player ("ได้ ข้าวสาร x1").
 signal notice_posted(text: String)
 
+## The player wants to cook at a hearth.
+signal cooking_requested()
+
 # --- Save/load (ARCHITECTURE.md §11) ---
 signal game_saved()
 signal game_loaded()
