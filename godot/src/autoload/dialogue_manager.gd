@@ -1,0 +1,118 @@
+extends Node
+## DialogueManager — runs authored conversations (DIALOGUE_DESIGN.md §9, Level 1:
+## fully authored, no network, no AI). Holds only WHERE a conversation is; every
+## condition and state change goes through StoryState, the text lives in
+## data/dialogue/<id>.json, and DialogueBox draws it.
+##
+## A file has ordered `entries` ({when, node}; the first that matches opens the
+## conversation) and `nodes` ({do, lines, choices | next}). A line is a string, or
+## a list of {when, text} of which the first match is spoken.
+
+signal changed()   # new text / choices to show, or the conversation ended
+
+const DIR := "res://data/dialogue"
+
+var text: String = ""
+var choices: Array[Dictionary] = []   # the choices on offer (empty = tap to go on)
+var speaker: String = ""
+
+var _npc: NpcPrototype
+var _data: Dictionary = {}
+var _node: Dictionary = {}
+var _line: int = 0
+var _open: bool = false
+var _cache: Dictionary = {}
+
+func _ready() -> void:
+	WorldEvents.game_loaded.connect(end)
+	WorldEvents.location_transition_requested.connect(func(_a, _b): end())
+
+func is_open() -> bool:
+	return _open
+
+func definition(id: String) -> Dictionary:
+	if not _cache.has(id):
+		var path := DIR.path_join(id + ".json")
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) \
+			if FileAccess.file_exists(path) else null
+		if not (d is Dictionary and d.has("entries") and d.has("nodes")):
+			push_error("DialogueManager: no valid conversation '%s'" % id)
+			d = {}
+		_cache[id] = d
+	return _cache[id]
+
+## Open conversation `id` with `npc` (may be null). False if there is nothing to say.
+func start(id: String, npc: NpcPrototype) -> bool:
+	if _open:
+		return false
+	_data = definition(id)
+	for e: Dictionary in _data.get("entries", []):
+		if StoryState.matches(e.get("when", {})):
+			_npc = npc
+			speaker = npc.display_name if npc != null else id
+			_open = true
+			if npc != null:
+				npc.tree_exiting.connect(end, CONNECT_ONE_SHOT)
+			GameInput.set_gameplay_locked(true)
+			_enter(String(e["node"]))
+			StoryState.mark_talked(id)
+			return true
+	return false
+
+## Tap: next line, next node, or the end. Ignored while a choice is awaited.
+func advance() -> void:
+	if not _open or not choices.is_empty():
+		return
+	if _line + 1 < (_node["lines"] as Array).size():
+		_line += 1
+		_show()
+	elif _node.has("next"):
+		_enter(String(_node["next"]))
+	else:
+		end()
+
+func choose(index: int) -> void:
+	if _open and index >= 0 and index < choices.size():
+		_enter(String(choices[index]["next"]))
+
+func end() -> void:
+	if not _open:
+		return
+	_open = false
+	text = ""
+	choices = []
+	GameInput.set_gameplay_locked(false)
+	if is_instance_valid(_npc):
+		if _npc.tree_exiting.is_connected(end):
+			_npc.tree_exiting.disconnect(end)
+		_npc.end_talk()
+	_npc = null
+	changed.emit()
+
+func _enter(id: String) -> void:
+	_node = (_data["nodes"] as Dictionary).get(id, {})
+	if _node.is_empty():
+		push_error("DialogueManager: missing node '%s'" % id)
+		end()
+		return
+	StoryState.apply(_node.get("do", {}))
+	_line = 0
+	_show()
+
+func _show() -> void:
+	var lines: Array = _node["lines"]
+	text = _pick(lines[_line])
+	choices = []
+	if _line == lines.size() - 1:
+		for c: Dictionary in _node.get("choices", []):
+			if StoryState.matches(c.get("when", {})):
+				choices.append(c)
+	changed.emit()
+
+func _pick(line: Variant) -> String:
+	if line is String:
+		return line
+	for v: Dictionary in line:
+		if StoryState.matches(v.get("when", {})):
+			return String(v["text"])
+	return "…"

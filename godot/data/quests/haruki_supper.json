@@ -1,0 +1,11 @@
+{
+  "id": "haruki_supper",
+  "title": "มื้อเย็นของ Haruki",
+  "needs": [
+    {"item": "fish", "qty": 2, "label": "ปลาตากแห้ง", "where": "ราวตากของ"},
+    {"item": "rice", "qty": 1, "label": "ข้าวสาร", "where": "โรงเก็บของ"}
+  ],
+  "return_text": "กลับไปหา Haruki",
+  "reward": [{"item": "egg", "qty": 2, "label": "ไข่"}],
+  "affinity": {"haruki": 1}
+}

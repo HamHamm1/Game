@@ -55,12 +55,16 @@ func _ready() -> void:
 	_menu_button.button_down.connect(func(): GameInput.latch_action("pause"))
 	_safe.add_child(_menu_button)
 
-	visible = GameInput.touch_ui_enabled
-	GameInput.touch_ui_changed.connect(func(on): visible = on)
+	_update_visible()
+	GameInput.touch_ui_changed.connect(func(_on): _update_visible())
+	DialogueManager.changed.connect(_update_visible)
 	WorldEvents.interaction_target_changed.connect(_on_target_changed)
 
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
+
+func _update_visible() -> void:
+	visible = GameInput.touch_ui_enabled and not DialogueManager.is_open()
 
 func _make_button(text: String, min_size: Vector2) -> Button:
 	var b := Button.new()

@@ -5,3 +5,4 @@
 [node name="NpcPrototype" type="CharacterBody3D"]
 script = ExtResource("1")
 display_name = "Haruki"
+dialogue_id = "haruki"

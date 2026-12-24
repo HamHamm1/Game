@@ -71,6 +71,24 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_mouse_look_accum += (event as InputEventMouseMotion).relative
 
+# --- Gameplay lock (a conversation is open) ---
+
+var _locked: bool = false
+var _unlock_at_ms: int = 0
+
+## While locked, movement, look and every action except pause read as idle.
+## Unlocking takes a moment, so the press that closed the conversation cannot also
+## jump or start the next one.
+func set_gameplay_locked(value: bool) -> void:
+	_locked = value
+	_unlock_at_ms = 0 if value else Time.get_ticks_msec() + 250
+	_touch_move = Vector2.ZERO
+	_touch_held.clear()
+	_latched.clear()
+
+func is_gameplay_locked() -> bool:
+	return _locked or Time.get_ticks_msec() < _unlock_at_ms
+
 # --- Feeds from the touch widgets ---
 
 func set_touch_move(v: Vector2) -> void:
@@ -90,6 +108,8 @@ func latch_action(action: String) -> void:
 
 ## Combined movement intent, camera-relative resolution done by the caller.
 func get_move_vector() -> Vector2:
+	if is_gameplay_locked():
+		return Vector2.ZERO
 	var kb := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	return (kb + _touch_move).limit_length(1.0)
 
@@ -99,10 +119,12 @@ func get_look_delta() -> Vector2:
 	var d := _mouse_look_accum + _touch_look_accum
 	_mouse_look_accum = Vector2.ZERO
 	_touch_look_accum = Vector2.ZERO
-	return d
+	return Vector2.ZERO if is_gameplay_locked() else d
 
 ## Held state for continuous actions (sprint, crouch).
 func is_held(action: String) -> bool:
+	if is_gameplay_locked():
+		return false
 	if InputMap.has_action(action) and Input.is_action_pressed(action):
 		return true
 	return _touch_held.get(action, false)
@@ -113,4 +135,6 @@ func consume_action(action: String) -> bool:
 	var kb := InputMap.has_action(action) and Input.is_action_just_pressed(action)
 	var touched: bool = _latched.get(action, false)
 	_latched[action] = false
+	if action != "pause" and is_gameplay_locked():
+		return false
 	return kb or touched

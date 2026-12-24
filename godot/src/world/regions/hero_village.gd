@@ -46,6 +46,8 @@ const HOUSE_3 := "res://assets/meshes/houses/village_house3.glb"
 const HOUSE_4 := "res://assets/meshes/houses/village_house4.glb"
 const HOUSE_7 := "res://assets/meshes/houses/village_house7.glb"
 const INTERIOR := "res://src/world/locations/house_interior_wood.tscn"
+## Props the player can take a quest item from (SearchSpot).
+const SEARCHABLE := {PropKit.DRYING_RACK: &"fish", PropKit.STORAGE_SHED: &"rice"}
 const NPC_PROTO := "res://src/npc/npc_prototype.tscn"   # M2.5 first NPC prototype
 
 ## Lighting-profile tag read by RegionLightingController (M2.2). Residential.
@@ -519,7 +521,12 @@ func _prop(path: String, x: float, z: float, yaw: float, s: float,
 	var p := _terrain.push_off_stream(x, z, _terrain.stream_reach() + 0.2)
 	x = p.x
 	z = p.y
-	_stand(PropKit.make(path, s, collide, cap, lod), path, x, z, yaw, s, y_off)
+	var n := PropKit.make(path, s, collide, cap, lod)
+	if SEARCHABLE.has(path):
+		var spot := SearchSpot.new()
+		spot.item_id = SEARCHABLE[path]
+		n.add_child(spot)
+	_stand(n, path, x, z, yaw, s, y_off)
 	if excl > 0.0:
 		_excl.append(Rect2(x - excl * 0.5, z - excl * 0.5, excl, excl))
 

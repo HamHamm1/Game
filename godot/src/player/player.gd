@@ -33,6 +33,7 @@ func _ready() -> void:
 	inventory = PlayerInventory.new()
 	inventory.name = "Inventory"
 	add_child(inventory)
+	StoryState.inventory = inventory
 
 	# Camera rig — set `player` before adding so its _ready() sees it.
 	camera_rig = PlayerCamera.new()

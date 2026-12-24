@@ -37,6 +37,12 @@ signal interacted(interactable: Node)
 # --- Inventory (GAME_SYSTEMS.md §9) ---
 signal inventory_changed()
 
+# --- Story (StoryState) ---
+## Quest progress or story flags changed.
+signal story_changed()
+## A short message for the player ("ได้ ข้าวสาร x1").
+signal notice_posted(text: String)
+
 # --- Save/load (ARCHITECTURE.md §11) ---
 signal game_saved()
 signal game_loaded()

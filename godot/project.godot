@@ -34,6 +34,8 @@ ItemRegistry="*res://src/autoload/item_registry.gd"
 TimeManager="*res://src/autoload/time_manager.gd"
 WeatherManager="*res://src/autoload/weather_manager.gd"
 AutosaveManager="*res://src/autoload/autosave_manager.gd"
+StoryState="*res://src/autoload/story_state.gd"
+DialogueManager="*res://src/autoload/dialogue_manager.gd"
 AppLifecycle="*res://src/autoload/app_lifecycle.gd"
 
 [display]
@@ -42,6 +44,11 @@ AppLifecycle="*res://src/autoload/app_lifecycle.gd"
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation="sensor"
+
+[internationalization]
+
+; Ship the word-break data: Thai has no spaces, so lines wrap mid-word without it.
+locale/include_text_server_data=true
 
 [input_devices]
 

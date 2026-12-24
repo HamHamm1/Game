@@ -90,6 +90,14 @@ def main() -> int:
             except json.JSONDecodeError as e:
                 errors.append(f"{j.name}: invalid JSON ({e})")
 
+    for sub in ("dialogue", "quests"):
+        for j in (PROJ / "data" / sub).glob("*.json"):
+            try:
+                check(json.loads(j.read_text(encoding="utf-8")).get("id") == j.stem,
+                      f"{sub}/{j.name}: id must equal the file name")
+            except json.JSONDecodeError as e:
+                errors.append(f"{sub}/{j.name}: invalid JSON ({e})")
+
     print(f"static_validate: {checks} checks, {len(errors)} problem(s)")
     for e in errors:
         print("  PROBLEM:", e)

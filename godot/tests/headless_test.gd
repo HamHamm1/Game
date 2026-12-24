@@ -60,6 +60,135 @@ func _run() -> void:
 	_test_village_grounding()
 	_test_npc_prototype()
 	_test_npc_navigation()
+	_test_dialogue_data()
+	_test_dialogue_quest()
+
+## Every conversation file: nodes exist, conditions/effects are known, and every
+## line and choice list always has something to say (no dead ends on a phone).
+func _test_dialogue_data() -> void:
+	for file_name in DirAccess.get_files_at("res://data/dialogue"):
+		var id := file_name.get_basename()
+		var d: Dictionary = DialogueManager.definition(id)
+		var nodes: Dictionary = d.get("nodes", {})
+		var bad: Array[String] = []
+		var reached := {}
+		var whens: Array = []
+		for e: Dictionary in d.get("entries", []):
+			reached[e["node"]] = true
+			whens.append(e.get("when", {}))
+		_check(not (d["entries"] as Array).is_empty() and not d["entries"][-1].has("when"),
+			"%s: last entry always matches" % id)
+		for n: String in nodes:
+			var node: Dictionary = nodes[n]
+			for line in node["lines"]:
+				if line is Array:
+					for v: Dictionary in line:
+						whens.append(v.get("when", {}))
+					if line[-1].has("when"):
+						bad.append(n + ": a line may have no text")
+			for k: String in node.get("do", {}):
+				if k not in StoryState.EFFECTS:
+					bad.append(n + ": effect " + k)
+			if node.has("next"):
+				reached[node["next"]] = true
+			var open_choices := 0
+			for c: Dictionary in node.get("choices", []):
+				reached[c["next"]] = true
+				whens.append(c.get("when", {}))
+				open_choices += 0 if c.has("when") else 1
+			if node.has("choices") and (open_choices == 0 or node["choices"].size() > 4):
+				bad.append(n + ": choices")
+		for w: Dictionary in whens:
+			for k: String in w:
+				if k not in StoryState.CONDITIONS:
+					bad.append("condition " + k)
+			for b in w.get("block", []):
+				if not TimeManager.TimeBlock.has(b): bad.append("block " + b)
+			for b in w.get("weather", []):
+				if not WeatherTypes.State.has(b): bad.append("weather " + b)
+			for q in w.get("quest", {}):
+				if StoryState.quest(q).is_empty(): bad.append("quest " + q)
+		for r: String in reached:
+			if not nodes.has(r): bad.append("missing node " + r)
+		for n: String in nodes:
+			if not reached.has(n): bad.append("unreachable node " + n)
+		_check(bad.is_empty(), "%s: conversation data is sound %s" % [id, bad])
+
+## Tap through text until a choice or the end.
+func _talk_on() -> void:
+	for i in 12:
+		if not DialogueManager.is_open() or not DialogueManager.choices.is_empty():
+			return
+		DialogueManager.advance()
+
+func _pick_choice(next: String) -> bool:
+	_talk_on()
+	for i in DialogueManager.choices.size():
+		if DialogueManager.choices[i]["next"] == next:
+			DialogueManager.choose(i)
+			return true
+	return false
+
+func _test_dialogue_quest() -> void:
+	var before := StoryState.get_save_data()
+	StoryState.load_save_data({})
+	var player := Player.new()
+	add_child(player)
+	var npc := (load("res://src/npc/npc_prototype.tscn") as PackedScene).instantiate() as NpcPrototype
+	add_child(npc)
+	var hook := npc.get_node("NpcInteractable") as NpcInteractable
+	var rack := SearchSpot.new()
+	rack.item_id = &"fish"
+	var shed := SearchSpot.new()
+	shed.item_id = &"rice"
+	_check(not rack.can_interact(player), "drying rack offers nothing before the quest")
+
+	hook.interact(player)
+	_check(DialogueManager.is_open() and npc.is_busy_talking(), "talking to Haruki opens the conversation")
+	_check(StoryState.has_flag("met_haruki"), "first meeting is remembered")
+	npc._physics_process(60.0)
+	_check(npc.is_busy_talking(), "Haruki waits however long the player reads")
+	GameInput.set_touch_move(Vector2(0, -1))
+	GameInput.latch_action("jump")
+	_check(GameInput.get_move_vector() == Vector2.ZERO and not GameInput.consume_action("jump"),
+		"player cannot move or jump while talking")
+	GameInput.set_touch_move(Vector2.ZERO)
+	_check(_pick_choice("offer") and _pick_choice("accept"), "Haruki asks for help, player accepts")
+	_talk_on()
+	_check(not DialogueManager.is_open() and not npc.is_busy_talking(), "conversation ends and frees Haruki")
+	_check(StoryState.quest_state("haruki_supper") == "active", "quest is active")
+
+	hook.interact(player)
+	_check(not _pick_choice("turn_in") and _pick_choice("bye"), "without the items Haruki only reminds")
+	_talk_on()
+	_check(rack.can_interact(player) and shed.can_interact(player), "rack and storehouse now offer items")
+	rack.interact(player)
+	_check(player.inventory.total_of(&"fish") == 2 and not rack.can_interact(player), "fish taken once")
+	_check(not StoryState.complete_quest("haruki_supper"), "cannot finish with items missing")
+	var saved: Variant = JSON.parse_string(JSON.stringify(StoryState.get_save_data()))
+	StoryState.load_save_data({})
+	StoryState.load_save_data(saved)
+	_check(StoryState.quest_state("haruki_supper") == "active" and StoryState.has_flag("met_haruki"),
+		"quest and memory survive save/load")
+	shed.interact(player)
+	hook.interact(player)
+	_check(_pick_choice("thanks"), "with everything, Haruki takes the items")
+	_talk_on()
+	_check(StoryState.quest_state("haruki_supper") == "done", "quest is done")
+	_check(player.inventory.total_of(&"fish") == 0 and player.inventory.total_of(&"rice") == 0
+		and player.inventory.total_of(&"egg") == 2, "items handed over, eggs received")
+	_check(StoryState.affinity("haruki") == 1, "Haruki likes the player a little more")
+	hook.interact(player)
+	_talk_on()
+	_check(DialogueManager.choices.size() == 3, "the finished quest is not offered again")
+	npc.free()
+	_check(not DialogueManager.is_open(), "conversation closes if the NPC goes away")
+	SaveManager.unregister_savable("player")
+	player.free()
+	rack.free()
+	shed.free()
+	StoryState.load_save_data(before)
+	GameInput._unlock_at_ms = 0
 
 func _test_item_registry() -> void:
 	_check(ItemRegistry.has_definition(&"fish"), "ItemRegistry has fish")

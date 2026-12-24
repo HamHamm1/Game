@@ -51,6 +51,10 @@ func _ready() -> void:
 	mobile_hud.player = player
 	add_child(mobile_hud)
 
+	var dialogue_box := DialogueBox.new()
+	dialogue_box.name = "DialogueBox"
+	add_child(dialogue_box)
+
 	pause_menu = PauseMenu.new()
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)
@@ -80,6 +84,20 @@ func _ready() -> void:
 
 	var region := region_loader.load_region(START_REGION)
 	_place_player_at_spawn(region, "PlayerSpawn")
+	_resume_save()
+
+## Continue where the player left off (quests, items, time). The saved position is
+## used only if it still stands on this region's ground: it may come from an older
+## map or from inside a building.
+func _resume_save() -> void:
+	if not SaveManager.has_save():
+		return
+	var spawn := player.global_position
+	SaveManager.load_game()
+	var p := player.global_position
+	if not Rect2(-40.0, -52.0, 82.0, 77.0).has_point(Vector2(p.x, p.z)) \
+			or absf(p.y - GroundSampler.height_at(p.x, p.z)) > 1.5:
+		player.teleport_to(spawn)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("quicksave"):

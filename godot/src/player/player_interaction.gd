@@ -38,7 +38,9 @@ func _get_target() -> Interactable:
 	ray.force_raycast_update()
 	if not ray.is_colliding():
 		return null
-	return _resolve(ray.get_collider())
+	var found := _resolve(ray.get_collider())
+	# Nothing to offer right now (e.g. a rack no quest needs) = no prompt.
+	return found if found != null and found.can_interact(player) else null
 
 ## Map a hit collider to its Interactable. Convention (ARCHITECTURE.md §6):
 ## the Interactable is a child of the collider body, or of one of its

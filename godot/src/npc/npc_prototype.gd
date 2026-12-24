@@ -7,8 +7,8 @@ extends CharacterBody3D
 ## physics, never floating/sinking), animates IDLE↔WALK, smoothly faces its
 ## heading or the player, and exposes the state API the roaming brain
 ## (`NpcRoaming`) and the future schedule / relationship / dialogue systems drive.
-## No dialogue AI/API is implemented here — TALKING only holds the NPC in place
-## and faces the player; a future dialogue system calls begin_talk()/end_talk().
+## No dialogue logic lives here — TALKING only holds the NPC in place and faces the
+## player; DialogueManager runs the words and calls end_talk().
 ##
 ## Model is authored feet-at-origin, ~1.7 m, so scale = 1 and the feet sit on the
 ## ground when the node is placed at the terrain height.
@@ -25,6 +25,8 @@ signal reached_destination(npc: NpcPrototype)
 enum State { IDLE, ROAMING, RESTING, TALKING, WORKING, EATING, SHOPPING, GOING_HOME, SLEEPING, SPECIAL_EVENT }
 
 @export var display_name: String = "Villager"
+## Conversation in data/dialogue/<id>.json ("" = nothing to say yet).
+@export var dialogue_id: String = ""
 @export var interact_verb: String = "TALK"
 @export var walk_speed: float = 1.35
 ## Visual-model forward correction, applied to the ModelRoot container (NOT to the
@@ -160,6 +162,10 @@ func begin_talk(player_pos: Vector3) -> void:
 	look_at_player(player_pos)
 	talk_started.emit(self)
 	talked.emit(self)
+
+## Stay in the conversation until end_talk(), however long the player reads.
+func hold_talk() -> void:
+	_talk_timer = INF
 
 ## End the conversation → IDLE (the brain waits briefly then resumes roaming).
 func end_talk() -> void:

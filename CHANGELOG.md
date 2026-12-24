@@ -13,6 +13,28 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.6 — Talking to Haruki + the first quest `NEEDS TESTING`
+
+Authored Thai conversations (DIALOGUE_DESIGN.md §9 Level 1: no network, no AI) and
+one small quest. No new models. **NOT** ANDROID VERIFIED.
+
+- **NEW `StoryState`** (autoload): flags, affinity, quest progress; the only place
+  that evaluates authored conditions and applies authored effects. Saved.
+- **NEW `DialogueManager`** (autoload) + **`DialogueBox`** (UI): text in
+  `data/dialogue/<npc>.json`; lines vary by time of day, weather, quest state and
+  whether you already met or talked today. Large touch choices, tap to go on.
+- **Quest `haruki_supper`** (`data/quests/`): dried fish x2 + rice x1 -> egg x2. The
+  items come from props already in the village (`SearchSpot` on the drying racks and
+  storehouses, offered only while needed).
+- **Input lock** (`GameInput.set_gameplay_locked`) while talking; touch widgets drop
+  a finger held when they are hidden.
+- **The game now continues from its save at start.** It autosaved before but never
+  loaded on a phone (F9 only). A saved position off the ground falls back to spawn.
+- **Fixed**: HUD crosshair, prompt and messages sat in the top-left corner instead
+  of centred; interactables with nothing to offer no longer show a button.
+- Thai uses the phone's system font (no font file is bundled); word-break data is
+  now exported so lines wrap between words.
+
 ### Phase 2 M2.5.3 — Dense village, about a tenth of the triangles `NEEDS TESTING`
 
 Owner feedback on M2.5.2: far too bare. Filled in with code-placed copies of the
