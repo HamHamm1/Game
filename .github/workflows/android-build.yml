@@ -48,6 +48,11 @@ jobs:
 
       - name: Set up Android SDK (command-line tools)
         uses: android-actions/setup-android@v3
+        with:
+          # Skip the action's default `sdkmanager tools` install — Google removed
+          # the obsolete `tools` package, so the default errors on current runner
+          # images. The next step installs exactly the packages we need.
+          packages: ''
 
       - name: Install Android SDK packages
         run: |
