@@ -23,8 +23,10 @@ var _check_in: float = 2.0
 var _seen_at: Vector3 = Vector3.INF
 
 var _place: String = ""          # where this hour belongs
+var _greeted: bool = true         # nothing until the player has been away once
 var _settled: bool = false       # standing where the place says
 var _route: Array[Dictionary] = []   # legs still to walk: {to, direct, at}
+var _greet_in: float = 0.5
 var _at: Array[Vector2] = []     # points of the walk in already passed (the way back out)
 
 func setup(nav: NpcNavigation, seed: int = 0) -> void:
@@ -49,6 +51,10 @@ func _physics_process(delta: float) -> void:
 		_head_for(_place_now())
 	if _npc.is_away():
 		return
+	_greet_in -= delta
+	if _greet_in <= 0.0:
+		_greet_in = 0.5
+		_greet_passer_by()
 	if _npc.state() == NpcPrototype.State.ROAMING:
 		_watch_progress(delta)
 		return   # the body is walking the path; wait for reached_destination
@@ -93,7 +99,8 @@ func _head_for(id: String) -> void:
 		_settle()
 		return
 	_npc.halt(false)
-	_wait = _rng.randf_range(0.3, 1.0)
+	_wait = 1.4 if _npc.is_seated() else _rng.randf_range(0.3, 1.0)   # get up first
+	_npc.take_pose(NpcLife.Pose.STAND)
 
 ## Be at the right place at once (nobody saw the time in between).
 func _snap() -> void:
@@ -103,15 +110,19 @@ func _snap() -> void:
 	_npc.set_away(false)
 	_npc.clear_look()
 	_npc.halt(false)
+	_npc.take_pose(NpcLife.Pose.STAND, true)
 	_route.clear()
 	_at = _schedule.path_to(_place)
 	var p := _at[_at.size() - 1]
 	_npc.global_position = Vector3(p.x, GroundSampler.height_at(p.x, p.y)
-		+ (0.45 if _at.size() > 1 else 0.05), p.y)
+		+ (0.45 if bool(_spot().get("indoors", false)) else 0.05), p.y)
 	if _at.size() == 1:
 		_at.clear()
 	StoryState.set_doing(_npc.dialogue_id, "", String(_spot().get("label", "")))
 	_settle()
+	if _spot().has("look"):
+		_npc.face_now(NpcSchedule.point(_spot()["look"]))
+	_npc.take_pose(_pose(), true)
 
 ## Arrived for good: go in, stand and look, or start strolling.
 func _settle() -> void:
@@ -122,10 +133,32 @@ func _settle() -> void:
 	elif _spot().has("look"):
 		_npc.halt(true)
 		_face_spot()
+		_npc.take_pose(_pose())
 		_wait = INF
 		_rest_turn = _rng.randf_range(8.0, 14.0)
 	else:
 		_pause()
+
+func _pose() -> NpcLife.Pose:
+	match String(_spot().get("pose", "")):
+		"sit": return NpcLife.Pose.SIT
+		"ground": return NpcLife.Pose.GROUND
+	return NpcLife.Pose.STAND
+
+## A few words when the player comes close, once per place and visit.
+func _greet_passer_by() -> void:
+	var who := get_tree().get_first_node_in_group(&"player") as Node3D
+	if who == null or not StoryState.has_flag("met_" + _npc.dialogue_id) or GameInput.is_panel_open():
+		return
+	var far := who.global_position.distance_to(_npc.global_position)
+	if far > 9.0:
+		_greeted = false
+	elif far < 4.5 and not _greeted and _settled and _spot().has("say"):
+		_greeted = true
+		var words: Array = _spot()["say"]
+		var line := String(words[_rng.randi() % words.size()])
+		_npc.speak(line)
+		WorldEvents.notice_posted.emit("%s: %s" % [_npc.display_name, line])
 
 func _face_spot() -> void:
 	var l := NpcSchedule.point(_spot()["look"])
@@ -196,7 +229,7 @@ func _on_talk_ended(_n: NpcPrototype) -> void:
 
 ## A subtle look toward a random nearby point, or back at what the place is for.
 func _glance() -> void:
-	if _spot().has("look") and _rng.randf() < 0.6:
+	if _spot().has("look") and (_npc.is_seated() or _rng.randf() < 0.6):
 		_face_spot()
 		return
 	var a := _rng.randf() * TAU

@@ -9,8 +9,8 @@ const QUESTS_DIR := "res://data/quests"
 
 const CONDITIONS: Array[String] = ["quest", "quest_ready", "daily_is", "flag", "not_flag",
 	"affinity", "affinity_below", "talked_today", "block", "not_block", "weather",
-	"can_gift", "not_can_gift", "gift_is", "gift_quality", "doing"]
-const EFFECTS: Array[String] = ["set_flag", "start_quest", "complete_quest", "rest_until", "gift_dish"]
+	"can_gift", "not_can_gift", "gift_is", "gift_quality", "doing", "minute_between"]
+const EFFECTS: Array[String] = ["set_flag", "start_quest", "complete_quest", "rest_until", "linger_until", "gift_dish"]
 ## Shared supplies the player may take each day.
 const RATION := {"fish": 2, "rice": 2, "firewood": 3}
 const FAVOURITE := {"haruki": "rolled_omelette"}
@@ -89,7 +89,7 @@ func still_needed(item: StringName) -> int:
 		if _quest_state[id] != "active":
 			continue
 		for n: Dictionary in quest(id).get("needs", []):
-			if StringName(n["item"]) == item:
+			if StringName(n.get("item", "")) == item:
 				return maxi(int(n["qty"]) - inventory.total_of(item), 0)
 	return 0
 
@@ -107,9 +107,20 @@ func quest_ready(id: String) -> bool:
 	if quest_state(id) != "active" or not is_instance_valid(inventory):
 		return false
 	for n: Dictionary in quest(id)["needs"]:
-		if inventory.total_of(StringName(n["item"])) < int(n["qty"]):
+		if _have(n) < int(n["qty"]):
 			return false
 	return true
+
+## How much of a quest's need is carried: an item, or any dish the player cooked.
+func _have(need: Dictionary) -> int:
+	if not is_instance_valid(inventory):
+		return 0
+	if not bool(need.get("dish", false)):
+		return inventory.total_of(StringName(need["item"]))
+	var n := 0
+	for inst in inventory.slots():
+		n += inst.quantity if inst.quality > 0 else 0
+	return n
 
 func complete_quest(id: String) -> bool:
 	id = _resolve(id)
@@ -123,7 +134,14 @@ func complete_quest(id: String) -> bool:
 		_quest_state[id] = "done"
 	var q := quest(id)
 	for n: Dictionary in q["needs"]:
-		inventory.remove_item(StringName(n["item"]), int(n["qty"]))
+		if not bool(n.get("dish", false)):
+			inventory.remove_item(StringName(n["item"]), int(n["qty"]))
+			continue
+		for i in int(n["qty"]):   # the best dishes; the talk is about the first
+			var dish := inventory.best_dish()
+			if i == 0:
+				_gift = {"id": String(dish.definition_id), "quality": dish.quality}
+			inventory.take_one(dish)
 	for r: Dictionary in q.get("reward", []):
 		inventory.add_item(StringName(r["item"]), int(r["qty"]))
 		WorldEvents.notice_posted.emit("ได้รับ %s x%d" % [r["label"], int(r["qty"])])
@@ -143,7 +161,7 @@ func tracker_text() -> String:
 			var where := String(_doing.get(giver, {}).get("where", ""))
 			return out + "\n" + String(quest(id).get("return_text", "")) + (" (%s)" % where if where != "" else "")
 		for n: Dictionary in quest(id)["needs"]:
-			var have := inventory.total_of(StringName(n["item"])) if is_instance_valid(inventory) else 0
+			var have := _have(n)
 			out += "\n%s %d/%d (%s)" % [n["label"], mini(have, int(n["qty"])), int(n["qty"]), n["where"]]
 		return out
 	return ""
@@ -208,6 +226,7 @@ func matches(when: Dictionary) -> bool:
 				ok = true
 				for npc: String in v:
 					ok = ok and String(_doing.get(npc, {}).get("place", "")) == String(v[npc])
+			"minute_between": ok = TimeManager.minutes_into_day >= int(v[0]) and TimeManager.minutes_into_day < int(v[1])
 			"can_gift": ok = can_gift(String(v))
 			"not_can_gift": ok = not can_gift(String(v))
 			"gift_is": ok = String(_gift["id"]) == String(v)
@@ -233,6 +252,9 @@ func apply(effects: Dictionary) -> bool:
 			"start_quest": ok = start_quest(v) and ok
 			"complete_quest": ok = complete_quest(v) and ok
 			"gift_dish": ok = gift_dish(v) and ok
+			"linger_until":   # a long talk; never runs into the next day
+				if TimeManager.minutes_into_day < int(v):
+					TimeManager.skip_to(int(v))
 			"rest_until": TimeManager.skip_to(int(REST_MINUTE[v]))
 			_:
 				push_error("StoryState: unknown effect '%s'" % key)

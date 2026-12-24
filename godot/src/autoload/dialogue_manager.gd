@@ -102,6 +102,8 @@ func _enter(id: String) -> void:
 func _show() -> void:
 	var lines: Array = _node["lines"]
 	text = _pick(lines[_line])
+	if is_instance_valid(_npc):
+		_npc.speak(text)
 	choices = []
 	if _line == lines.size() - 1:
 		for c: Dictionary in _node.get("choices", []):

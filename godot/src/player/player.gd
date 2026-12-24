@@ -20,6 +20,7 @@ var interaction: PlayerInteraction
 var is_crouching: bool = false
 
 func _ready() -> void:
+	add_to_group(&"player")
 	# Body collision.
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()

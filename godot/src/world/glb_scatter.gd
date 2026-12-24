@@ -73,6 +73,7 @@ static func from_points(path: String, xforms: Array[Transform3D], tints: PackedC
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		mmi.position = centre
+		mmi.material_override = Foliage.material_for(path, aabb)
 		mmi.visibility_range_end = lod_end
 		mmi.visibility_range_end_margin = lod_end * 0.2
 		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF

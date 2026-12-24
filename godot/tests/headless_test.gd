@@ -64,6 +64,8 @@ func _run() -> void:
 	_test_dialogue_quest()
 	_test_cooking()
 	_test_schedule_and_sound()
+	_test_dinner_chapter()
+	_test_life()
 
 ## Every conversation file: nodes exist, conditions/effects are known, and every
 ## line and choice list always has something to say (no dead ends on a phone).
@@ -153,6 +155,76 @@ func _test_schedule_and_sound() -> void:
 		and Ambience.level("crickets", 60, 0, 0.3, false) > -40.0, "crickets sing only at night")
 	_check(Ambience.bird_gap(500, 0) > 0.0 and Ambience.bird_gap(60, 0) == 0.0 and Ambience.bird_gap(500, rain) == 0.0,
 		"birds sing by day, not in the rain")
+
+func _test_dinner_chapter() -> void:
+	var saved := StoryState.get_save_data()
+	var minute := TimeManager.minutes_into_day
+	StoryState.load_save_data({"quests": {"haruki_supper": "done"}, "flags": ["met_haruki"], "affinity": {"haruki": 3}})
+	var player := Player.new()
+	add_child(player)
+	var inv := player.inventory
+	StoryState.inventory = inv
+	var s := NpcSchedule.load_for("haruki")
+	_check(s.place_id(1100, false) == "hearth", "no dinner, ordinary evening")
+	_check(StoryState.start_quest("river_dinner"), "the invitation can be accepted")
+	_check(s.place_id(1100, false) == "river" and s.place_id(1300, false) == "river", "Haruki waits by the stream")
+	_check(s.place_id(1100, true) == "porch", "or under the eaves in the rain")
+	_check(s.place_id(900, false) == "river" and s.place_id(1360, false) == "home", "the rest of the day is unchanged")
+	inv.add_item(&"grilled_fish", 1, 4)
+	_check(not StoryState.quest_ready("river_dinner"), "one dish is not dinner for two")
+	inv.add_item(&"onigiri", 1, 2)
+	_check(StoryState.quest_ready("river_dinner"), "any two cooked dishes will do")
+	_check(StoryState.complete_quest("river_dinner"), "dinner is eaten")
+	_check(StoryState.matches({"gift_is": "grilled_fish", "gift_quality": 4}), "the talk is about the best dish")
+	_check(inv.total_of(&"grilled_fish") == 0 and inv.total_of(&"onigiri") == 0, "both plates are gone")
+	_check(s.place_id(1100, false) == "hearth", "and evenings return to normal")
+	# The same evening played as the player does, for every pair of answers.
+	for a in [["ans_lost", "ans_stay", "came_lost", "said_stay"], ["ans_quiet", "ans_go", "came_quiet", "said_go"],
+			["ans_unsure", "ans_together", "came_unsure", "said_together"]]:
+		StoryState.load_save_data({"quests": {"haruki_supper": "done"}, "flags": ["met_haruki"], "affinity": {"haruki": 3}})
+		TimeManager.minutes_into_day = 700
+		DialogueManager.start("haruki", null)
+		_check(_pick_choice("invite_yes") and StoryState.quest_state("river_dinner") == "active", "invited, accepted")
+		DialogueManager.end()
+		inv.add_item(&"rolled_omelette", 2, 5)
+		TimeManager.minutes_into_day = 1100
+		StoryState.set_doing("haruki", "river", "x")
+		DialogueManager.start("haruki", null)
+		_check(_pick_choice("dinner_eat") and _pick_choice(a[0]) and _pick_choice(a[1]), "dinner talk %s, %s" % [a[0], a[1]])
+		_talk_on()
+		_check(StoryState.has_flag(a[2]) and StoryState.has_flag(a[3]) and StoryState.has_flag("dinner_done")
+			and TimeManager.minutes_into_day == 1215 and StoryState.affinity("haruki") >= 6, "Haruki remembers, and it is dark")
+		DialogueManager.end()
+		DialogueManager.start("haruki", null)
+		_check(StoryState.has_flag("dinner_after"), "the next talk brings it up")
+		DialogueManager.end()
+	StoryState.set_doing("haruki", "", "")
+	TimeManager.minutes_into_day = 1300
+	var day := TimeManager.day_index
+	StoryState.apply({"linger_until": "1215"})
+	_check(TimeManager.minutes_into_day == 1300 and TimeManager.day_index == day, "a late dinner does not skip a day")
+	TimeManager.minutes_into_day = minute
+	player.free()
+	StoryState.load_save_data(saved)
+
+## Everything that moves by itself.
+func _test_life() -> void:
+	var box := AABB(Vector3(-1, -0.5, -1), Vector3(2, 1, 2))
+	var grass := Foliage.material_for("res://assets/meshes/veg/lite/grass_clump.glb", box)
+	_check(grass != null and grass == Foliage.material_for("res://assets/meshes/veg/lite/grass_clump.glb", box), "one moving material per plant")
+	_check(Foliage.material_for("res://assets/meshes/veg/lite/petal.glb", box) == null, "only plants sway")
+	var npc := NpcPrototype.new()
+	add_child(npc)
+	_check(npc.life != null, "Haruki has the life modifier")
+	npc.take_pose(NpcLife.Pose.SIT, true)
+	_check(npc.is_seated(), "can sit")
+	npc.take_pose(NpcLife.Pose.STAND, true)
+	_check(not npc.is_seated(), "and stand")
+	var sk := npc.life.get_skeleton()
+	for p: int in NpcLife.POSES:
+		for bone: String in NpcLife.POSES[p]:
+			_check(bone == "hips" or sk.find_bone(bone) >= 0, "pose bone %s exists" % bone)
+	npc.free()
 
 func _test_cooking() -> void:
 	var before := StoryState.get_save_data()
@@ -281,6 +353,10 @@ func _test_dialogue_quest() -> void:
 		var id := StoryState.daily_id()
 		seen[id] = true
 		hook.interact(player)
+		if StoryState.affinity("haruki") == 3:
+			_check(_pick_choice("invite_no"), "a friend is invited to dinner, and may decline")
+			DialogueManager.end()
+			hook.interact(player)
 		_check(_pick_choice("daily_offer") and _pick_choice("daily_accept"), "errand accepted: " + id)
 		_talk_on()
 		for spot in [rack, shed, wood]:
@@ -1047,7 +1123,7 @@ func _test_village_grounding() -> void:
 ## Interactable, feet grounded at y=0, and is placed exactly once in the village.
 func _test_npc_prototype() -> void:
 	# The rigged source model actually carries a skeleton + a usable animation.
-	var rigged := (load("res://assets/npc/villager_walk.glb") as PackedScene).instantiate()
+	var rigged := (load("res://assets/npc/villager_walk_fixed.glb") as PackedScene).instantiate()
 	var sk := _first_of(rigged, "Skeleton3D") as Skeleton3D
 	var ap := _first_of(rigged, "AnimationPlayer") as AnimationPlayer
 	_check(sk != null and sk.get_bone_count() > 0, "NPC rigged GLB has a skeleton with bones")

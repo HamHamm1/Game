@@ -1,7 +1,8 @@
 class_name NpcPrototype
 extends CharacterBody3D
-## First high-fidelity NPC — the owner's rigged Meshy villager, used UNMODIFIED
-## (`villager_walk.glb`: one skinned mesh, 24-bone skeleton, a Casual Walk clip).
+## First high-fidelity NPC — the owner's rigged Meshy villager (`villager_walk.glb`,
+## through a copy whose only change is repaired bone weights: trousers no longer tied
+## to the hands, tools/fix_villager_skin.py). One skinned mesh, 24-bone skeleton, a Casual Walk clip).
 ## This node is the NPC BODY + movement: it wraps the model with a capsule
 ## collider, drives it along a NavigationAgent3D path (grounded on the terrain via
 ## physics, never floating/sinking), animates IDLE↔WALK, smoothly faces its
@@ -13,7 +14,7 @@ extends CharacterBody3D
 ## Model is authored feet-at-origin, ~1.7 m, so scale = 1 and the feet sit on the
 ## ground when the node is placed at the terrain height.
 
-const MODEL := "res://assets/npc/villager_walk.glb"
+const MODEL := "res://assets/npc/villager_walk_fixed.glb"
 
 signal talked(npc: NpcPrototype)          # a player interaction began (future: open dialogue)
 signal talk_started(npc: NpcPrototype)    # entered TALKING (brain pauses roaming)
@@ -50,6 +51,7 @@ var _model_root: Node3D
 var _model: Node3D
 var _skeleton: Skeleton3D
 var _anim: AnimationPlayer
+var life: NpcLife            # breathing, looking, sitting (null without a skeleton)
 var _walk_anim: String = ""
 var _agent: NavigationAgent3D
 var _state: State = State.IDLE
@@ -87,6 +89,10 @@ func _build_model() -> void:
 	_model_root.add_child(_model)
 	_skeleton = _find_type(_model, "Skeleton3D") as Skeleton3D
 	_anim = _find_type(_model, "AnimationPlayer") as AnimationPlayer
+	if _skeleton != null:
+		life = NpcLife.new()
+		life.name = "NpcLife"
+		_skeleton.add_child(life)
 	if _anim != null:
 		for a in _anim.get_animation_list():
 			_walk_anim = a
@@ -164,6 +170,23 @@ func set_away(away: bool) -> void:
 	if away:
 		_state = State.SLEEPING
 
+## Sit or stand; `now` skips the movement.
+func take_pose(p: NpcLife.Pose, now: bool = false) -> void:
+	if life == null:
+		return
+	if now:
+		life.settle(p)
+	else:
+		life.pose = p
+
+func is_seated() -> bool:
+	return life != null and life.is_seated()
+
+## A line was spoken: let the hands and head go with it.
+func speak(line: String) -> void:
+	if life != null:
+		life.gesture(clampf(line.length() * 0.045, 0.8, 3.0))
+
 func is_away() -> bool:
 	return _state == State.SLEEPING
 
@@ -218,6 +241,10 @@ func model_forward() -> Vector3:
 func look_at_player(world_pos: Vector3) -> void:
 	_face_target = world_pos
 
+func face_now(at: Vector2) -> void:
+	_desired_yaw = heading_yaw(Vector3(at.x - global_position.x, 0.0, at.y - global_position.z))
+	rotation.y = _desired_yaw
+
 func clear_look() -> void:
 	_face_target = Vector3.INF
 
@@ -262,8 +289,14 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 
+	# Eyes follow the player when close; seated, only the head turns.
+	if life != null:
+		var who := get_tree().get_first_node_in_group(&"player") as Node3D
+		life.look_at_point = who.global_position + Vector3(0, 1.55, 0) if who != null \
+			and who.global_position.distance_to(global_position) < 5.0 else Vector3.INF
+
 	# Facing: heading while walking, otherwise the look target (talk / rest turn).
-	if not moving and _face_target != Vector3.INF:
+	if not moving and _face_target != Vector3.INF and not (is_seated() and _state == State.TALKING):
 		var f := _face_target - global_position
 		f.y = 0.0
 		if f.length_squared() > 0.0025:
@@ -288,13 +321,15 @@ func _arrive() -> void:
 ## IDLE stands in the model's natural bind pose (no idle clip shipped); WALK plays
 ## the Casual Walk. Only toggles on change (no per-frame restart).
 func _apply_anim(moving: bool) -> void:
+	if life != null:
+		life.walking = moving
 	if _anim == null or _walk_anim == "":
 		return
 	if moving and not _walk_playing:
 		_anim.play(_walk_anim)
 		_walk_playing = true
 	elif not moving and _walk_playing:
-		_anim.stop()
+		_anim.pause()   # NpcLife eases out of the last step
 		_walk_playing = false
 
 # --- helpers ----------------------------------------------------------------

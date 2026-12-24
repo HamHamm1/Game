@@ -113,6 +113,13 @@ static func make(path: String, s: float, collide: String = "", col_cap: float = 
 		-aabb.position.y * s,
 		-(aabb.position.z + aabb.size.z * 0.5) * s)
 	HeroAsset.add_shadow_stand_in(root, path, inst)
+	var moving := Foliage.material_for(path, aabb)
+	if moving != null:
+		for mi in _all_meshes(inst):
+			mi.material_override = moving
+	if "sakura" in path:
+		root.add_to_group(Petals.GROUP)
+		root.set_meta("canopy", aabb.size * s * Vector3(0.5, 1.0, 0.5))
 	if lod_end > 0.0:
 		for mi in _all_meshes(inst):
 			mi.visibility_range_end = lod_end

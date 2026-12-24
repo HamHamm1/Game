@@ -97,6 +97,16 @@ func _ready() -> void:
 	lamps.setup(player)
 	add_child(lamps)
 
+	var foliage := Foliage.new()
+	foliage.name = "Foliage"
+	foliage.setup(player)
+	add_child(foliage)
+
+	var petals := Petals.new()
+	petals.name = "Petals"
+	petals.setup(player)
+	add_child(petals)
+
 	var ambience := Ambience.new()
 	ambience.name = "Ambience"
 	ambience.setup(player, region_loader)
@@ -162,6 +172,10 @@ func _setup_environment() -> void:
 	_environment.ambient_light_color = Color(0.62, 0.62, 0.66)
 	_environment.ambient_light_energy = 0.45
 	_environment.fog_light_color = Color(0.62, 0.68, 0.74)
+	# The supplied textures are muted; a little more colour and depth for everything.
+	_environment.adjustment_enabled = true
+	_environment.adjustment_saturation = 1.18
+	_environment.adjustment_contrast = 1.06
 	world_env.environment = _environment
 	add_child(world_env)
 

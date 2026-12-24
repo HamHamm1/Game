@@ -13,6 +13,27 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.10 — Signs of life, and "Dinner by the stream" `NEEDS TESTING`
+
+No new models. **NOT** ANDROID VERIFIED.
+
+- **Wind**: `foliage.gdshader` + `Foliage` move the owner's grass, flowers, cherry trees
+  and pines; stronger with the weather, and low plants part around the player.
+- **Falling petals** (`Petals`): the petal is a loose piece of the owner's flower model
+  (`tools/make_petal.py`). Three emitters follow the nearest cherry trees; one on LOW.
+- **`NpcLife`** (skeleton modifier): Haruki breathes, shifts weight, looks at whoever is
+  near, gestures while talking, eases in and out of walking, and **sits** by the stream
+  and on the porch edge. Poses are in code on the owner's own skeleton.
+- **`villager_walk_fixed.glb`**: a copy of the owner's villager with repaired bone weights
+  (`tools/fix_villager_skin.py`); the auto-rig had tied the trousers to the hands. The
+  original is untouched, and left out of the APK.
+- Haruki says a few words when the player comes near (`say` in the schedule).
+- The hearth glows in the evening. Less haze, slightly more colour and contrast.
+- **NEW chapter "มื้อเย็นริมลำธาร"** (`river_dinner`, affinity 3): an invitation, any two
+  home-cooked dishes, dinner by the stream (under the eaves in the rain), two answers
+  Haruki remembers, and new greetings afterwards. Schedule `events`, quest needs with
+  `dish`, condition `minute_between`, effect `linger_until`.
+
 ### Phase 2 M2.9 — Haruki's day, and sound `NEEDS TESTING`
 
 No new models. **NOT** ANDROID VERIFIED; nobody has listened to the sounds yet.

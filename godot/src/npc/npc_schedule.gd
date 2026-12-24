@@ -11,6 +11,7 @@ const DIR := "res://data/schedules"
 var _places: Dictionary = {}
 var _day: Array = []
 var _rain_place: String = ""
+var _events: Array = []      # an active quest that wants them somewhere: {quest, from, to, place}
 
 static func load_for(id: String) -> NpcSchedule:
 	var path := DIR.path_join(id + ".json")
@@ -24,6 +25,7 @@ static func load_for(id: String) -> NpcSchedule:
 	s._places = d["places"]
 	s._day = d["day"]
 	s._rain_place = String(d.get("rain_place", ""))
+	s._events = d.get("events", [])
 	return s
 
 ## The place for a minute of the day. Rain sends everyone awake under a roof.
@@ -32,6 +34,9 @@ func place_id(minute: int, raining: bool) -> String:
 	for slot: Dictionary in _day:
 		if minute >= int(slot["from"]):
 			id = String(slot["place"])
+	for e: Dictionary in _events:
+		if minute >= int(e["from"]) and minute < int(e["to"]) and StoryState.quest_state(String(e["quest"])) == "active":
+			id = String(e["place"])
 	if raining and _rain_place != "" and not bool(place(id).get("indoors", false)):
 		return _rain_place
 	return id
