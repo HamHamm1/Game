@@ -13,6 +13,23 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.7 — Sky, evenings, daily errands, resting `NEEDS TESTING`
+
+No new models. **NOT** ANDROID VERIFIED.
+
+- **Sky** (`sky.gdshader`, `SkyDome`): gradient, drifting clouds, sun/moon, stars,
+  driven by the existing LightingProfile and weather. Replaces the flat colour.
+- **NightLamps**: up to 4 warm lights (2 on LOW) follow the lanterns nearest the
+  player after dark; no shadows.
+- **Daily errands**: after the supper quest Haruki asks for one thing a day (three
+  errands in turn; an accepted one never expires). Affinity 2 and 4 open Haruki's
+  own stories. New item `firewood`, taken from the firewood racks.
+- **Benches**: sit and let time pass until the next morning/afternoon/evening/night.
+- **Fixed**: Haruki could walk into a lamp post and stay there for good; posts are now
+  on the navigation map and the roaming brain gives up a blocked walk.
+- **Fixed**: sheds, pots, fences and trees that stood inside or through houses are
+  moved out (`_push_off_houses`); the west fence no longer crosses House F.
+
 ### Phase 2 M2.6 — Talking to Haruki + the first quest `NEEDS TESTING`
 
 Authored Thai conversations (DIALOGUE_DESIGN.md §9 Level 1: no network, no AI) and

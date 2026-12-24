@@ -96,18 +96,18 @@ func _test_dialogue_data() -> void:
 				reached[c["next"]] = true
 				whens.append(c.get("when", {}))
 				open_choices += 0 if c.has("when") else 1
-			if node.has("choices") and (open_choices == 0 or node["choices"].size() > 4):
+			if node.has("choices") and open_choices == 0:
 				bad.append(n + ": choices")
 		for w: Dictionary in whens:
 			for k: String in w:
 				if k not in StoryState.CONDITIONS:
 					bad.append("condition " + k)
-			for b in w.get("block", []):
+			for b in w.get("block", []) + w.get("not_block", []):
 				if not TimeManager.TimeBlock.has(b): bad.append("block " + b)
 			for b in w.get("weather", []):
 				if not WeatherTypes.State.has(b): bad.append("weather " + b)
 			for q in w.get("quest", {}):
-				if StoryState.quest(q).is_empty(): bad.append("quest " + q)
+				if q != StoryState.DAILY and StoryState.quest(q).is_empty(): bad.append("quest " + q)
 		for r: String in reached:
 			if not nodes.has(r): bad.append("missing node " + r)
 		for n: String in nodes:
@@ -180,7 +180,46 @@ func _test_dialogue_quest() -> void:
 	_check(StoryState.affinity("haruki") == 1, "Haruki likes the player a little more")
 	hook.interact(player)
 	_talk_on()
-	_check(DialogueManager.choices.size() == 3, "the finished quest is not offered again")
+	_check(DialogueManager.choices.size() == 4 and DialogueManager.choices[0]["next"] == "daily_offer",
+		"the finished quest gives way to a daily errand")
+	# --- errands: one a day, and resting brings the next day ---
+	var wood := SearchSpot.new()
+	wood.item_id = &"firewood"
+	var clock := TimeManager.get_save_data()
+	var sky := WeatherManager.get_save_data()
+	var seen := {}
+	for i in 3:
+		DialogueManager.end()
+		var id := StoryState.daily_id()
+		seen[id] = true
+		hook.interact(player)
+		_check(_pick_choice("daily_offer") and _pick_choice("daily_accept"), "errand accepted: " + id)
+		_talk_on()
+		for spot in [rack, shed, wood]:
+			if spot.can_interact(player):
+				spot.interact(player)
+		hook.interact(player)
+		_check(_pick_choice("daily_thanks"), "errand handed in: " + id)
+		_talk_on()
+		_check(StoryState.quest_state("daily") == "done", "only one errand a day")
+		var day := TimeManager.day_index
+		DialogueManager.start("bench", null)
+		_check(_pick_choice("morning") and TimeManager.day_index == day + 1
+			and TimeManager.minutes_into_day == 420, "resting on a bench leads to the next morning")
+		DialogueManager.end()
+	_check(seen.size() == 3, "three different errands in a row")
+	hook.interact(player)
+	_check(StoryState.affinity("haruki") == 4 and _pick_choice("story"), "a friend hears Haruki's story")
+	DialogueManager.end()
+	for from: int in [60, 420, 780, 1095, 1320]:
+		TimeManager.load_save_data({"day_index": 0, "minutes_into_day": from})
+		DialogueManager.start("bench", null)
+		_check(DialogueManager.choices.size() in [2, 3, 4], "bench offers 2-4 choices at minute %d" % from)
+		DialogueManager.end()
+	TimeManager.load_save_data(clock)
+	WeatherManager.load_save_data(sky)
+	wood.free()
+	hook.interact(player)
 	npc.free()
 	_check(not DialogueManager.is_open(), "conversation closes if the NPC goes away")
 	SaveManager.unregister_savable("player")

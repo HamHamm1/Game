@@ -23,6 +23,8 @@ var _rng := RandomNumberGenerator.new()
 var _wait: float = 1.5           # short settle before the first walk (nav map sync)
 var _rest_turn: float = 0.0
 var _last_dest: Vector3 = Vector3.INF
+var _check_in: float = 2.0
+var _seen_at: Vector3 = Vector3.INF
 
 func setup(nav: NpcNavigation, seed: int = 0) -> void:
 	_nav = nav
@@ -39,6 +41,7 @@ func _physics_process(delta: float) -> void:
 	if _npc == null or _nav == null or _npc.is_busy_talking():
 		return
 	if _npc.state() == NpcPrototype.State.ROAMING:
+		_watch_progress(delta)
 		return   # the body is walking the path; wait for reached_destination
 	# IDLE / RESTING: count down, and gently glance around while resting.
 	if _npc.state() == NpcPrototype.State.RESTING:
@@ -50,10 +53,24 @@ func _physics_process(delta: float) -> void:
 	if _wait <= 0.0:
 		_go_next()
 
+## Blocked by something the navmesh does not know: give up and go elsewhere.
+func _watch_progress(delta: float) -> void:
+	_check_in -= delta
+	if _check_in > 0.0:
+		return
+	_check_in = 2.0
+	var here := _npc.global_position
+	if here.distance_to(_seen_at) < 0.2:
+		_npc.halt(false)
+		_wait = 0.5
+	_seen_at = here
+
 func _go_next() -> void:
 	_npc.clear_look()
 	var dest := _nav.random_destination(_rng, _last_dest)
 	_last_dest = dest
+	_check_in = 2.0
+	_seen_at = _npc.global_position
 	_npc.go_to(dest)
 
 func _on_arrived(_n: NpcPrototype) -> void:

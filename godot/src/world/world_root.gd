@@ -82,6 +82,11 @@ func _ready() -> void:
 	_weather_fx.setup(player)
 	add_child(_weather_fx)
 
+	var lamps := NightLamps.new()
+	lamps.name = "NightLamps"
+	lamps.setup(player)
+	add_child(lamps)
+
 	var region := region_loader.load_region(START_REGION)
 	_place_player_at_spawn(region, "PlayerSpawn")
 	_resume_save()

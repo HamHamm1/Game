@@ -48,6 +48,7 @@ func _ready() -> void:
 	WorldEvents.inventory_changed.connect(_refresh_info)
 	WorldEvents.minute_passed.connect(_on_minute)
 	WorldEvents.story_changed.connect(_refresh_info)
+	WorldEvents.time_skipped.connect(_on_time_skipped)
 	WorldEvents.notice_posted.connect(_show_toast)
 	DialogueManager.changed.connect(_on_dialogue_changed)
 	WorldEvents.game_saved.connect(_on_saved)
@@ -104,6 +105,18 @@ func _refresh_info() -> void:
 	_info.text = "Day %d   %s  (%s)\nItems: %d%s" % [
 		TimeManager.day_index, clock, block, items, hint]
 	_quest.text = StoryState.tracker_text()
+
+## Eyes closed, then slowly open: hides the jump in the light.
+func _on_time_skipped() -> void:
+	var dark := ColorRect.new()
+	dark.color = Color.BLACK
+	dark.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(dark)
+	var tw := dark.create_tween()
+	tw.tween_interval(0.5)
+	tw.tween_property(dark, "color:a", 0.0, 1.4)
+	tw.tween_callback(dark.queue_free)
 
 func _on_dialogue_changed() -> void:
 	_crosshair.visible = not DialogueManager.is_open()

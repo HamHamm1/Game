@@ -47,7 +47,10 @@ const HOUSE_4 := "res://assets/meshes/houses/village_house4.glb"
 const HOUSE_7 := "res://assets/meshes/houses/village_house7.glb"
 const INTERIOR := "res://src/world/locations/house_interior_wood.tscn"
 ## Props the player can take a quest item from (SearchSpot).
-const SEARCHABLE := {PropKit.DRYING_RACK: &"fish", PropKit.STORAGE_SHED: &"rice"}
+const SEARCHABLE := {PropKit.DRYING_RACK: &"fish", PropKit.STORAGE_SHED: &"rice",
+	PropKit.FIREWOOD_RACK: &"firewood"}
+var _lamp_posts: Array[Vector2] = []   # solid too: the NPC must walk around them
+var _house_boxes: Array[Transform2D] = []   # each house from above, eaves included (unit square -> world XZ)
 const NPC_PROTO := "res://src/npc/npc_prototype.tscn"   # M2.5 first NPC prototype
 
 ## Lighting-profile tag read by RegionLightingController (M2.2). Residential.
@@ -317,6 +320,11 @@ func _glb_house(path: String, pos: Vector3, yaw_deg: float,
 	var center := _house_center(path, pos, yaw_deg)
 	h.position = Vector3(pos.x, _g(center.x, center.z), pos.z)
 	add_child(h)
+	var foot := HeroAsset.aabb_and_scale(path, width)
+	var fs: Vector3 = (foot["aabb"] as AABB).size * float(foot["scale"])
+	_house_boxes.append(Transform2D(
+		Vector2(h.basis.x.x, h.basis.x.z) * fs.x, Vector2(h.basis.z.x, h.basis.z.z) * fs.z,
+		Vector2(h.position.x, h.position.z)))
 
 	var m := HeroAsset.aabb_and_scale(path, width)
 	var aabb: AABB = m["aabb"]
@@ -519,6 +527,11 @@ func _prop(path: String, x: float, z: float, yaw: float, s: float,
 		collide: String = "", cap: float = 0.0, y_off: float = 0.0,
 		lod: float = 0.0, excl: float = 0.0) -> void:
 	var p := _terrain.push_off_stream(x, z, _terrain.stream_reach() + 0.2)
+	if path != PropKit.LANTERN and path != PropKit.PATH_ROCKS \
+			and path != PropKit.FENCE_LOW and path != PropKit.FENCE_TALL:
+		var fp := PropKit.footprint(path, s)
+		# Trees by their trunk (branches may reach over a roof), the rest by size.
+		p = _push_off_houses(p, 0.6 if collide == "post" else maxf(fp.x, fp.y) * 0.5)
 	x = p.x
 	z = p.y
 	var n := PropKit.make(path, s, collide, cap, lod)
@@ -526,9 +539,27 @@ func _prop(path: String, x: float, z: float, yaw: float, s: float,
 		var spot := SearchSpot.new()
 		spot.item_id = SEARCHABLE[path]
 		n.add_child(spot)
+	elif path == PropKit.BENCH:
+		n.add_child(RestSpot.new())
 	_stand(n, path, x, z, yaw, s, y_off)
 	if excl > 0.0:
 		_excl.append(Rect2(x - excl * 0.5, z - excl * 0.5, excl, excl))
+
+## Move a round footprint of radius `r` at `p` out from under any house, eaves
+## included, by the shortest way.
+func _push_off_houses(p: Vector2, r: float) -> Vector2:
+	for pass_i in 2:
+		for q: Transform2D in _house_boxes:
+			var size := Vector2(q.x.length(), q.y.length())
+			var l := q.affine_inverse() * p * size   # metres along the house's own axes
+			var out := Vector2(minf(l.x, size.x - l.x), minf(l.y, size.y - l.y)) + Vector2(r, r)
+			if out.x <= 0.0 or out.y <= 0.0:
+				continue
+			if out.x < out.y:
+				p += q.x.normalized() * (out.x if l.x > size.x * 0.5 else -out.x)
+			else:
+				p += q.y.normalized() * (out.y if l.y > size.y * 0.5 else -out.y)
+	return p
 
 ## Stand a prop on the ground: its own base buried, no edge hanging over a slope.
 func _stand(n: Node3D, path: String, x: float, z: float, yaw: float, s: float,
@@ -593,12 +624,17 @@ func _fence(path: String, x0: float, z0: float, x1: float, z1: float, s: float) 
 
 ## A hung lantern on a simple wooden lamp-post (so it never floats).
 func _lamp(x: float, z: float) -> void:
+	_lamp_posts.append(Vector2(x, z))
 	var y := _g(x, z)
 	add_child(BlockoutUtil.static_box_mat(
 		Vector3(0.12, 2.4, 0.12), Vector3(x, y + 1.2, z), MaterialLibrary.get_mat(&"wood_dark")))
 	add_child(BlockoutUtil.visual_box_mat(
 		Vector3(0.5, 0.1, 0.12), Vector3(x + 0.18, y + 2.3, z), MaterialLibrary.get_mat(&"wood_dark")))
 	_prop(PropKit.LANTERN, x + 0.3, z, 0.0, 0.5, "", 0.0, 1.95)
+	var light := Marker3D.new()   # NightLamps lights the nearest ones after dark
+	light.position = Vector3(x + 0.3, y + 2.1, z)
+	light.add_to_group(NightLamps.GROUP)
+	add_child(light)
 
 func _place_props() -> void:
 	# ZONE 1 — VILLAGE ENTRANCE (south bank, by the spawn) ------------------
@@ -617,15 +653,15 @@ func _place_props() -> void:
 
 	# ZONE 3 — RESIDENTIAL LANE + GARDENS (around the houses) --------------
 	# House E (east, ~ x23,z-1): garden with fence, planters, tools.
-	_fence(PropKit.FENCE_LOW, 18.0, 4.0, 26.0, 4.0, 0.85)
-	_prop(PropKit.PLANTER, 19.0, 3.0, 0.0, 0.35)
-	_prop(PropKit.PLANTER, 20.2, 3.0, 0.0, 0.35)
-	_prop(PropKit.FARM_TOOLS, 21.5, 3.2, 30.0, 0.30)
+	_fence(PropKit.FENCE_LOW, 18.0, 6.4, 26.0, 6.4, 0.85)
+	_prop(PropKit.PLANTER, 22.6, 5.2, 0.0, 0.35)
+	_prop(PropKit.PLANTER, 23.8, 5.2, 0.0, 0.35)
+	_prop(PropKit.FARM_TOOLS, 25.0, 4.6, 30.0, 0.30)
 	_prop(PropKit.DRYING_RACK, 26.5, -1.0, -80.0, 1.0, "box", 0.0, 0.0, 0.0, 2.4)
 
 	# House B area (~ x11,z-8): storage shed + baskets + firewood.
 	_prop(PropKit.STORAGE_SHED, 15.5, -2.0, -110.0, 1.5, "box", 0.0, 0.0, 0.0, 3.4)
-	_prop(PropKit.BASKETS, 13.0, -3.5, 0.0, 0.55, "", 0.0, 0.0, 0.0, 1.2)
+	_prop(PropKit.BASKETS, 11.6, -2.2, 0.0, 0.55, "", 0.0, 0.0, 0.0, 1.2)
 	_prop(PropKit.FIREWOOD_RACK, 14.0, -12.5, 20.0, 1.0, "box", 0.0, 0.0, 0.0, 2.4)
 
 	# House A area (~ x-3,z-1) central: a lived-in yard.
@@ -634,11 +670,11 @@ func _place_props() -> void:
 	_lamp(2.4, 3.2)
 
 	# Houses D/F (west, ~ x-22..-26): fenced gardens, firewood, drying, tools.
-	_fence(PropKit.FENCE_TALL, -18.0, 8.0, -25.0, 8.0, 0.8)
+	_fence(PropKit.FENCE_TALL, -17.5, 3.0, -24.5, 3.0, 0.8)
 	_prop(PropKit.FIREWOOD_RACK, -18.5, -12.0, -30.0, 1.0, "box", 0.0, 0.0, 0.0, 2.4)
-	_prop(PropKit.DRYING_RACK, -21.0, 3.5, 15.0, 1.0, "box", 0.0, 0.0, 0.0, 2.4)
-	_prop(PropKit.PLANTER, -24.0, 8.8, 0.0, 0.35)
-	_prop(PropKit.FARM_TOOLS, -19.5, 5.0, -20.0, 0.30)
+	_prop(PropKit.DRYING_RACK, -21.0, 0.6, 15.0, 1.0, "box", 0.0, 0.0, 0.0, 2.4)
+	_prop(PropKit.PLANTER, -23.6, 2.2, 0.0, 0.35)
+	_prop(PropKit.FARM_TOOLS, -18.6, 1.6, -20.0, 0.30)
 
 	# Houses G/H (north-west, ~ x21/-23, z-23..-28): farm props.
 	_prop(PropKit.STORAGE_SHED, 22.0, -22.0, 120.0, 1.5, "box", 0.0, 0.0, 0.0, 3.4)
@@ -652,7 +688,7 @@ func _place_props() -> void:
 	_prop(PropKit.SIGNPOST, 2.4, -1.6, 30.0, 0.85, "post", 0.0, 0.0, 0.0, 1.0)
 
 	# ZONE 4 — MANOR FORECOURT (~ x0,z-35): a small civic space.
-	_lamp(-5.5, -29.0)
+	_lamp(-6.4, -28.6)
 	_lamp(5.5, -29.0)
 	# (Forecourt cherry + blossoms are vegetation — see _place_vegetation ZONE-D.)
 
@@ -694,6 +730,8 @@ func _gather_nav_blockers() -> Array:
 		for cs in b.get_children():
 			if cs is CollisionShape3D and (cs as CollisionShape3D).shape is BoxShape3D:
 				out.append(_box_world_rect(cs as CollisionShape3D, 0.4))
+	for p in _lamp_posts:
+		out.append(Rect2(p - Vector2(0.7, 0.7), Vector2(1.4, 1.4)))
 	return out
 
 ## World-space XZ Rect2 of a box collider (accounts for rotation), padded by the

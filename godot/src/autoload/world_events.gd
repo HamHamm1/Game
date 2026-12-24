@@ -15,6 +15,8 @@ extends Node
 signal minute_passed(day_index: int, minutes_into_day: int)
 signal time_block_changed(old_block: int, new_block: int)
 signal day_started(day_index: int)
+## The player rested: many minutes pass at once (the HUD covers it with a fade).
+signal time_skipped()
 
 # --- Weather (WeatherManager, GAME_SYSTEMS.md §2, M2.3) ---
 ## Emitted when the weather state changes (day-boundary roll or the optional

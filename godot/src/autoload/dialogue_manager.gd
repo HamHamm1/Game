@@ -49,7 +49,7 @@ func start(id: String, npc: NpcPrototype) -> bool:
 	for e: Dictionary in _data.get("entries", []):
 		if StoryState.matches(e.get("when", {})):
 			_npc = npc
-			speaker = npc.display_name if npc != null else id
+			speaker = npc.display_name if npc != null else String(_data.get("speaker", id))
 			_open = true
 			if npc != null:
 				npc.tree_exiting.connect(end, CONNECT_ONE_SHOT)

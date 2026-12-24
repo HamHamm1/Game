@@ -46,6 +46,15 @@ func _advance_minute() -> void:
 		_current_block = block
 		WorldEvents.time_block_changed.emit(old, block)
 
+## Let time pass (resting) until the next time the clock shows `minute`. Every
+## minute still ticks, so weather and day changes happen as usual.
+func skip_to(minute: int) -> void:
+	_accum = 0.0
+	WorldEvents.time_skipped.emit()
+	_advance_minute()
+	while minutes_into_day != minute:
+		_advance_minute()
+
 static func block_for_minute(m: int) -> int:
 	# 00:00-05:59 night, 06:00-11:59 morning, 12:00-17:59 afternoon,
 	# 18:00-21:59 evening, 22:00-23:59 night (GAME_SYSTEMS.md §1).

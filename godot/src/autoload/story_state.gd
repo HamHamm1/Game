@@ -7,9 +7,13 @@ extends Node
 
 const QUESTS_DIR := "res://data/quests"
 
-const CONDITIONS: Array[String] = ["quest", "quest_ready", "flag", "not_flag",
-	"talked_today", "block", "weather"]
-const EFFECTS: Array[String] = ["set_flag", "start_quest", "complete_quest"]
+const CONDITIONS: Array[String] = ["quest", "quest_ready", "daily_is", "flag", "not_flag",
+	"affinity", "affinity_below", "talked_today", "block", "not_block", "weather"]
+const EFFECTS: Array[String] = ["set_flag", "start_quest", "complete_quest", "rest_until"]
+## Stands for the errand of the day wherever a quest id is expected.
+const DAILY := "daily"
+## When resting, the minute each block is entered at.
+const REST_MINUTE := {"MORNING": 420, "AFTERNOON": 780, "EVENING": 1095, "NIGHT_LATE": 1320}
 
 ## Set by Player when it enters the world.
 var inventory: PlayerInventory
@@ -19,6 +23,7 @@ var _quest_state: Dictionary = {}  # id -> "active" | "done"  (absent = "none")
 var _flags: Dictionary = {}        # flag -> true
 var _affinity: Dictionary = {}     # npc id -> int
 var _last_talk: Dictionary = {}    # npc id -> day index
+var _daily_done_day: int = -1      # the last day an errand was finished
 
 func _ready() -> void:
 	for file_name in DirAccess.get_files_at(QUESTS_DIR):
@@ -34,12 +39,34 @@ func _ready() -> void:
 # --- quests -----------------------------------------------------------------
 
 func quest(id: String) -> Dictionary:
-	return _quests.get(id, {})
+	return _quests.get(_resolve(id), {})
 
+## "none" | "active" | "done". An errand is "done" for the rest of its day.
 func quest_state(id: String) -> String:
+	id = _resolve(id)
+	if _is_daily(id) and not _quest_state.has(id):
+		return "done" if _daily_done_day == TimeManager.day_index else "none"
 	return _quest_state.get(id, "none")
 
+## Today's errand: the one in progress (it never expires), else by the day.
+func daily_id() -> String:
+	var ids: Array = _quests.keys().filter(_is_daily)
+	if ids.is_empty():
+		return ""
+	ids.sort()
+	for id: String in ids:
+		if _quest_state.has(id):
+			return id
+	return ids[posmod(TimeManager.day_index, ids.size())]
+
+func _is_daily(id: String) -> bool:
+	return bool((_quests.get(id, {}) as Dictionary).get("daily", false))
+
+func _resolve(id: String) -> String:
+	return daily_id() if id == DAILY else id
+
 func start_quest(id: String) -> bool:
+	id = _resolve(id)
 	if not _quests.has(id) or quest_state(id) != "none":
 		return false
 	_quest_state[id] = "active"
@@ -74,10 +101,15 @@ func quest_ready(id: String) -> bool:
 	return true
 
 func complete_quest(id: String) -> bool:
+	id = _resolve(id)
 	if not quest_ready(id):
 		return false
 	# State first: the inventory changes below may trigger an autosave.
-	_quest_state[id] = "done"
+	if _is_daily(id):
+		_quest_state.erase(id)
+		_daily_done_day = TimeManager.day_index
+	else:
+		_quest_state[id] = "done"
 	var q := quest(id)
 	for n: Dictionary in q["needs"]:
 		inventory.remove_item(StringName(n["item"]), int(n["qty"]))
@@ -127,10 +159,20 @@ func matches(when: Dictionary) -> bool:
 				for id: String in v:
 					ok = ok and quest_state(id) == String(v[id])
 			"quest_ready": ok = quest_ready(String(v))
+			"daily_is": ok = daily_id() == String(v)
+			"affinity":
+				ok = true
+				for npc: String in v:
+					ok = ok and affinity(npc) >= int(v[npc])
+			"affinity_below":
+				ok = true
+				for npc: String in v:
+					ok = ok and affinity(npc) < int(v[npc])
 			"flag": ok = has_flag(String(v))
 			"not_flag": ok = not has_flag(String(v))
 			"talked_today": ok = int(_last_talk.get(String(v), -1)) == TimeManager.day_index
 			"block": ok = TimeManager.TimeBlock.find_key(TimeManager.current_block()) in v
+			"not_block": ok = TimeManager.TimeBlock.find_key(TimeManager.current_block()) not in v
 			"weather": ok = WeatherTypes.State.find_key(WeatherManager.current_state()) in v
 			_: push_error("StoryState: unknown condition '%s'" % key)
 		if not ok:
@@ -146,6 +188,7 @@ func apply(effects: Dictionary) -> bool:
 			"set_flag": _flags[v] = true
 			"start_quest": ok = start_quest(v) and ok
 			"complete_quest": ok = complete_quest(v) and ok
+			"rest_until": TimeManager.skip_to(int(REST_MINUTE[v]))
 			_:
 				push_error("StoryState: unknown effect '%s'" % key)
 				ok = false
@@ -159,7 +202,8 @@ func _changed(reason: String) -> void:
 
 func get_save_data() -> Dictionary:
 	return {"quests": _quest_state.duplicate(), "flags": _flags.keys(),
-		"affinity": _affinity.duplicate(), "last_talk": _last_talk.duplicate()}
+		"affinity": _affinity.duplicate(), "last_talk": _last_talk.duplicate(),
+		"daily_done_day": _daily_done_day}
 
 func load_save_data(data: Dictionary) -> void:
 	_quest_state.clear()
@@ -167,6 +211,7 @@ func load_save_data(data: Dictionary) -> void:
 	for id in saved:
 		if _quests.has(id) and saved[id] in ["active", "done"]:
 			_quest_state[id] = saved[id]
+	_daily_done_day = int(data.get("daily_done_day", -1))
 	_flags.clear()
 	for f in data.get("flags", []):
 		_flags[String(f)] = true

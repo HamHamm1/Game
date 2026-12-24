@@ -1,0 +1,36 @@
+class_name SkyDome
+extends RefCounted
+## Feeds the sky shader from the resolved LightingProfile + weather. Owned by
+## RegionLightingController; writes only the sky material.
+
+var _mat := ShaderMaterial.new()
+
+func attach(env: Environment) -> void:
+	_mat.shader = load("res://src/world/shaders/sky.gdshader")
+	var fn := FastNoiseLite.new()
+	fn.seed = 7
+	fn.frequency = 0.012
+	fn.fractal_octaves = 5
+	var img := fn.get_seamless_image(256, 256)
+	img.generate_mipmaps()
+	_mat.set_shader_parameter("noise_tex", ImageTexture.create_from_image(img))
+	var sky := Sky.new()
+	sky.sky_material = _mat
+	# Only blurry reflections use this; one small layer a frame is enough.
+	sky.radiance_size = Sky.RADIANCE_SIZE_32
+	sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
+	env.sky = sky
+	env.background_mode = Environment.BG_SKY
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.fog_sky_affect = 0.0
+
+func apply(p: LightingProfile, cover: float) -> void:
+	var night := clampf((0.55 - p.sun_energy) / 0.35, 0.0, 1.0)
+	# Overhead the open sky is a deeper blue than the haze near the ground.
+	var clear := (1.0 - night) * (1.0 - cover * 0.7)
+	_mat.set_shader_parameter("zenith", p.bg_color.lerp(Color(0.22, 0.40, 0.72), 0.6 * clear))
+	_mat.set_shader_parameter("horizon", p.fog_color)
+	_mat.set_shader_parameter("glow", p.sun_color)
+	_mat.set_shader_parameter("cloud_lit", p.fog_color.lerp(p.sun_color, 0.55 * (1.0 - night)))
+	_mat.set_shader_parameter("cloud_cover", cover)
+	_mat.set_shader_parameter("night", night)

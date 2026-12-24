@@ -1,0 +1,24 @@
+{
+  "id": "daily_firewood",
+  "title": "ฟืนสำหรับคืนนี้",
+  "daily": true,
+  "needs": [
+    {
+      "item": "firewood",
+      "label": "ฟืน",
+      "where": "ชั้นฟืน",
+      "qty": 3
+    }
+  ],
+  "return_text": "กลับไปหา Haruki",
+  "reward": [
+    {
+      "item": "egg",
+      "qty": 1,
+      "label": "ไข่"
+    }
+  ],
+  "affinity": {
+    "haruki": 1
+  }
+}

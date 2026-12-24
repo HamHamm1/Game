@@ -29,6 +29,12 @@ var _wmod_from: WeatherTypes.LightMod = WeatherTypes.LightMod.new()
 var _wmod_to: WeatherTypes.LightMod = WeatherTypes.LightMod.new()
 var _wt: float = 1.0
 var _wtween: Tween
+var _sky := SkyDome.new()
+## Cloud cover per WeatherTypes.State (clear, overcast, light rain, mist).
+const CLOUD_COVER: Array[float] = [0.35, 0.95, 1.0, 0.65]
+var _cover: float = CLOUD_COVER[0]
+var _cover_from: float = CLOUD_COVER[0]
+var _cover_to: float = CLOUD_COVER[0]
 
 ## Called by world_root before add_child, so refs exist when _ready runs.
 func setup(sun: DirectionalLight3D, env: Environment,
@@ -37,6 +43,7 @@ func setup(sun: DirectionalLight3D, env: Environment,
 	_environment = env
 	_region_loader = region_loader
 	_location_loader = location_loader
+	_sky.attach(env)
 
 func _ready() -> void:
 	WorldEvents.minute_passed.connect(_on_minute_passed)
@@ -74,6 +81,8 @@ func _on_game_loaded() -> void:
 func _on_weather_changed(_old: int, new_state: int) -> void:
 	_wmod_from = _current_wmod()
 	_wmod_to = WeatherTypes.light_mod(new_state)
+	_cover_from = _cover
+	_cover_to = CLOUD_COVER[new_state]
 	_wt = 0.0
 	if _wtween != null and _wtween.is_valid():
 		_wtween.kill()
@@ -82,6 +91,7 @@ func _on_weather_changed(_old: int, new_state: int) -> void:
 
 func _set_wt(v: float) -> void:
 	_wt = v
+	_cover = lerpf(_cover_from, _cover_to, v)
 	_apply_current()
 
 ## Snap the weather look to the current WeatherManager state (no fade).
@@ -89,6 +99,7 @@ func _snap_weather() -> void:
 	var mod: WeatherTypes.LightMod = WeatherManager.light_mod() if WeatherManager != null else WeatherTypes.LightMod.new()
 	_wmod_from = mod
 	_wmod_to = mod
+	_cover = CLOUD_COVER[WeatherManager.current_state()]
 	_wt = 1.0
 
 func _current_wmod() -> WeatherTypes.LightMod:
@@ -146,3 +157,4 @@ func apply_for_minute(minute: int) -> void:
 	_environment.ambient_light_energy = p.ambient_energy
 	_environment.background_color = p.bg_color
 	_environment.fog_light_color = p.fog_color
+	_sky.apply(p, _cover)
