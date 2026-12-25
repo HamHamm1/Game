@@ -42,7 +42,9 @@ func _ready() -> void:
 	_npc.talk_ended.connect(_on_talk_ended)
 	# After sleeping on a bench or loading a save the villager is already there.
 	WorldEvents.time_skipped.connect(func(): _snap.call_deferred())
-	WorldEvents.game_loaded.connect(func(): _snap.call_deferred())
+	WorldEvents.game_loaded.connect(func():
+		_place = ""   # a loaded place is a fresh start, not an arrival
+		_snap.call_deferred())
 	WorldEvents.scene_moved.connect(_on_scene_moved)
 
 func _physics_process(delta: float) -> void:
@@ -80,7 +82,12 @@ func _spot() -> Dictionary:
 ## differ), across the navmesh, then along the new way in.
 func _head_for(id: String) -> void:
 	var first := _place == ""
+	if not first and _npc.is_away() and _spot().has("back"):   # nobody was there until now
+		WorldEvents.notice_posted.emit(String(_spot()["back"]))
 	_place = id
+	if first and bool(_spot().get("indoors", false)):
+		_snap()   # not seen going in
+		return
 	_settled = false
 	_npc.set_away(false)
 	_npc.clear_look()
@@ -172,7 +179,7 @@ func _pose() -> NpcLife.Pose:
 ## A few words when the player comes close, once per place and visit.
 func _greet_passer_by() -> void:
 	var who := get_tree().get_first_node_in_group(&"player") as Node3D
-	if who == null or not StoryState.has_flag("met_" + _npc.dialogue_id) or GameInput.is_panel_open():
+	if who == null or not StoryState.has_flag("met_" + _npc.dialogue_id) or GameInput.is_panel_open() or Chatter.is_talking():
 		return
 	var far := who.global_position.distance_to(_npc.global_position)
 	if far > 9.0:

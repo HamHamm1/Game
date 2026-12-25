@@ -1,0 +1,30 @@
+{
+  "id": "mio_basket",
+  "title": "ตะกร้าใบแรกของปี",
+  "giver": "mio",
+  "needs": [
+    {
+      "item": "flower",
+      "qty": 2,
+      "label": "ดอกไม้ป่า",
+      "where": "เก็บจากกอดอกไม้"
+    },
+    {
+      "item": "mushroom",
+      "qty": 2,
+      "label": "เห็ดสน",
+      "where": "เก็บใต้ต้นสน"
+    }
+  ],
+  "return_text": "เอาไปให้ Mio",
+  "reward": [
+    {
+      "item": "egg",
+      "qty": 2,
+      "label": "ไข่"
+    }
+  ],
+  "affinity": {
+    "mio": 1
+  }
+}

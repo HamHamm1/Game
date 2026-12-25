@@ -13,9 +13,26 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.18 — Gen and Mio move back `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED, and their live talk never tried against the real API.
+
+- Gen (carpenter) and Mio (Gen's niece) walk in over the bridge once Haruki has had the
+  first supper. Each has a day, dialogue, favourite dish, two tasks, two things to do
+  together, a live-talk profile and a card in the journal.
+- Who lives here is `data/villagers.json` (`Villagers`); a new villager is an entry there
+  plus files of the same id. Village building, the live talk and gifts read it.
+- They talk to each other: `Chatter` + `data/village_talk.json`, 18 exchanges, overheard
+  within 9 m, one a day per place. Haruki talks about them and they about Haruki.
+- The village meal: three dishes, all four at the hearth, one scene with three speakers
+  (a dialogue line may be `{who, text}`).
+- One plan at a time across all villagers; `can_do` is now `plan:<villager>`. The live
+  talk lists only tasks the speaker gave.
+- Notices sit below the task on screen instead of over it.
+
 ### Phase 2 M2.18a — Two more villagers' bodies `NEEDS TESTING`
 
-**NOT** ANDROID VERIFIED. Bodies only: nobody new stands in the village yet.
+**NOT** ANDROID VERIFIED. Bodies only.
 
 - The owner had no more villager models and asked for them to be made. `villager_uncle.glb`
   and `villager_girl.glb` are the owner's own villager reshaped and repainted

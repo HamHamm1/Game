@@ -180,11 +180,17 @@ func _on_lock_changed(locked: bool) -> void:
 	_safe.get_child(0).visible = not locked
 	_place_notices()
 
-## Under the clock while walking about, at the very top when a panel hides it.
+## Under the clock and the task while walking about, at the very top when a panel hides it.
 func _place_notices() -> void:
-	_notices.offset_top = UiKit.safe_insets(get_viewport(), 20.0).y + (0.0 if GameInput.is_panel_open() else 84.0)
+	var top := UiKit.safe_insets(get_viewport(), 20.0).y
+	if not GameInput.is_panel_open():
+		top += 84.0
+		if _task.visible:   # long lines would run into the task
+			top = maxf(top, _task.position.y + _task.get_parent().global_position.y + _task.size.y + 8.0)
+	_notices.offset_top = top
 
 func notice(text: String) -> void:
+	_place_notices()
 	if _notices.get_child_count() >= MAX_NOTICES:
 		var old := _notices.get_child(0)
 		_notices.remove_child(old)

@@ -72,6 +72,7 @@ func _run() -> void:
 	_test_village()
 	_test_live_talk()
 	_test_together()
+	_test_villagers()
 	_test_growth()
 
 ## Every conversation file: nodes exist, conditions/effects are known, and every
@@ -139,9 +140,11 @@ func _test_schedule_and_sound() -> void:
 	_check(s.place_id(900, false) == "river" and s.place_id(900, true) == "porch", "rain moves Haruki under the eaves")
 	var region := (load("res://src/world/regions/hero_village.tscn") as PackedScene).instantiate()
 	add_child(region)
-	for id: String in s.place_ids():
-		var at: Vector2 = s.path_to(id)[0]
-		_check(region._nav.is_walkable(at.x, at.y), "place '%s' is walkable" % id)
+	for v: Dictionary in Villagers.all():
+		var day := NpcSchedule.load_for(v["id"])
+		for id: String in day.place_ids():
+			var at: Vector2 = day.path_to(id)[0]
+			_check(region._nav.is_walkable(at.x, at.y), "%s's place '%s' is walkable" % [v["id"], id])
 	var npc := region.find_child("NpcPrototype", true, false) as NpcPrototype
 	var talk := npc.get_node("NpcInteractable") as NpcInteractable
 	npc.set_away(true)
@@ -689,7 +692,7 @@ func _test_together() -> void:
 		Together._tick()
 	_check(Together.was_done() and StoryState.affinity("haruki") == close + 1, "company counts by the minute, closeness once a day")
 	TimeManager.minutes_into_day = 1330
-	_check(not Together.can("plan"), "not at bedtime")
+	_check(not Together.can("plan:haruki"), "not at bedtime")
 	StoryState.set_doing("haruki", "", "")
 	DialogueManager.end()
 	mock.free()
@@ -701,6 +704,157 @@ func _test_together() -> void:
 	Fishing.load_save_data(fishing)
 	Goals.load_save_data(goals)
 	StoryState.load_save_data(story)
+
+## Gen and Mio: arrival, their days, their own talks and plans, and the village meal.
+func _test_villagers() -> void:
+	print("[villagers]")
+	var keep := {}
+	for sys: Object in [StoryState, Goals, Together, Chatter, Village, LiveTalk]:
+		keep[sys] = sys.get_save_data()
+		sys.load_save_data({})
+	var minute := TimeManager.minutes_into_day
+	var day_was := TimeManager.day_index
+	var player := Player.new()
+	add_child(player)
+	StoryState.inventory = player.inventory
+	# Everything a villager needs exists, and every minute has a place.
+	for v: Dictionary in Villagers.all():
+		var id: String = v["id"]
+		var s := NpcSchedule.load_for(id)
+		_check(s != null and ResourceLoader.exists(v["model"]) and not DialogueManager.definition(id).is_empty()
+			and FileAccess.file_exists("res://data/npc_profiles/" + id + ".json"), "%s has a body, a day, talks and a profile" % id)
+		_check(not Cooking.recipe(v["favourite"]).is_empty(), "%s's favourite can be cooked" % id)
+		var ok := true
+		for m in range(0, 1440, 5):
+			ok = ok and not s.place(s.place_id(m, false)).is_empty() and not s.place(s.place_id(m, true)).is_empty()
+		_check(ok, "%s: every minute has a place" % id)
+		for a: String in Together.ids(id):
+			var p: Dictionary = Together.activity(a).get("plan", {})
+			_check(p.is_empty() or (s.place_ids().has(p["place"])
+				and DialogueManager.definition(id)["nodes"][Together.activity(a)["node"]]["do"] == {"plan": a}), "%s: activity '%s'" % [id, a])
+	# Nobody stands where another does at the same time.
+	StoryState.load_save_data({"quests": {"haruki_supper": "done"}})
+	var crowded: Array[String] = []
+	for m in range(0, 1440, 10):
+		for rain: bool in [false, true]:
+			var spots: Array[Vector2] = []
+			for v: Dictionary in Villagers.all():
+				var s := NpcSchedule.load_for(v["id"])
+				var at := s.place_id(m, rain)
+				if s.place(at).get("indoors", false) or s.place(at).has("wander"):
+					continue
+				var p := s.path_to(at)[-1]
+				if spots.any(func(o): return o.distance_to(p) < 1.0):
+					crowded.append("%s %d %s" % [v["id"], m, at])
+				spots.append(p)
+	_check(crowded.is_empty(), "nobody stands in another %s" % [crowded])
+	# They come once Haruki has had supper.
+	for state: String in ["none", "active", "done"]:
+		StoryState.load_save_data({"quests": {"haruki_supper": state}} if state != "none" else {})
+		_check((NpcSchedule.load_for("gen").place_id(700, false) == "away") == (state != "done")
+			and (NpcSchedule.load_for("mio").place_id(700, true) == "away") == (state != "done"), "supper %s: %s" % [state, "here" if state == "done" else "still away"])
+	# A task belongs to who asked for it, in the live talk too.
+	StoryState.load_save_data({"quests": {"haruki_supper": "done", "gen_warm": "active"}, "flags": ["met_haruki", "met_gen"], "affinity": {"haruki": 5, "gen": 1, "mio": 1}})
+	TimeManager.minutes_into_day = 600
+	var knows := func(id: String) -> String:
+		return "\n".join(DialogueContext.lines(id, JSON.parse_string(FileAccess.get_file_as_string("res://data/npc_profiles/" + id + ".json")), []))
+	_check("ไล่ความชื้น" in knows.call("gen") and not "ไล่ความชื้น" in knows.call("haruki"), "only the giver knows the errand as theirs")
+	_check("เขารู้จัก Gen แล้ว" in knows.call("haruki") and not "เขารู้จัก Mio" in knows.call("haruki"), "Haruki knows whom the player has met")
+	# One plan at a time, and only with the one who was asked.
+	_check(Together.can("plan:gen") and not Together.can("plan:mio") and not Together.can("plan:nobody"), "plans are per villager")
+	StoryState.apply({"plan": "gen_hall"})
+	_check(NpcSchedule.load_for("gen").place_id(600, false) == "hall" and NpcSchedule.load_for("haruki").place_id(600, false) != "hall", "Gen goes, Haruki does not")
+	_check(not Together.can("plan:haruki") and not Together.can("plan:gen"), "no second plan while one is running")
+	Together.load_save_data({})
+	# What they like.
+	for v: Dictionary in Villagers.all():
+		var had := StoryState.affinity(v["id"])
+		player.inventory.add_item(StringName(v["favourite"]), 1, 3)
+		StoryState.apply({"gift_dish": v["id"]})
+		var liked := StoryState.affinity(v["id"]) - had
+		_check(liked >= 2, "%s likes their favourite (+%d)" % [v["id"], liked])
+	# The village meal: three dishes, everybody at the hearth, everybody speaks.
+	StoryState.load_save_data({"quests": {"haruki_supper": "done", "river_dinner": "done", "mio_basket": "done", "mio_taste": "done", "village_meal": "active"}, "flags": ["met_haruki", "met_gen", "met_mio", "meal_asked"], "affinity": {"haruki": 5, "gen": 3, "mio": 6}})
+	var gather := Villagers.all().all(func(v): return NpcSchedule.load_for(v["id"]).place_id(1100, false) == "hearth")
+	_check(gather, "everybody comes to the hearth")
+	TimeManager.minutes_into_day = 1100
+	for d: String in ["onigiri", "stew", "salt_ayu"]:
+		player.inventory.add_item(StringName(d), 1, 2)
+	for v: Dictionary in Villagers.all():
+		StoryState.set_doing(v["id"], "hearth", "x")
+	var region := (load("res://src/world/regions/hero_village.tscn") as PackedScene).instantiate()
+	add_child(region)
+	_check(Villagers.body("mio") != null and Villagers.body("gen").display_name == "Gen", "each can be found by id")
+	for v: Dictionary in Villagers.all():
+		StoryState.set_doing(v["id"], "hearth", "x")
+	DialogueManager.start("mio", Villagers.body("mio"))
+	_check(_pick_choice("meal_eat"), "the dishes go in the middle")
+	var spoke := {}
+	for i in 12:
+		if not DialogueManager.is_open() or not DialogueManager.choices.is_empty() and DialogueManager.choices[0]["next"] == "meal_seat":
+			break
+		spoke[DialogueManager.speaker] = true
+		DialogueManager.advance()
+	_check(spoke.size() == 3, "all three speak at the meal %s" % [spoke.keys()])
+	_check(_pick_choice("meal_seat"), "and the player answers")
+	_talk_on()
+	_check(StoryState.has_flag("meal_done") and StoryState.quest_state("village_meal") == "done" and player.inventory.total_of(&"stew") == 0, "the meal is eaten")
+	DialogueManager.end()
+	# Overheard talk.
+	var bad: Array[String] = []
+	var ids := {}
+	for t: Dictionary in Chatter.all():
+		ids[t["id"]] = true
+		for id: String in t["at"]:
+			if not NpcSchedule.load_for(id).place_ids().has(t["at"][id]): bad.append(t["id"] + " place")
+		for l: Dictionary in t["lines"]:
+			if not t["at"].has(l["who"]): bad.append(t["id"] + " speaker")
+		for k: String in t.get("when", {}):
+			if k not in StoryState.CONDITIONS: bad.append(t["id"] + " when")
+	_check(bad.is_empty() and ids.size() == Chatter.all().size(), "overheard talk is sound %s" % [bad])
+	# Each exchange can really happen: the places are close, at the same hour of some day.
+	StoryState.load_save_data({"quests": {"haruki_supper": "done"}})
+	var never: Array[String] = []
+	for t: Dictionary in Chatter.all():
+		var minutes := 0
+		for m in range(0, 1440, 10):
+			minutes += 10 if t["at"].keys().all(func(id): return NpcSchedule.load_for(id).place_id(m, false) == t["at"][id] or NpcSchedule.load_for(id).place_id(m, true) == t["at"][id]) else 0
+		var pts: Array = t["at"].keys().map(func(id): return NpcSchedule.load_for(id).path_to(t["at"][id])[-1])
+		if minutes < 40 or pts.any(func(a): return pts.any(func(b): return a.distance_to(b) > 6.0)):
+			never.append("%s (%d min)" % [t["id"], minutes])
+	_check(never.is_empty(), "every exchange has its hour %s" % [never])
+	for v: Dictionary in Villagers.all():
+		StoryState.set_doing(v["id"], "", "")
+	StoryState.set_doing("gen", "woodpile", "x")
+	StoryState.set_doing("mio", "woodpile", "x")
+	Villagers.body("gen").global_position = Vector3(-16.3, 0, -10.6)
+	Villagers.body("mio").global_position = Vector3(-14.8, 0, -9.4)
+	for v: Dictionary in Villagers.all():
+		Villagers.body(v["id"]).set_away(false)
+	player.global_position = Vector3(30, 0, 0)
+	_check(Chatter.pick().is_empty(), "nobody performs for an empty path")
+	player.global_position = Vector3(-14, 0, -7)
+	var first: Dictionary = Chatter.pick()
+	_check(first.get("at", {}) == {"gen": "woodpile", "mio": "woodpile"}, "near them, something is overheard")
+	Chatter._process(1.1)
+	Chatter._process(1.1)
+	Chatter._process(3.0)
+	_check(Chatter.is_talking(), "after a moment they talk")
+	for i in 12:
+		Chatter._process(6.0)
+	_check(not Chatter.is_talking() and Villagers.body("gen").attention == Vector3.INF and Chatter.pick().is_empty(), "one exchange a day there")
+	TimeManager.day_index += 1
+	_check(Chatter.pick()["id"] != first["id"], "another the next day")
+	Chatter.load_save_data(JSON.parse_string(JSON.stringify(Chatter.get_save_data())))
+	_check(Chatter.pick()["id"] != first["id"], "what was heard survives save/load")
+	for v: Dictionary in Villagers.all():
+		StoryState.set_doing(v["id"], "", "")
+	region.free()
+	TimeManager.minutes_into_day = minute
+	TimeManager.day_index = day_was
+	player.free()
+	for sys: Object in keep:
+		sys.load_save_data(keep[sys])
 
 func _test_growth() -> void:
 	print("[growth]")
@@ -919,7 +1073,7 @@ func _test_dialogue_quest() -> void:
 	_check(StoryState.affinity("haruki") == 1, "Haruki likes the player a little more")
 	hook.interact(player)
 	_talk_on()
-	_check(DialogueManager.choices.size() == 6 and DialogueManager.choices[0]["next"] == "daily_offer",
+	_check(DialogueManager.choices.size() == 7 and DialogueManager.choices[0]["next"] == "daily_offer",
 		"the finished quest gives way to a daily errand")
 	# --- errands: one a day, and resting brings the next day ---
 	var wood := SearchSpot.new()
@@ -1772,14 +1926,14 @@ func _test_npc_prototype() -> void:
 	_check(absf(min_y) < 0.08, "NPC feet sit at y=0 (grounded)")
 	npc.free()
 
-	# Exactly one NPC is staged in the village.
+	# Everyone in data/villagers.json is staged in the village.
 	var region := (load("res://src/world/regions/hero_village.tscn") as PackedScene).instantiate()
 	add_child(region)
 	var npcs := 0
 	for dsc in _descendants(region):
 		if dsc is NpcPrototype:
 			npcs += 1
-	_check(npcs == 1, "hero_village stages exactly one NPC prototype")
+	_check(npcs == Villagers.all().size(), "hero_village stages everyone who lives there, once")
 	region.free()
 
 ## M2.5.1 — village NPC navigation: the region builds a reusable NavigationRegion3D
@@ -1794,8 +1948,7 @@ func _test_npc_navigation() -> void:
 	for d in _descendants(region):
 		if d is NpcNavigation:
 			nav = d
-		if d is NpcPrototype:
-			npc = d
+	npc = Villagers.body("haruki")
 	_check(nav != null, "region builds an NpcNavigation service")
 	if nav != null:
 		_check(nav.has_region(), "navigation has a baked walkable navmesh (polygons > 0)")

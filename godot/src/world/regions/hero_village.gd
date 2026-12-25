@@ -154,7 +154,7 @@ func _ready() -> void:
 	_play_boundary()    # M2.4-D.3: invisible edge wall at the small ground's rim
 	_build_navigation() # M2.5.1: village navmesh from terrain + collider footprints
 	_build_placed()     # M2.13: what the player has put down
-	_place_npc()        # M2.5: one high-fidelity NPC prototype (now autonomous)
+	_place_villagers()
 
 ## Clear the global ground provider when this region leaves the tree, so nothing
 ## keeps sampling this terrain after it is unloaded (and headless tests stay flat).
@@ -839,27 +839,24 @@ func _find_all_named(n: Node, nm: String) -> Array:
 		out.append_array(_find_all_named(c, nm))
 	return out
 
-## Place ONE high-fidelity NPC prototype in the central yard (off the main path,
-## not blocking any house entrance), grounded on the terrain, and give it the
-## autonomous roaming brain wired to the village navigation. The environment is
-## not rearranged for it.
-func _place_npc() -> void:
+## Everyone in data/villagers.json, grounded, each with a roaming brain that follows
+## their day. The environment is not rearranged for them.
+func _place_villagers() -> void:
 	var packed := load(NPC_PROTO) as PackedScene
-	if packed == null:
-		return
-	var npc := packed.instantiate() as NpcPrototype
-	var x := 4.6
-	var z := 4.2
-	npc.display_name = "Haruki"
-	npc.position = Vector3(x, _g(x, z), z)
-	npc.rotation_degrees = Vector3(0.0, 0.0, 0.0)   # front (+Z) toward the entrance/bridge
-	add_child(npc)
-	var brain := NpcRoaming.new()
-	brain.name = "NpcRoaming"
-	npc.add_child(brain)
-	if _nav != null:
-		brain.setup(_nav, 91771)
-	_excl.append(Rect2(x - 1.3, z - 1.3, 2.6, 2.6))
+	for v: Dictionary in Villagers.all():
+		var npc := packed.instantiate() as NpcPrototype
+		npc.name = "NpcPrototype" if v["id"] == "haruki" else "Villager_" + String(v["id"])
+		npc.display_name = v["name"]
+		npc.dialogue_id = v["id"]
+		npc.model = v["model"]
+		npc.walk_speed = float(v["speed"])
+		var at := NpcSchedule.point(v["at"])
+		npc.position = Vector3(at.x, _g(at.x, at.y), at.y)
+		add_child(npc)
+		var brain := NpcRoaming.new()
+		brain.name = "NpcRoaming"
+		npc.add_child(brain)
+		brain.setup(_nav, 91771 + hash(v["id"]) % 1000)
 
 # --- Vegetation (M2.4-D) ----------------------------------------------------
 #

@@ -35,19 +35,23 @@ func activity(id: String) -> Dictionary:
 func ids(npc: String) -> Array:
 	return _all.keys().filter(func(id): return _all[id]["npc"] == npc)
 
-## Whether `id` is possible right now; "plan" asks for any plan at all.
+## Whether `id` is possible right now; "plan:<villager>" asks for any plan with them.
 func can(id: String) -> bool:
-	if id == "plan":
-		return _all.keys().any(func(i): return _all[i].has("plan") and can(i))
+	if id.begins_with("plan:"):
+		return ids(id.trim_prefix("plan:")).any(func(i): return _all[i].has("plan") and can(i))
 	var a := activity(id)
 	if a.is_empty() or not StoryState.matches(a["when"]):
 		return false
 	if not a.has("plan"):
 		return true
 	var s := NpcSchedule.load_for(a["npc"])
-	return current(a["npc"]).is_empty() and int(_done.get(id, -1)) != TimeManager.day_index \
+	return not _is_busy() and int(_done.get(id, -1)) != TimeManager.day_index \
 		and TimeManager.minutes_into_day + WALK + 30 < LATEST \
 		and (s == null or not s.is_wanted(TimeManager.minutes_into_day))
+
+## One plan at a time, whoever it is with.
+func _is_busy() -> bool:
+	return not _plan.is_empty() and not current(activity(_plan["id"])["npc"]).is_empty()
 
 func begin(id: String) -> bool:
 	if not activity(id).has("plan") or not can(id):

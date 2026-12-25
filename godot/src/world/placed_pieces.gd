@@ -13,7 +13,7 @@ var _off_houses: Callable     # (p, r) -> p moved clear of the houses
 var _taken: Callable          # () -> Array[Rect2] of the solid things that stand here anyway
 var _nodes: Dictionary = {}   # uid -> Node3D
 var _covers: Dictionary = {}  # uid -> hidden grass
-var _keep: Array = []         # [a, b] walks and spots a villager needs
+var _keep: Array = []         # [a, b, name] walks and spots a villager needs
 var _stops: Array[Vector2] = []
 
 func setup(terrain: TerrainField, nav: NpcNavigation, off_houses: Callable, taken: Array) -> void:
@@ -21,12 +21,13 @@ func setup(terrain: TerrainField, nav: NpcNavigation, off_houses: Callable, take
 	_nav = nav
 	_off_houses = off_houses
 	_taken = func() -> Array: return taken
-	var s := NpcSchedule.load_for("haruki")
-	for id: String in s.place_ids():
-		var way := s.path_to(id)
-		_stops.append(way[0])
-		for i in way.size():
-			_keep.append([way[maxi(i - 1, 0)], way[i]])
+	for v: Dictionary in Villagers.all():
+		var s := NpcSchedule.load_for(v["id"])
+		for id: String in s.place_ids():
+			var way := s.path_to(id)
+			_stops.append(way[0])
+			for i in way.size():
+				_keep.append([way[maxi(i - 1, 0)], way[i], v["name"]])
 
 func _ready() -> void:
 	add_to_group(GROUP)
@@ -180,10 +181,10 @@ func reason(p: Dictionary, x: float, z: float, yaw: float, size: float, skip: St
 	for w: Array in _keep:
 		for i in 5:
 			if inside(near, (w[0] as Vector2).lerp(w[1], i / 4.0)):
-				return "Haruki ใช้ตรงนี้อยู่"
+				return "%s ใช้ตรงนี้อยู่" % w[2]
 	return ""
 
-## The slower question, asked once: would it shut Haruki in or out?
+## The slower question, asked once: would it shut a villager in or out?
 func blocks_way(p: Dictionary, x: float, z: float, yaw: float, size: float, skip: String = "") -> bool:
 	if String(p.get("collide", "")) == "":
 		return false

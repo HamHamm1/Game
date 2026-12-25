@@ -237,6 +237,16 @@
   "events": [
     {
       "when": {
+        "quest": {
+          "village_meal": "active"
+        }
+      },
+      "from": 1010,
+      "to": 1350,
+      "place": "hearth"
+    },
+    {
+      "when": {
         "flag": "koi_told",
         "not_flag": "koi_named"
       },

@@ -6,7 +6,8 @@ extends Node
 ##
 ## A file has ordered `entries` ({when, node}; the first that matches opens the
 ## conversation) and `nodes` ({do, lines, choices | next}). A line is a string, or
-## a list of {when, text} of which the first match is spoken. Instead of choices a node
+## a list of {when, text} of which the first match is spoken, or {who, text} when another
+## villager standing by says it. Instead of choices a node
 ## may have `ask` {name, hint, next}: the player types a name.
 
 signal changed()   # new text / choices to show, or the conversation ended
@@ -133,9 +134,16 @@ func _enter(id: String) -> void:
 
 func _show() -> void:
 	var lines: Array = _node["lines"]
-	text = pick(lines[_line])
-	if is_instance_valid(_npc):
-		_npc.speak(text)
+	var line: Variant = lines[_line]
+	var by: NpcPrototype = _npc if is_instance_valid(_npc) else null
+	if line is Dictionary:
+		speaker = Villagers.name_of(line["who"])
+		by = Villagers.body(line["who"])
+		line = line["text"]
+		_turn_to(by)
+	text = pick(line)
+	if by != null:
+		by.speak(text)
 	choices = []
 	asking = {}
 	if _line == lines.size() - 1:
@@ -144,6 +152,14 @@ func _show() -> void:
 			if StoryState.matches(c.get("when", {})):
 				choices.append(c)
 	changed.emit()
+
+## Several people in one conversation: the player looks at whoever speaks, and they at
+## the player (their own brain turns them back later).
+func _turn_to(who: NpcPrototype) -> void:
+	var player := get_tree().get_first_node_in_group(&"player") as Player
+	if who != null and player != null and player.camera_rig != null and player.is_inside_tree():
+		player.camera_rig.frame_above_panel(who.head_point())
+		who.look_at_player(player.global_position)
 
 ## The first variant that fits, of a line given as text or a list of variants.
 func pick(line: Variant) -> String:

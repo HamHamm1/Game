@@ -61,6 +61,8 @@ var _face_target: Vector3 = Vector3.INF
 var _desired_yaw: float = 0.0
 var _walk_playing: bool = false
 var _talk_timer: float = 0.0
+## Someone else to look at for now (Chatter); INF = the player when near.
+var attention: Vector3 = Vector3.INF
 var _straight: Vector3 = Vector3.INF   # set while walking a straight line, off the navmesh
 
 func _ready() -> void:
@@ -71,6 +73,11 @@ func _ready() -> void:
 	_build_agent()
 	_build_collision()
 	_build_interaction()
+	# Villagers pass each other: two capsules stuck in one doorway help nobody.
+	for other: Node in get_tree().get_nodes_in_group(Villagers.GROUP):
+		add_collision_exception_with(other)
+		(other as NpcPrototype).add_collision_exception_with(self)
+	add_to_group(Villagers.GROUP)
 	_desired_yaw = rotation.y
 
 # --- construction -----------------------------------------------------------
@@ -300,6 +307,8 @@ func _physics_process(delta: float) -> void:
 		var who := get_tree().get_first_node_in_group(&"player") as Node3D
 		life.look_at_point = who.global_position + Vector3(0, 1.55, 0) if who != null \
 			and who.global_position.distance_to(global_position) < 5.0 else Vector3.INF
+		if attention != Vector3.INF:
+			life.look_at_point = attention
 
 	# Facing: heading while walking, otherwise the look target (talk / rest turn).
 	if not moving and _face_target != Vector3.INF and not (is_seated() and _state == State.TALKING):

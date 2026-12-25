@@ -13,5 +13,6 @@
   "reward": [],
   "affinity": {
     "haruki": 3
-  }
+  },
+  "giver": "haruki"
 }

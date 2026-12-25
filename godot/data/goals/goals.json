@@ -356,5 +356,55 @@
         "qty": 3
       }
     ]
+  },
+  {
+    "id": "met_gen",
+    "label": "ทำความรู้จักกับ Gen",
+    "stat": "flag",
+    "of": "met_gen",
+    "target": 1,
+    "reward": [
+      {
+        "item": "firewood",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "met_mio",
+    "label": "ทำความรู้จักกับ Mio",
+    "stat": "flag",
+    "of": "met_mio",
+    "target": 1,
+    "reward": [
+      {
+        "item": "rice",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "gen5",
+    "label": "สนิทกับ Gen ระดับ 5",
+    "stat": "affinity",
+    "of": "gen",
+    "target": 5,
+    "coins": 60
+  },
+  {
+    "id": "mio5",
+    "label": "สนิทกับ Mio ระดับ 5",
+    "stat": "affinity",
+    "of": "mio",
+    "target": 5,
+    "coins": 60
+  },
+  {
+    "id": "meal",
+    "label": "กินข้าวด้วยกันทั้งหมู่บ้าน",
+    "stat": "quest",
+    "of": "village_meal",
+    "target": 1,
+    "coins": 120
   }
 ]

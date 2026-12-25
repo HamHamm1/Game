@@ -20,7 +20,6 @@ const TRIP_BACK := 1010
 ## Shared supplies the player may take each day.
 const RATION := {"fish": 2, "rice": 2, "firewood": 3}
 const RATION_PERK := {"fish": "fish", "rice": "rice", "firewood": "wood"}
-const FAVOURITE := {"haruki": "rolled_omelette"}
 ## Stands for the errand of the day wherever a quest id is expected.
 const DAILY := "daily"
 ## When resting, the minute each block is entered at.
@@ -166,7 +165,7 @@ func complete_quest(id: String) -> bool:
 	for r: Dictionary in q.get("reward", []):
 		inventory.add_item(StringName(r["item"]), int(r["qty"]))
 		WorldEvents.notice_posted.emit("ได้รับ %s x%d" % [r["label"], int(r["qty"])])
-	for npc in q.get("affinity", {}):
+	for npc: String in q.get("affinity", {}):
 		_affinity[npc] = affinity(npc) + int(q["affinity"][npc])
 	_changed("quest_done")
 	return true
@@ -183,7 +182,7 @@ func active_quests() -> Array:
 		for n: Dictionary in q["needs"]:
 			needs.append({"label": n["label"], "where": n["where"], "have": mini(_have(n), int(n["qty"])), "qty": int(n["qty"])})
 		var where := String(_doing.get(String(q.get("giver", "")), {}).get("where", ""))
-		out.append({"title": q["title"], "ready": quest_ready(id), "needs": needs,
+		out.append({"title": q["title"], "giver": q["giver"], "ready": quest_ready(id), "needs": needs,
 			"where": String(q.get("return_text", "")) + (" (%s)" % where if where != "" else "")})
 	return out
 
@@ -279,7 +278,7 @@ func gift_dish(npc: String) -> bool:
 	_gift_day[npc] = TimeManager.day_index
 	inventory.take_one(dish)
 	_affinity[npc] = affinity(npc) + 1 + (1 if int(_gift["quality"]) >= 4 else 0) \
-		+ (1 if _gift["id"] == FAVOURITE.get(npc, "") else 0) \
+		+ (1 if _gift["id"] == Villagers.get_one(npc).get("favourite", "") else 0) \
 		+ (1 if Meals.is_active("warm") else 0)
 	Goals.count("gifts")
 	_changed("gift")

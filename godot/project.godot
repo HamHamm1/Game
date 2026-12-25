@@ -44,6 +44,7 @@ Goals="*res://src/autoload/goals.gd"
 Village="*res://src/autoload/village.gd"
 DialogueManager="*res://src/autoload/dialogue_manager.gd"
 Together="*res://src/autoload/together.gd"
+Chatter="*res://src/autoload/chatter.gd"
 LiveTalk="*res://src/autoload/live_talk.gd"
 AppLifecycle="*res://src/autoload/app_lifecycle.gd"
 

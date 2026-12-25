@@ -1,0 +1,35 @@
+[
+  {
+    "id": "haruki",
+    "name": "Haruki",
+    "model": "res://assets/npc/villager_walk_fixed.glb",
+    "at": [
+      4.6,
+      4.2
+    ],
+    "speed": 1.35,
+    "favourite": "rolled_omelette"
+  },
+  {
+    "id": "gen",
+    "name": "Gen",
+    "model": "res://assets/npc/villager_uncle.glb",
+    "at": [
+      3.0,
+      -7.0
+    ],
+    "speed": 1.15,
+    "favourite": "stew"
+  },
+  {
+    "id": "mio",
+    "name": "Mio",
+    "model": "res://assets/npc/villager_girl.glb",
+    "at": [
+      2.0,
+      -8.4
+    ],
+    "speed": 1.45,
+    "favourite": "sakura_rice"
+  }
+]

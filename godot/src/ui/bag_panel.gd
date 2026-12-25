@@ -260,13 +260,23 @@ func memories() -> Array:
 	return out
 
 func _story() -> void:
-	if not StoryState.has_flag("met_haruki"):
+	var known := Villagers.all().filter(func(v): return Villagers.met(v["id"]))
+	if known.is_empty():
 		_empty("หน้ากระดาษยังว่างอยู่ ลองข้ามสะพานไปคุยกับคนในหมู่บ้าน")
 		return
-	var a := StoryState.affinity("haruki")
+	for v: Dictionary in known:
+		_person(v)
+	for m: Dictionary in memories():
+		var card := UiKit.card(_list)
+		UiKit.heading(card, String(m["title"]))
+		UiKit.label(card, DialogueManager.pick(m["text"]), 21, UiKit.MIST, true)
+
+## How close the player is to one of them, and where they are now.
+func _person(v: Dictionary) -> void:
+	var a := StoryState.affinity(v["id"])
 	var c := UiKit.card(_list, UiKit.FOLD_LIT)
 	var row := UiKit.stack(c, 12, true)
-	UiKit.heading(row, "Haruki", 27).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UiKit.heading(row, v["name"], 27).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	UiKit.heading(row, closeness(a), UiKit.HEAD, UiKit.PINK)
 	var from := 0
 	var to := 0
@@ -276,10 +286,9 @@ func _story() -> void:
 		elif to == 0:
 			to = int(step[0])
 	UiKit.bar(c, 1.0 if to == 0 else float(a - from) / (to - from), UiKit.MOSS)
-	for m: Dictionary in memories():
-		var card := UiKit.card(_list)
-		UiKit.heading(card, String(m["title"]))
-		UiKit.label(card, DialogueManager.pick(m["text"]), 21, UiKit.MIST, true)
+	var at := StoryState.where_is(v["id"])
+	if at != "":
+		UiKit.label(c, "ตอนนี้: " + at, 21, UiKit.MIST)
 
 # --- fish and food -----------------------------------------------------------
 

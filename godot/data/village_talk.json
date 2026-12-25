@@ -1,0 +1,416 @@
+[
+  {
+    "id": "river_quiet",
+    "at": {
+      "haruki": "river",
+      "mio": "river"
+    },
+    "lines": [
+      {
+        "who": "mio",
+        "text": "Haruki นั่งตรงนี้ทุกบ่ายเลยเหรอ"
+      },
+      {
+        "who": "haruki",
+        "text": "อืม"
+      },
+      {
+        "who": "mio",
+        "text": "ไม่เบื่อเหรอ"
+      },
+      {
+        "who": "haruki",
+        "text": "เมื่อกี้ยังไม่เบื่อ"
+      }
+    ]
+  },
+  {
+    "id": "river_tree",
+    "at": {
+      "haruki": "river",
+      "mio": "river"
+    },
+    "lines": [
+      {
+        "who": "mio",
+        "text": "จำต้นซากุระที่สอนฉันปีนได้ไหม"
+      },
+      {
+        "who": "haruki",
+        "text": "จำได้ เธอลงไม่เป็น"
+      },
+      {
+        "who": "mio",
+        "text": "ก็ไม่ได้สอนตอนลงนี่"
+      }
+    ]
+  },
+  {
+    "id": "river_player",
+    "at": {
+      "haruki": "river",
+      "mio": "river"
+    },
+    "when": {
+      "flag": "met_mio"
+    },
+    "lines": [
+      {
+        "who": "mio",
+        "text": "คนที่มาใหม่น่ะ ใจดีนะ"
+      },
+      {
+        "who": "haruki",
+        "text": "...เขายืนอยู่ตรงนั้น"
+      },
+      {
+        "who": "mio",
+        "text": "ก็พูดให้ได้ยินไง"
+      }
+    ]
+  },
+  {
+    "id": "river_koi",
+    "at": {
+      "haruki": "river",
+      "mio": "river"
+    },
+    "when": {
+      "flag": "koi_named"
+    },
+    "lines": [
+      {
+        "who": "mio",
+        "text": "{koi}ยังอยู่จริง ๆ เหรอ"
+      },
+      {
+        "who": "haruki",
+        "text": "ตัวโตกว่าเธอตอนเด็กอีก"
+      },
+      {
+        "who": "mio",
+        "text": "โกหก! ...พาไปดูหน่อย"
+      }
+    ]
+  },
+  {
+    "id": "bridge_nails",
+    "at": {
+      "haruki": "bridge",
+      "gen": "bridge_side"
+    },
+    "lines": [
+      {
+        "who": "gen",
+        "text": "ปู่เธอพูดถูก เรื่องตะปู"
+      },
+      {
+        "who": "haruki",
+        "text": "ปู่บอกไว้ว่าสักวันลุงจะพูดแบบนี้"
+      },
+      {
+        "who": "gen",
+        "text": "...ร้ายจริง ตาแก่นั่น"
+      }
+    ]
+  },
+  {
+    "id": "bridge_plank",
+    "at": {
+      "haruki": "bridge",
+      "gen": "bridge_side"
+    },
+    "lines": [
+      {
+        "who": "gen",
+        "text": "ไม้แผ่นที่เธอนั่งตอนเด็กสึกเป็นรอยเลยนะ"
+      },
+      {
+        "who": "haruki",
+        "text": "ลุงจะเปลี่ยนไหม"
+      },
+      {
+        "who": "gen",
+        "text": "ไม่เปลี่ยน"
+      }
+    ]
+  },
+  {
+    "id": "bridge_stay",
+    "at": {
+      "haruki": "bridge",
+      "gen": "bridge_side"
+    },
+    "lines": [
+      {
+        "who": "gen",
+        "text": "คราวนี้ลุงไม่ไปแล้ว"
+      },
+      {
+        "who": "haruki",
+        "text": "ฉันไม่ได้ถามสักคำ"
+      },
+      {
+        "who": "gen",
+        "text": "ก็บอกไว้"
+      }
+    ]
+  },
+  {
+    "id": "bridge_fixed",
+    "at": {
+      "haruki": "bridge",
+      "gen": "bridge_side"
+    },
+    "when": {
+      "quest": {
+        "gen_bridge": "done"
+      }
+    },
+    "lines": [
+      {
+        "who": "haruki",
+        "text": "สะพานไม่ดังแล้ว"
+      },
+      {
+        "who": "gen",
+        "text": "มีคนช่วยหาหินดี ๆ มาให้"
+      },
+      {
+        "who": "haruki",
+        "text": "ฉันชอบเสียงเดิมนะ แต่แบบนี้ก็ดี"
+      }
+    ]
+  },
+  {
+    "id": "wood_lunch",
+    "at": {
+      "gen": "woodpile",
+      "mio": "woodpile"
+    },
+    "lines": [
+      {
+        "who": "mio",
+        "text": "ลุง! ข้าว! วางขวานก่อน"
+      },
+      {
+        "who": "gen",
+        "text": "อีกท่อนเดียว"
+      },
+      {
+        "who": "mio",
+        "text": "ท่อนเดียวของลุงคือสิบท่อน"
+      },
+      {
+        "who": "gen",
+        "text": "...เก้า"
+      }
+    ]
+  },
+  {
+    "id": "wood_hen",
+    "at": {
+      "gen": "woodpile",
+      "mio": "woodpile"
+    },
+    "lines": [
+      {
+        "who": "gen",
+        "text": "แม่ไก่ของเธอขึ้นไปนอนบนกล่องเครื่องมือลุงอีกแล้ว"
+      },
+      {
+        "who": "mio",
+        "text": "มันชอบลุงนะ"
+      },
+      {
+        "who": "gen",
+        "text": "มันไม่ชอบใครหรอก มันเป็นไก่"
+      }
+    ]
+  },
+  {
+    "id": "wood_back",
+    "at": {
+      "gen": "woodpile",
+      "mio": "woodpile"
+    },
+    "lines": [
+      {
+        "who": "mio",
+        "text": "ลุงว่ากลับมาถูกไหม"
+      },
+      {
+        "who": "gen",
+        "text": "ฟืนที่นี่แห้งดี"
+      },
+      {
+        "who": "mio",
+        "text": "นั่นคือถูกใช่ไหม"
+      },
+      {
+        "who": "gen",
+        "text": "อืม"
+      }
+    ]
+  },
+  {
+    "id": "hearth_cup",
+    "at": {
+      "haruki": "hearth",
+      "mio": "hearth"
+    },
+    "lines": [
+      {
+        "who": "mio",
+        "text": "ถ้วยนี้ของฉันนี่ ยังอยู่อีกเหรอ!"
+      },
+      {
+        "who": "haruki",
+        "text": "มันอยู่ข้างหลังสุด ขี้เกียจหยิบทิ้ง"
+      },
+      {
+        "who": "mio",
+        "text": "แต่มันไม่มีฝุ่นเลยนะ"
+      },
+      {
+        "who": "haruki",
+        "text": "..."
+      }
+    ]
+  },
+  {
+    "id": "hearth_cook",
+    "at": {
+      "haruki": "hearth",
+      "mio": "hearth"
+    },
+    "lines": [
+      {
+        "who": "mio",
+        "text": "ใส่เกลือเท่านี้พอไหม"
+      },
+      {
+        "who": "haruki",
+        "text": "นั่นน้ำตาล"
+      },
+      {
+        "who": "mio",
+        "text": "ดีนะที่ถาม"
+      }
+    ]
+  },
+  {
+    "id": "hearth_price",
+    "at": {
+      "haruki": "hearth",
+      "gen": "hearth"
+    },
+    "lines": [
+      {
+        "who": "gen",
+        "text": "ปลานี่ในเมืองขายตัวละสามเหรียญ"
+      },
+      {
+        "who": "haruki",
+        "text": "แล้วลุงซื้อเหรอ"
+      },
+      {
+        "who": "gen",
+        "text": "ไม่ซื้อ ลุงบอกเขาว่าบ้านลุงแค่เดินไปหยิบ"
+      }
+    ]
+  },
+  {
+    "id": "hearth_three",
+    "at": {
+      "haruki": "hearth",
+      "gen": "hearth",
+      "mio": "hearth"
+    },
+    "lines": [
+      {
+        "who": "mio",
+        "text": "ลุงกินช้า ๆ สิ"
+      },
+      {
+        "who": "gen",
+        "text": "ลุงกินช้าแล้ว"
+      },
+      {
+        "who": "haruki",
+        "text": "ถ้วยที่สองแล้วนะลุง"
+      },
+      {
+        "who": "gen",
+        "text": "นับเก่งกันทั้งคู่"
+      }
+    ]
+  },
+  {
+    "id": "hearth_again",
+    "at": {
+      "haruki": "hearth",
+      "gen": "hearth",
+      "mio": "hearth"
+    },
+    "when": {
+      "flag": "meal_done"
+    },
+    "lines": [
+      {
+        "who": "mio",
+        "text": "เมื่อไหร่จะกินข้าวพร้อมกันทุกคนอีก"
+      },
+      {
+        "who": "haruki",
+        "text": "ก็กินอยู่นี่ไง"
+      },
+      {
+        "who": "mio",
+        "text": "เออ จริงด้วย"
+      }
+    ]
+  },
+  {
+    "id": "eaves_noise",
+    "at": {
+      "gen": "eaves",
+      "mio": "eaves"
+    },
+    "lines": [
+      {
+        "who": "mio",
+        "text": "เงียบจังเลยนะลุง"
+      },
+      {
+        "who": "gen",
+        "text": "นอนไม่หลับเหรอ"
+      },
+      {
+        "who": "mio",
+        "text": "หลับ แค่ชอบพูดว่าเงียบ"
+      }
+    ]
+  },
+  {
+    "id": "eaves_lamp",
+    "at": {
+      "gen": "eaves",
+      "mio": "eaves"
+    },
+    "lines": [
+      {
+        "who": "gen",
+        "text": "โคมดวงนั้นเอียง"
+      },
+      {
+        "who": "mio",
+        "text": "ลุงห้ามปีนตอนมืดนะ"
+      },
+      {
+        "who": "gen",
+        "text": "พรุ่งนี้ก็ได้"
+      }
+    ]
+  }
+]

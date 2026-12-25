@@ -139,7 +139,7 @@ func _piece_in_hand() -> void:
 
 func _put_down(p: Dictionary, yaw: float) -> void:
 	if problem == "" and _pieces().blocks_way(p, _at.x, _at.y, yaw, _size, _moving):
-		WorldEvents.notice_posted.emit("วางตรงนี้แล้ว Haruki จะเดินผ่านไม่ได้")
+		WorldEvents.notice_posted.emit("วางตรงนี้แล้วชาวบ้านจะเดินผ่านไม่ได้")
 		return
 	if problem != "":
 		WorldEvents.notice_posted.emit(problem)
