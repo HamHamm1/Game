@@ -1707,6 +1707,21 @@ func _test_npc_prototype() -> void:
 	var ap := _first_of(rigged, "AnimationPlayer") as AnimationPlayer
 	_check(sk != null and sk.get_bone_count() > 0, "NPC rigged GLB has a skeleton with bones")
 	_check(ap != null and ap.get_animation_list().size() > 0, "NPC rigged GLB has at least one animation")
+	# The other villagers' bodies move with the same bones and walk, at a phone's weight.
+	for id in ["uncle", "girl"]:
+		var other := (load("res://assets/npc/villager_%s.glb" % id) as PackedScene).instantiate()
+		var bones := _first_of(other, "Skeleton3D") as Skeleton3D
+		var clips := _first_of(other, "AnimationPlayer") as AnimationPlayer
+		var same := bones != null and bones.get_bone_count() == sk.get_bone_count()
+		for i in (sk.get_bone_count() if same else 0):
+			same = same and bones.find_bone(sk.get_bone_name(i)) >= 0
+		_check(same, "villager %s has Haruki's bones" % id)
+		_check(clips != null and clips.get_animation_list().size() > 0, "villager %s can walk" % id)
+		var tris := 0
+		for mi in _nodes_of(other, "MeshInstance3D"):
+			tris += (mi as MeshInstance3D).mesh.get_faces().size() / 3
+		_check(tris > 10000 and tris < 40000, "villager %s is light enough (%d triangles)" % [id, tris])
+		other.free()
 	rigged.free()
 
 	var npc := (load("res://src/npc/npc_prototype.tscn") as PackedScene).instantiate() as NpcPrototype

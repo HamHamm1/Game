@@ -13,6 +13,16 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.18a — Two more villagers' bodies `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. Bodies only: nobody new stands in the village yet.
+
+- The owner had no more villager models and asked for them to be made. `villager_uncle.glb`
+  and `villager_girl.glb` are the owner's own villager reshaped and repainted
+  (`tools/villagers/run.sh`), not built from primitives: same skeleton and walk clip,
+  36k triangles each instead of 109k.
+- `NpcPrototype.model` chooses the body.
+
 ### Phase 2 M2.17 — Doing things together `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED, and the live part never tried against the real API.

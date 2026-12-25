@@ -26,6 +26,8 @@ signal reached_destination(npc: NpcPrototype)
 enum State { IDLE, ROAMING, RESTING, TALKING, WORKING, EATING, SHOPPING, GOING_HOME, SLEEPING, SPECIAL_EVENT }
 
 @export var display_name: String = "Villager"
+## The body: any GLB with the same 24-bone skeleton and a walk clip.
+@export_file("*.glb") var model: String = MODEL
 ## Conversation in data/dialogue/<id>.json ("" = nothing to say yet).
 @export var dialogue_id: String = ""
 @export var interact_verb: String = "TALK"
@@ -74,9 +76,9 @@ func _ready() -> void:
 # --- construction -----------------------------------------------------------
 
 func _build_model() -> void:
-	var packed := load(MODEL) as PackedScene
+	var packed := load(model) as PackedScene
 	if packed == null:
-		push_error("NpcPrototype: could not load %s" % MODEL)
+		push_error("NpcPrototype: could not load %s" % model)
 		return
 	# CharacterBody3D → ModelRoot (holds the forward correction) → GLB. The GLB is
 	# used unmodified; only this container carries the yaw correction, so the
