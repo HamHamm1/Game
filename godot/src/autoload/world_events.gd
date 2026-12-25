@@ -57,6 +57,8 @@ signal placed_changed(uid: String)
 signal building_changed()
 ## The page for the live talk's key and model was asked for.
 signal ai_settings_requested()
+## A conversation goes on somewhere else: villager and player are both there now.
+signal scene_moved(place: String)
 ## The player wants to fish; `spot` is where the line lands.
 signal fishing_requested(spot: Vector3)
 

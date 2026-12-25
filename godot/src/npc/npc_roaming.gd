@@ -43,6 +43,7 @@ func _ready() -> void:
 	# After sleeping on a bench or loading a save the villager is already there.
 	WorldEvents.time_skipped.connect(func(): _snap.call_deferred())
 	WorldEvents.game_loaded.connect(func(): _snap.call_deferred())
+	WorldEvents.scene_moved.connect(_on_scene_moved)
 
 func _physics_process(delta: float) -> void:
 	if _npc == null or _nav == null or _npc.is_busy_talking():
@@ -123,6 +124,25 @@ func _snap() -> void:
 	if _spot().has("look"):
 		_npc.face_now(NpcSchedule.point(_spot()["look"]))
 	_npc.take_pose(_pose(), true)
+
+## The talk goes on at another place: stand there at once, the player two steps away
+## with the villager in view. Afterwards the walk back starts from here.
+func _on_scene_moved(id: String) -> void:
+	if _schedule == null or not _npc.is_busy_talking() or not _schedule.place(id).has("player"):
+		return
+	_place = id
+	_route.clear()
+	_at = _schedule.path_to(id)
+	var p := _at[_at.size() - 1]
+	var q := NpcSchedule.point(_spot()["player"])
+	_npc.global_position = Vector3(p.x, GroundSampler.height_at(p.x, p.y) + 0.05, p.y)
+	var who := get_tree().get_first_node_in_group(&"player") as Player
+	if who == null:
+		return
+	who.teleport_to(Vector3(q.x, GroundSampler.height_at(q.x, q.y) + 0.05, q.y))
+	var view := NpcSchedule.point(_spot()["look"]) - q
+	who.camera_rig.set_look(atan2(-view.x, -view.y), 0.0)
+	_npc.look_at_player(who.global_position)
 
 ## Arrived for good: go in, stand and look, or start strolling.
 func _settle() -> void:

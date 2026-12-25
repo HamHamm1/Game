@@ -272,6 +272,14 @@
     ]
   },
   {
+    "id": "bag",
+    "label": "เรื่องกระเป๋าหลังประตูของ Haruki",
+    "stat": "flag",
+    "of": "bag_done",
+    "target": 1,
+    "coins": 100
+  },
+  {
     "id": "friend",
     "label": "เป็นเพื่อนสนิทกับ Haruki",
     "stat": "affinity",

@@ -81,6 +81,7 @@ func _ready() -> void:
 	WorldEvents.minute_passed.connect(func(_d, _m): _refresh())
 	WorldEvents.story_changed.connect(_refresh)
 	WorldEvents.time_skipped.connect(_on_time_skipped)
+	WorldEvents.scene_moved.connect(func(_place): _on_time_skipped())
 	WorldEvents.notice_posted.connect(notice)
 	WorldEvents.game_loaded.connect(_refresh)
 	WorldEvents.game_saved.connect(_on_saved)

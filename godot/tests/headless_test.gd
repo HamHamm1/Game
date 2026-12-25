@@ -65,6 +65,7 @@ func _run() -> void:
 	_test_cooking()
 	_test_schedule_and_sound()
 	_test_dinner_chapter()
+	_test_bag_chapter()
 	_test_fishing()
 	_test_life()
 	_test_village()
@@ -228,6 +229,74 @@ func _test_fishing() -> void:
 	player.free()
 	TimeManager.minutes_into_day = minute
 	WeatherManager.state = sky
+	StoryState.load_save_data(saved)
+
+## M2.15 — the bag behind the door, for each answer given at the dinner.
+func _test_bag_chapter() -> void:
+	var saved := StoryState.get_save_data()
+	var village := Village.get_save_data()
+	var minute := TimeManager.minutes_into_day
+	var day := TimeManager.day_index
+	var player := Player.new()
+	add_child(player)
+	StoryState.inventory = player.inventory
+	var s := NpcSchedule.load_for("haruki")
+	var base := {"quests": {"haruki_supper": "done", "river_dinner": "done"}, "affinity": {"haruki": 8}}
+	for route in [["said_stay", "stay_yes", "bag_stay", "lantern"], ["said_go", "go_yes", "bag_go", "sakura_small"],
+			["said_together", "together_yes", "bag_together", "bench"]]:
+		base["flags"] = ["met_haruki", "dinner_asked", "dinner_done", "dinner_after", "came_lost", route[0]]
+		StoryState.load_save_data(base)
+		Village.load_save_data({})
+		TimeManager.minutes_into_day = 700
+		DialogueManager.start("haruki", null)
+		_talk_on()
+		_check(DialogueManager.choices.size() == 2 and _pick_choice("bag_later"), "%s: one answer fits, and it can wait" % route[0])
+		DialogueManager.end()
+		DialogueManager.start("haruki", null)
+		_check(_pick_choice("bag_ask"), "Haruki does not bring it up again, the player can")
+		_check(_pick_choice(route[1]) and StoryState.quest_state(route[2]) == "active", "%s: agreed" % route[2])
+		DialogueManager.end()
+		for n: Dictionary in StoryState.quest(route[2])["needs"]:
+			if n.has("item"):
+				player.inventory.add_item(StringName(n["item"]), int(n["qty"]))
+			else:
+				player.inventory.add_item(&"rolled_omelette", int(n["qty"]), 5)
+		match route[2]:
+			"bag_stay":
+				DialogueManager.start("haruki", null)
+				_check(_pick_choice("stay_c"), "the bag is filled")
+			"bag_go":
+				DialogueManager.start("haruki", null)
+				_check(_pick_choice("go_a") and StoryState.trip("haruki") == "soon", "Haruki leaves tomorrow")
+				DialogueManager.end()
+				_check(s.place_id(800, false) == "lane", "today is an ordinary day")
+				TimeManager.day_index += 1
+				_check(s.place_id(200, false) == "home" and s.place_id(400, true) == "away" and s.place_id(900, false) == "away", "gone the whole day, rain or not")
+				StoryState.load_save_data(JSON.parse_string(JSON.stringify(StoryState.get_save_data())))
+				_check(StoryState.trip("haruki") == "today", "the trip survives save and load")
+				TimeManager.minutes_into_day = 1100
+				_check(StoryState.trip("haruki") == "back" and s.place_id(1100, false) == "bridge", "back by the bridge before dark")
+				DialogueManager.start("haruki", null)
+				_check(_pick_choice("back_b"), "and full of stories")
+			"bag_together":
+				_check(s.place_id(400, false) == "bridge" and s.place_id(400, true) == "porch" and s.place_id(700, false) == "lane", "Haruki waits at dawn")
+				TimeManager.minutes_into_day = 400
+				StoryState.set_doing("haruki", "bridge", "x")
+				DialogueManager.start("haruki", null)
+				_check(_pick_choice("dawn_go") and _pick_choice("dawn_a"), "across the bridge together")
+		_talk_on()
+		_check(StoryState.has_flag("bag_done") and Village.owned(route[3]) == 1 and StoryState.affinity("haruki") >= 11
+			and StoryState.quest_state(route[2]) == "done", "%s: the chapter closes with a present" % route[2])
+		DialogueManager.end()
+		_check(s.place_id(1100, false) == "hearth" and s.place_id(400, false) == "yard" or route[2] == "bag_go", "days are ordinary again")
+		DialogueManager.start("haruki", null)
+		_check(not DialogueManager.choices.any(func(c): return c["next"] == "bag_ask"), "and the matter is settled")
+		DialogueManager.end()
+		TimeManager.day_index = day
+	StoryState.set_doing("haruki", "", "")
+	TimeManager.minutes_into_day = minute
+	player.free()
+	Village.load_save_data(village)
 	StoryState.load_save_data(saved)
 
 func _test_dinner_chapter() -> void:

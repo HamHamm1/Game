@@ -36,6 +36,12 @@ func piece(id: String) -> Dictionary:
 func owned(id: String) -> int:
 	return int(_owned.get(id, 0))
 
+## A present: into the store, ready to place.
+func give(id: String) -> void:
+	_owned[id] = owned(id) + 1
+	WorldEvents.notice_posted.emit("ได้รับ %s (อยู่ในหน้าจัดวาง)" % piece(id)["label"])
+	WorldEvents.story_changed.emit()
+
 func placed() -> Dictionary:
 	return _placed
 

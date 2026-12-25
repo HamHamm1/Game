@@ -129,6 +129,49 @@
         ]
       ],
       "indoors": true
+    },
+    "away": {
+      "label": "ออกไปนอกหมู่บ้าน กลับก่อนมืด",
+      "at": [
+        0.0,
+        9.6
+      ],
+      "via": [
+        [
+          0.0,
+          13.5
+        ],
+        [
+          0.0,
+          19.0
+        ]
+      ],
+      "indoors": true
+    },
+    "far_bank": {
+      "label": "อีกฝั่งของสะพาน",
+      "at": [
+        0.0,
+        9.6
+      ],
+      "via": [
+        [
+          0.0,
+          13.5
+        ],
+        [
+          -0.9,
+          18.0
+        ]
+      ],
+      "look": [
+        -0.2,
+        5.0
+      ],
+      "player": [
+        0.2,
+        20.6
+      ]
     }
   },
   "day": [
@@ -172,10 +215,45 @@
   "rain_place": "porch",
   "events": [
     {
-      "quest": "river_dinner",
+      "when": {
+        "quest": {
+          "river_dinner": "active"
+        }
+      },
       "from": 1010,
       "to": 1350,
       "place": "river"
+    },
+    {
+      "when": {
+        "quest": {
+          "bag_together": "active"
+        }
+      },
+      "from": 340,
+      "to": 640,
+      "place": "bridge"
+    },
+    {
+      "when": {
+        "trip": {
+          "haruki": "today"
+        }
+      },
+      "from": 340,
+      "to": 1010,
+      "place": "away"
+    },
+    {
+      "when": {
+        "trip": {
+          "haruki": "back"
+        },
+        "not_flag": "bag_done"
+      },
+      "from": 1010,
+      "to": 1250,
+      "place": "bridge"
     }
   ]
 }

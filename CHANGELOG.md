@@ -13,6 +13,20 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.15 — The bag behind the door `NEEDS TESTING`
+
+Haruki's next chapter, from closeness 8, after the dinner. **NOT** ANDROID VERIFIED.
+
+- Three ways, by what the player said at the dinner. *Stay*: fill the bag with things of
+  the village. *Go*: pack food, and Haruki is really gone the whole next day, back by the
+  bridge before dark with stories. *Together*: meet at dawn and cross the bridge.
+- Each ends with a present to place (lantern, sakura sapling, bench), new lines later on,
+  a page in the journal and a goal. It can be put off and asked about again.
+- `StoryState`: condition `trip`, effects `trip`, `give_piece`, `move_to`; the trip is
+  saved. `NpcSchedule` events now take any story condition (`when`). `WorldEvents.scene_moved`
+  lets a talk go on at another place.
+- The live talk knows how the chapter ended.
+
 ### Phase 2 M2.14 — Live talk with Haruki `NEEDS TESTING`
 
 DIALOGUE_DESIGN.md Level 3, first slice. Not ANDROID VERIFIED, and **not yet tried

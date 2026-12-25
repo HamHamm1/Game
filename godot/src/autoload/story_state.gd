@@ -9,8 +9,11 @@ const QUESTS_DIR := "res://data/quests"
 
 const CONDITIONS: Array[String] = ["quest", "quest_ready", "daily_is", "flag", "not_flag",
 	"affinity", "affinity_below", "talked_today", "block", "not_block", "weather",
-	"can_gift", "not_can_gift", "gift_is", "gift_quality", "doing", "minute_between", "placed"]
-const EFFECTS: Array[String] = ["set_flag", "start_quest", "complete_quest", "rest_until", "linger_until", "gift_dish"]
+	"can_gift", "not_can_gift", "gift_is", "gift_quality", "doing", "minute_between", "placed", "trip"]
+const EFFECTS: Array[String] = ["set_flag", "start_quest", "complete_quest", "rest_until", "linger_until", "gift_dish",
+	"trip", "give_piece", "move_to"]
+## A day out ends at this minute.
+const TRIP_BACK := 1010
 ## Shared supplies the player may take each day.
 const RATION := {"fish": 2, "rice": 2, "firewood": 3}
 const RATION_PERK := {"fish": "fish", "rice": "rice", "firewood": "wood"}
@@ -32,6 +35,7 @@ var _doing: Dictionary = {}        # npc id -> {"place", "where"} right now (not
 var _ration_day: Dictionary = {}   # item -> day its ration was taken
 var _gift_day: Dictionary = {}     # npc id -> day of the last gift
 var _good_talk_day: Dictionary = {}   # npc id -> day of the last live talk that counted
+var _trip: Dictionary = {}           # npc id -> the day they spend outside the village
 var _gift := {"id": "", "quality": 0}   # the gift being talked about (not saved)
 var _daily_done_day: int = -1      # the last day an errand was finished
 
@@ -191,6 +195,15 @@ func set_doing(npc: String, place: String, where: String) -> void:
 func is_doing(npc: String, places: Array) -> bool:
 	return String(_doing.get(npc, {}).get("place", "")) in places
 
+## A villager's day out: "none", "soon", "today" (gone) or "back".
+func trip(npc: String) -> String:
+	if not _trip.has(npc):
+		return "none"
+	var day := int(_trip[npc])
+	if TimeManager.day_index < day:
+		return "soon"
+	return "today" if TimeManager.day_index == day and TimeManager.minutes_into_day < TRIP_BACK else "back"
+
 func where_is(npc: String) -> String:
 	return String(_doing.get(npc, {}).get("where", ""))
 
@@ -260,6 +273,10 @@ func matches(when: Dictionary) -> bool:
 			"not_can_gift": ok = not can_gift(String(v))
 			"gift_is": ok = String(_gift["id"]) == String(v)
 			"gift_quality": ok = int(_gift["quality"]) >= int(v)
+			"trip":
+				ok = true
+				for npc: String in v:
+					ok = ok and trip(npc) == String(v[npc])
 			"placed": ok = Village.count_placed() >= int(v)
 			"flag": ok = has_flag(String(v))
 			"not_flag": ok = not has_flag(String(v))
@@ -285,6 +302,9 @@ func apply(effects: Dictionary) -> bool:
 			"linger_until":   # a long talk; never runs into the next day
 				if TimeManager.minutes_into_day < int(v):
 					TimeManager.skip_to(int(v))
+			"trip": _trip[v] = TimeManager.day_index + 1
+			"give_piece": Village.give(v)
+			"move_to": WorldEvents.scene_moved.emit(v)
 			"rest_until": TimeManager.skip_to(int(REST_MINUTE[v]))
 			_:
 				push_error("StoryState: unknown effect '%s'" % key)
@@ -301,7 +321,8 @@ func get_save_data() -> Dictionary:
 	return {"quests": _quest_state.duplicate(), "flags": _flags.keys(),
 		"affinity": _affinity.duplicate(), "last_talk": _last_talk.duplicate(),
 		"daily_done_day": _daily_done_day, "ration_day": _ration_day.duplicate(),
-		"gift_day": _gift_day.duplicate(), "good_talk_day": _good_talk_day.duplicate()}
+		"gift_day": _gift_day.duplicate(), "good_talk_day": _good_talk_day.duplicate(),
+		"trip": _trip.duplicate()}
 
 func load_save_data(data: Dictionary) -> void:
 	_quest_state.clear()
@@ -313,6 +334,7 @@ func load_save_data(data: Dictionary) -> void:
 	_ration_day = (data.get("ration_day", {}) as Dictionary).duplicate()
 	_gift_day = (data.get("gift_day", {}) as Dictionary).duplicate()
 	_good_talk_day = (data.get("good_talk_day", {}) as Dictionary).duplicate()
+	_trip = (data.get("trip", {}) as Dictionary).duplicate()
 	_flags.clear()
 	for f in data.get("flags", []):
 		_flags[String(f)] = true
