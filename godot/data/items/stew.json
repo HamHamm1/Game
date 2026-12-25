@@ -1,0 +1,12 @@
+{
+  "id": "stew",
+  "display_name": "Anything stew",
+  "label": "ต้มสารพัด",
+  "category": "dish",
+  "stack_size": 10,
+  "base_value": 16,
+  "tags": [
+    "dish"
+  ],
+  "text": "ไม่มีใครรู้ว่าใส่อะไรลงไปบ้าง"
+}

@@ -8,6 +8,7 @@ const NOTICE_SECONDS := 3.2
 const MAX_NOTICES := 3
 
 var player: Player
+var builder: Builder
 
 var _safe: MarginContainer
 var _dot: Panel
@@ -75,6 +76,7 @@ func _ready() -> void:
 	_notices.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)   # each one centres itself
 
 	WorldEvents.interaction_target_changed.connect(_on_target_changed)
+	WorldEvents.building_changed.connect(_on_building)
 	WorldEvents.inventory_changed.connect(_refresh)
 	WorldEvents.minute_passed.connect(func(_d, _m): _refresh())
 	WorldEvents.story_changed.connect(_refresh)
@@ -103,6 +105,23 @@ func _on_target_changed(interactable: Node) -> void:
 	# On touch, the mobile interact button shows the action instead (MOBILE_FIRST.md §2).
 	_prompt.text = "[E]  " + (interactable as Interactable).get_interaction_prompt(player) \
 		if interactable is Interactable and not GameInput.touch_ui_enabled else ""
+
+## What is in hand, under the aim.
+func _on_building() -> void:
+	_prompt.text = ""
+	if not builder.active:
+		return
+	var keys := not GameInput.touch_ui_enabled
+	if builder.piece_id != "":
+		_prompt.text = builder.problem if builder.problem != "" else String(Village.piece(builder.piece_id)["label"])
+		if keys:
+			_prompt.text += "\n[E] วาง  [R] หมุน  [+/-] ขนาด  [B] เลือกใหม่  [Q] เลิก"
+	elif builder.target != "":
+		_prompt.text = String(Village.piece(Village.placed()[builder.target]["id"])["label"])
+		if keys:
+			_prompt.text += "\n[E] ย้าย  [X] เก็บคืน  [Q] เลิก"
+	else:
+		_prompt.text = "มองไปที่ของที่วางไว้"
 
 func _on_saved() -> void:
 	# Autosaves are silent on a phone.

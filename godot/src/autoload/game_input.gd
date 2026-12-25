@@ -45,6 +45,12 @@ func _register_default_actions() -> void:
 	_bind("interact", [KEY_E])
 	_bind("pause", [KEY_ESCAPE])
 	_bind("bag", [KEY_I, KEY_TAB])
+	_bind("build", [KEY_B])
+	_bind("turn", [KEY_R])
+	_bind("bigger", [KEY_EQUAL])
+	_bind("smaller", [KEY_MINUS])
+	_bind("lift", [KEY_X])
+	_bind("done", [KEY_Q])
 	_bind("quicksave", [KEY_F5])
 	_bind("quickload", [KEY_F9])
 

@@ -13,6 +13,28 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.13 — Do as you like: placing, planting, gathering, selling, mixing `NEEDS TESTING`
+
+Only the owner's models. **NOT** ANDROID VERIFIED.
+
+- **NEW `Village`** (autoload) + `data/village/pieces.json`: coins, a store and up to 60
+  placed pieces of 17 kinds. State and rules only; saved, and old saves start with 60 coins.
+- **NEW `Builder` / `BuildPanel`**: build mode. Walk about with a ghost of the piece, turn
+  it, size it, put it down, move it, take it back at no cost. Low and tall fences join up.
+- **NEW `PlacedPieces`**: draws them and says why something does not fit (water, houses, on
+  something solid, where Haruki walks or stands). The navmesh follows, and a piece that
+  would cut Haruki off is refused. Grass under a piece hides while it stands.
+- Pieces do things: benches to rest on, a hearth to cook at, lanterns that light at night, a
+  rack that dries raw fish, signs to write on, baskets to sell at, plants that grow over
+  days and give something daily.
+- **NEW `ForageSpot`**: the village's trees, flowers and rocks give something once a day.
+- Selling: the village baskets buy anything in the bag. Three fish prices raised.
+- Hearth: "ลองผสมเอง" takes any one to three ingredients. Three hidden recipes; any other mix
+  is a stew with a surprise effect.
+- Six goals and two talks with Haruki about what the player has built.
+- **NEW `tools/make_mid_props.py`** → `assets/meshes/props/mid`: lighter meshes of the same
+  props (4-14k triangles instead of 42-547k), shown in the original's own material.
+
 ### Phase 2 M2.12 — One look, and systems that feed each other `NEEDS TESTING`
 
 No new models. **NOT** ANDROID VERIFIED.

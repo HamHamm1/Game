@@ -59,8 +59,16 @@ static func theme() -> Theme:
 	chosen.set_border_width_all(2)
 	chosen.border_color = PINK
 	t.set_stylebox("pressed", "Card", chosen)
+	t.set_type_variation("Inset", "Button")   # a button lying on a card
+	_buttons(t, "Inset", CLOTH, FOLD_LIT, THREAD)
+	t.set_stylebox("pressed", "Inset", chosen)
+	t.set_stylebox("hover_pressed", "Inset", chosen)
 	t.set_stylebox("hover_pressed", "Card", chosen)
 
+	t.set_stylebox("normal", "LineEdit", box(WELL, 10, 16, 8))
+	t.set_stylebox("focus", "LineEdit", StyleBoxEmpty.new())
+	t.set_color("font_color", "LineEdit", THREAD)
+	t.set_color("font_placeholder_color", "LineEdit", Color(MIST, 0.6))
 	t.set_stylebox("background", "ProgressBar", box(WELL, 6))
 	t.set_stylebox("fill", "ProgressBar", box(PINK, 6))
 	t.set_stylebox("slider", "HSlider", box(WELL, 6, 0, 6))

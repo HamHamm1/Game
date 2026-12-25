@@ -5,6 +5,8 @@ extends RefCounted
 ## visibility_range so distant chunks are not drawn at all. The caller chooses the
 ## positions; this never creates geometry of its own.
 
+const GROUP := &"ground_cover"
+
 static var _cache: Dictionary = {}   # path -> {mesh, mat, aabb}
 
 static func _extract(path: String) -> Dictionary:
@@ -20,6 +22,9 @@ static func _extract(path: String) -> Dictionary:
 		inst.queue_free()
 	_cache[path] = data
 	return data
+
+static func mesh_of(path: String) -> Mesh:
+	return _extract(path)["mesh"]
 
 static func _find_mesh(n: Node) -> MeshInstance3D:
 	if n is MeshInstance3D:
@@ -72,6 +77,10 @@ static func from_points(path: String, xforms: Array[Transform3D], tints: PackedC
 			mm.set_instance_color(k, tints[ids[k]])
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
+		mmi.add_to_group(GROUP)
+		mmi.set_meta("reach", tile * 0.71)
+		mmi.set_meta("at", ids.map(func(i: int) -> Transform3D: return xforms[i]))
+		mmi.set_meta("base", base)
 		mmi.position = centre
 		mmi.material_override = Foliage.material_for(path, aabb)
 		mmi.visibility_range_end = lod_end
@@ -80,3 +89,30 @@ static func from_points(path: String, xforms: Array[Transform3D], tints: PackedC
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(mmi)
 	return root
+
+## Hide the plants standing in an area (PlacedPieces.area). Returns what `uncover`
+## needs to bring them back.
+static func cover_up(tree: SceneTree, area: Dictionary) -> Array:
+	var out: Array = []
+	var middle := (area["to"] as Transform2D).affine_inverse().origin
+	var r: float = (area["half"] as Vector2).length()
+	for mmi: MultiMeshInstance3D in tree.get_nodes_in_group(GROUP):
+		if Vector2(mmi.position.x, mmi.position.z).distance_to(middle) > r + float(mmi.get_meta("reach")):
+			continue
+		var at: Array = mmi.get_meta("at")
+		for k in at.size():
+			var o: Vector3 = (at[k] as Transform3D).origin
+			if PlacedPieces.inside(area, Vector2(o.x, o.z)):
+				mmi.multimesh.set_instance_transform(k, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), o - mmi.position))
+				out.append([mmi, k])
+	return out
+
+static func uncover(hidden: Array) -> void:
+	for h: Array in hidden:
+		if is_instance_valid(h[0]):
+			var t: Transform3D = h[0].get_meta("at")[h[1]]
+			t.origin += t.basis * _foot(h[0]) - (h[0] as Node3D).position
+			h[0].multimesh.set_instance_transform(h[1], t)
+
+static func _foot(mmi: MultiMeshInstance3D) -> Vector3:
+	return mmi.get_meta("base")

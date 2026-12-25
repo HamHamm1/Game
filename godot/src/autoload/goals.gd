@@ -5,7 +5,8 @@ extends Node
 
 const FILE := "res://data/goals/goals.json"
 const STATS: Array[String] = ["cooked", "recipes", "best_dish", "fish", "species", "longest",
-	"skill", "affinity", "flag", "quest", "count"]
+	"skill", "affinity", "flag", "quest", "count",
+	"placed", "earned", "found"]
 
 var _goals: Array = []
 var _claimed: Dictionary = {}   # id -> true
@@ -38,6 +39,9 @@ func value(g: Dictionary) -> int:
 		"affinity": return StoryState.affinity(of)
 		"flag": return int(StoryState.has_flag(of))
 		"quest": return int(StoryState.quest_state(of) == "done")
+		"placed": return Village.count_placed(of)
+		"earned": return Village.earned
+		"found": return Cooking.found()
 		"count": return int(_counts.get(of, 0))
 	push_error("Goals: unknown stat '%s'" % g["stat"])
 	return 0
@@ -57,6 +61,8 @@ func claim(g: Dictionary, inv: PlayerInventory) -> bool:
 	_claimed[g["id"]] = true
 	for r: Dictionary in g.get("reward", []):
 		inv.add_item(StringName(r["item"]), int(r["qty"]), int(r.get("quality", 0)))
+	if g.has("coins"):
+		Village.add_coins(int(g["coins"]))
 	for id: String in g.get("points", {}):
 		Skills.gain(id, int(g["points"][id]))
 	WorldEvents.story_changed.emit()
@@ -65,6 +71,8 @@ func claim(g: Dictionary, inv: PlayerInventory) -> bool:
 
 static func reward_text(g: Dictionary) -> String:
 	var parts: Array[String] = []
+	if g.has("coins"):
+		parts.append("%d เหรียญ" % int(g["coins"]))
 	for r: Dictionary in g.get("reward", []):
 		parts.append("%s x%d" % [ItemRegistry.label_of(StringName(r["item"])), int(r["qty"])])
 	for id: String in g.get("points", {}):

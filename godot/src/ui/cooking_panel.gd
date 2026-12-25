@@ -18,7 +18,11 @@ var _text: WrapLabel
 var _quality: QualityDots
 var _bar: TimingBar
 var _hint: Label
+const FREE := "*"           # the "make something up" card
+const FREE_MAX := 3
+
 var _chosen: String = ""
+var _mix: Array[StringName] = []
 var _recipe: Dictionary = {}
 var _step: int = 0
 var _score: float = 0.0
@@ -80,9 +84,16 @@ func _show_list() -> void:
 	_layout(true)
 	clear(_list)
 	var recipes := Cooking.recipes()
-	if _chosen == "" or not Cooking.can_cook(_chosen, player.inventory):
+	if _chosen != FREE and (_chosen == "" or not Cooking.can_cook(_chosen, player.inventory)):
 		var ready_now := recipes.filter(func(r): return Cooking.can_cook(r["id"], player.inventory))
 		_chosen = String((ready_now[0] if not ready_now.is_empty() else recipes[0])["id"])
+	_mix.clear()
+	var free := make_button(_list, "ลองผสมเอง", _choose.bind(FREE), "Card")
+	free.toggle_mode = true
+	free.button_pressed = _chosen == FREE
+	free.mouse_filter = Control.MOUSE_FILTER_PASS
+	free.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	free.custom_minimum_size.y = 70
 	for r: Dictionary in recipes:
 		var id := String(r["id"])
 		var known := Cooking.is_known(id)
@@ -93,6 +104,7 @@ func _show_list() -> void:
 		b.custom_minimum_size.y = 70
 		var row := UiKit.stack(b, 8, true)
 		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
+		b.set_meta("id", id)
 		var ok := Cooking.can_cook(id, player.inventory)
 		UiKit.label(row, ItemRegistry.label_of(StringName(id)) if known else "ยังไม่รู้วิธีทำ", 24,
 			UiKit.THREAD if ok else UiKit.MIST).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -102,11 +114,14 @@ func _show_list() -> void:
 func _choose(id: String) -> void:
 	_chosen = id
 	for i in _list.get_child_count():
-		(_list.get_child(i) as Button).set_pressed_no_signal(String(Cooking.recipes()[i]["id"]) == id)
+		(_list.get_child(i) as Button).set_pressed_no_signal(String(_list.get_child(i).get_meta("id", FREE)) == id)
 	_show_detail()
 
 func _show_detail() -> void:
 	clear(_detail)
+	if _chosen == FREE:
+		_show_mix()
+		return
 	var r := Cooking.recipe(_chosen)
 	if not Cooking.is_known(_chosen):
 		UiKit.heading(_detail, "ยังไม่รู้วิธีทำ", 28)
@@ -131,9 +146,47 @@ func _show_detail() -> void:
 	var go := make_button(_detail, "ลงมือทำ", _start.bind(_chosen), "Primary")
 	go.disabled = not Cooking.can_cook(_chosen, player.inventory)
 
+## Pick up to three things and see what comes of it.
+func _show_mix() -> void:
+	UiKit.heading(_detail, "ลองผสมเอง", 28)
+	UiKit.label(_detail, "เลือกของ 1-3 อย่าง ใช้ฟืน 1 ท่อน ออกมาเป็นอะไรก็กินได้", 21, UiKit.MIST, true)
+	var things := make_scroll(_detail)
+	var grid := make_grid(things)
+	var seen := {}
+	for inst in player.inventory.slots():
+		var def := inst.definition()
+		if def == null or def.category != &"ingredient" or seen.has(def.id):
+			continue
+		seen[def.id] = true
+		var b := make_button(grid, "%s  %d" % [def.label, player.inventory.total_of(def.id)], _toggle.bind(def.id), "Inset")
+		b.toggle_mode = true
+		b.button_pressed = def.id in _mix
+		b.mouse_filter = Control.MOUSE_FILTER_PASS
+		b.clip_text = true
+		b.add_theme_font_size_override("font_size", 21)
+	if seen.is_empty():
+		UiKit.label(things, "ยังไม่มีวัตถุดิบเลย ลองเก็บกลีบซากุระ เห็ด หรือตกปลาดู", 21, UiKit.MIST, true)
+	var wood := player.inventory.total_of(&"firewood") > 0
+	var go := make_button(_detail, "ลงหม้อเลย" if wood else "ไม่มีฟืน", _start_mix, "Primary")
+	go.disabled = _mix.is_empty() or not wood
+
+func _toggle(id: StringName) -> void:
+	if id in _mix:
+		_mix.erase(id)
+	elif _mix.size() < FREE_MAX:
+		_mix.append(id)
+	_show_detail()
+
+func _start_mix() -> void:
+	var id := Cooking.improvise(_mix, player.inventory)
+	if id != "":
+		_play(id)
+
 func _start(id: String) -> void:
-	if not Cooking.begin(id, player.inventory):
-		return
+	if Cooking.begin(id, player.inventory):
+		_play(id)
+
+func _play(id: String) -> void:
 	_recipe = Cooking.recipe(id)
 	_layout(false)
 	_title.text = ItemRegistry.label_of(StringName(id))

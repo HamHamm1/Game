@@ -47,6 +47,14 @@ signal notice_posted(text: String)
 
 ## The player wants to cook at a hearth.
 signal cooking_requested()
+## The village baskets were opened to sell something.
+signal trade_requested()
+## A placed sign wants words.
+signal sign_requested(uid: String)
+## A placed piece appeared, moved or went ("" = all of them, after loading).
+signal placed_changed(uid: String)
+## Build mode started, stopped, or holds something else.
+signal building_changed()
 ## The player wants to fish; `spot` is where the line lands.
 signal fishing_requested(spot: Vector3)
 

@@ -3,7 +3,7 @@
   "display_name": "Fish",
   "category": "ingredient",
   "stack_size": 20,
-  "base_value": 12,
+  "base_value": 18,
   "tags": [
     "ingredient",
     "fish",

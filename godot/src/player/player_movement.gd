@@ -23,7 +23,7 @@ func physics_step(delta: float, yaw: Node3D) -> void:
 	if not player.is_on_floor():
 		player.velocity.y -= gravity * delta
 	elif GameInput.consume_action("jump"):
-		player.velocity.y = jump_velocity
+		player.velocity.y = jump_velocity * (1.3 if Meals.is_active("leap") else 1.0)
 
 	# All input comes through the abstraction layer (MOBILE_FIRST.md §13):
 	# keyboard or virtual joystick, resolved the same way here.

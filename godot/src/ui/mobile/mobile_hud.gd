@@ -15,6 +15,14 @@ var _interact_button: Button
 var _menu_button: Button
 var _bag_button: Button
 var _badge: Label
+var _builder: Builder
+var _walk_buttons: Array[Button] = []
+var _put: Button
+var _turn: Button
+var _grow: Button
+var _shrink: Button
+var _lift: Button
+var _done: Button
 
 func _ready() -> void:
 	layer = 1  # above the status HUD
@@ -50,6 +58,7 @@ func _ready() -> void:
 	# Top right: the notebook, and the menu (latches pause; PauseMenu handles it).
 	_menu_button = _corner_button("เมนู", "pause", -108)
 	_bag_button = _corner_button("สมุด", "bag", -226)
+	_corner_button("จัดวาง", "build", -344)
 	_badge = Label.new()
 	_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_badge.add_theme_font_size_override("font_size", 18)
@@ -57,6 +66,15 @@ func _ready() -> void:
 	_badge.add_theme_stylebox_override("normal", UiKit.box(UiKit.PINK, 14, 9, 2))
 	_badge.position = Vector2(84, -8)
 	_bag_button.add_child(_badge)
+	# Build mode puts its own buttons under the same thumb.
+	_put = _build_button("วาง", "interact", 148, Vector2(-300, -300), true)
+	_turn = _build_button("หมุน", "turn", 128, Vector2(-132, -136))
+	_grow = _build_button("ขยาย", "bigger", 104, Vector2(-112, -258))
+	_shrink = _build_button("ย่อ", "smaller", 104, Vector2(-256, -112))
+	_lift = _build_button("เก็บคืน", "lift", 128, Vector2(-132, -136))
+	_done = _build_button("เลิก", "done", 104, Vector2(-112, -376))
+	_show_building()
+
 	_refresh_badge()
 	WorldEvents.story_changed.connect(_refresh_badge)
 	WorldEvents.inventory_changed.connect(_refresh_badge)
@@ -120,7 +138,34 @@ func _add_action_button(text: String, action: String, hold: bool, width: float, 
 	var b := TouchActionButton.new()
 	b.action = action
 	b.hold = hold
+	_walk_buttons.append(b)
 	_place(b, text, width, pos)
+
+func _build_button(text: String, action: String, width: float, pos: Vector2, bright: bool = false) -> Button:
+	var b := Button.new()
+	_place(b, text, width, pos, bright)
+	b.button_down.connect(func(): GameInput.latch_action(action))
+	return b
+
+func follow(builder: Builder) -> void:
+	_builder = builder
+	WorldEvents.building_changed.connect(_show_building)
+
+func _show_building() -> void:
+	var on := _builder != null and _builder.active
+	var holding := on and _builder.piece_id != ""
+	var aiming := on and not holding and _builder.target != ""
+	for b in _walk_buttons:
+		b.visible = not on
+	if on:
+		_interact_button.visible = false
+	_put.visible = holding or aiming
+	_put.text = "วาง" if holding else "ย้าย"
+	_put.modulate.a = 1.0 if aiming or (holding and _builder.problem == "") else 0.45
+	for b in [_turn, _grow, _shrink]:
+		b.visible = holding
+	_lift.visible = aiming
+	_done.visible = on
 
 func _on_target_changed(interactable: Node) -> void:
 	if interactable is Interactable:

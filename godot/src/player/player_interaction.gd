@@ -31,6 +31,13 @@ func _physics_process(_delta: float) -> void:
 		if _current.can_interact(player):
 			_current.interact(player)
 
+## Build mode takes over the aim and the button.
+func pause(on: bool) -> void:
+	set_physics_process(not on)
+	if on and _current != null:
+		_current = null
+		WorldEvents.interaction_target_changed.emit(null)
+
 func current() -> Interactable:
 	return _current
 

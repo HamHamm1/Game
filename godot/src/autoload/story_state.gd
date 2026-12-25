@@ -9,7 +9,7 @@ const QUESTS_DIR := "res://data/quests"
 
 const CONDITIONS: Array[String] = ["quest", "quest_ready", "daily_is", "flag", "not_flag",
 	"affinity", "affinity_below", "talked_today", "block", "not_block", "weather",
-	"can_gift", "not_can_gift", "gift_is", "gift_quality", "doing", "minute_between"]
+	"can_gift", "not_can_gift", "gift_is", "gift_quality", "doing", "minute_between", "placed"]
 const EFFECTS: Array[String] = ["set_flag", "start_quest", "complete_quest", "rest_until", "linger_until", "gift_dish"]
 ## Shared supplies the player may take each day.
 const RATION := {"fish": 2, "rice": 2, "firewood": 3}
@@ -247,6 +247,7 @@ func matches(when: Dictionary) -> bool:
 			"not_can_gift": ok = not can_gift(String(v))
 			"gift_is": ok = String(_gift["id"]) == String(v)
 			"gift_quality": ok = int(_gift["quality"]) >= int(v)
+			"placed": ok = Village.count_placed() >= int(v)
 			"flag": ok = has_flag(String(v))
 			"not_flag": ok = not has_flag(String(v))
 			"talked_today": ok = int(_last_talk.get(String(v), -1)) == TimeManager.day_index

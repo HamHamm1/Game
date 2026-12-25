@@ -10,6 +10,7 @@ const QUALITY_NAMES: Array[String] = ["", "พอกินได้", "ธรร
 var _recipes: Dictionary = {}    # id -> definition
 var _cooked: Dictionary = {}     # id -> times cooked (familiarity)
 var _best: Dictionary = {}       # id -> best quality made
+var _found: Dictionary = {}      # id -> true: worked out by trying
 
 func _ready() -> void:
 	for file_name in DirAccess.get_files_at(RECIPES_DIR):
@@ -31,10 +32,41 @@ func recipe(id: String) -> Dictionary:
 	return _recipes.get(id, {})
 
 func is_known(id: String) -> bool:
-	return StoryState.matches(recipe(id).get("when", {}))
+	if _found.has(id):
+		return true
+	return not bool(recipe(id).get("secret", false)) and StoryState.matches(recipe(id).get("when", {}))
+
+## Throw one of each of these in the pot, over one piece of firewood. Whatever the mix,
+## it becomes something: a recipe that wants exactly these (learnt from now on), or a
+## stew. Returns the recipe id, "" if something is missing.
+func improvise(items: Array, inv: PlayerInventory) -> String:
+	if items.is_empty() or inv.total_of(&"firewood") < 1:
+		return ""
+	for i: StringName in items:
+		if inv.total_of(i) < 1:
+			return ""
+	for i: StringName in items:
+		inv.remove_item(i, 1)
+	inv.remove_item(&"firewood", 1)
+	var id := outcome(items)
+	if not is_known(id):
+		_found[id] = true
+		WorldEvents.notice_posted.emit("ค้นพบเมนูใหม่: %s" % ItemRegistry.label_of(StringName(id)))
+	return id
+
+func outcome(items: Array) -> String:
+	for id: String in _recipes:
+		var wants: Array = recipe(id)["ingredients"].filter(func(n): return n["item"] != "firewood")
+		if id != "stew" and wants.size() == items.size() \
+				and wants.all(func(n): return int(n["qty"]) == 1 and StringName(n["item"]) in items):
+			return id
+	return "stew"
+
+func found() -> int:
+	return _found.size()
 
 func can_cook(id: String, inv: PlayerInventory) -> bool:
-	if not _recipes.has(id) or not is_known(id):
+	if not _recipes.has(id) or not is_known(id) or id == "stew":
 		return false
 	for n: Dictionary in recipe(id)["ingredients"]:
 		if inv.total_of(StringName(n["item"])) < int(n["qty"]):
@@ -82,8 +114,11 @@ func total() -> int:
 	return n
 
 func get_save_data() -> Dictionary:
-	return {"cooked": _cooked.duplicate(), "best": _best.duplicate()}
+	return {"cooked": _cooked.duplicate(), "best": _best.duplicate(), "found": _found.keys()}
 
 func load_save_data(data: Dictionary) -> void:
 	_cooked = (data.get("cooked", {}) as Dictionary).duplicate()
 	_best = (data.get("best", {}) as Dictionary).duplicate()
+	_found.clear()
+	for id in data.get("found", []):
+		_found[String(id)] = true

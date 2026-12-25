@@ -41,6 +41,7 @@ Fishing="*res://src/autoload/fishing.gd"
 Meals="*res://src/autoload/meals.gd"
 Skills="*res://src/autoload/skills.gd"
 Goals="*res://src/autoload/goals.gd"
+Village="*res://src/autoload/village.gd"
 DialogueManager="*res://src/autoload/dialogue_manager.gd"
 AppLifecycle="*res://src/autoload/app_lifecycle.gd"
 

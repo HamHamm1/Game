@@ -67,6 +67,7 @@ func _run() -> void:
 	_test_dinner_chapter()
 	_test_fishing()
 	_test_life()
+	_test_village()
 	_test_growth()
 
 ## Every conversation file: nodes exist, conditions/effects are known, and every
@@ -281,10 +282,100 @@ func _test_dinner_chapter() -> void:
 
 ## Everything that moves by itself.
 ## Skills, meals and goals, and what each changes in the others.
+## M2.13 — the player's own hands: placing, planting, gathering, selling, mixing.
+func _test_village() -> void:
+	var was := Village.get_save_data()
+	Village.load_save_data({})
+	_check(Village.coins == Village.FIRST_COINS and Village.count_placed() == 0, "an old save starts with a small purse and nothing placed")
+	for p: Dictionary in Village.pieces():
+		_check(ResourceLoader.exists(PlacedPieces.path_of(p)), "piece '%s' uses one of the owner's models" % p["id"])
+		if p.has("yield"):
+			_check(ItemRegistry.get_definition(StringName(p["yield"]["item"])) != null, "piece '%s' yields a real item" % p["id"])
+	var region: Node3D = (load("res://src/world/regions/hero_village.tscn") as PackedScene).instantiate()
+	add_child(region)
+	var pieces := region.get_node("PlacedPieces") as PlacedPieces
+	var nav: NpcNavigation = _nodes_of(region, "NpcNavigation")[0]
+	var bench := Village.piece("bench")
+	var fence := Village.piece("fence_low")
+	_check(pieces.reason(bench, 0.0, 13.5, 0.0, 1.0) != "", "no bench in the stream")
+	_check(pieces.reason(bench, 0.0, 200.0, 0.0, 1.0) != "", "nothing outside the village")
+	_check(pieces.reason(bench, 1.2, 5.0, 0.0, 1.0) != "", "nothing where Haruki stands")
+	var h: Vector3 = region._house_center(region.HOUSE_LAYOUT[0][0], region.HOUSE_LAYOUT[0][1], region.HOUSE_LAYOUT[0][2])
+	_check(pieces.reason(bench, h.x, h.z, 0.0, 1.0) != "", "no bench inside a house")
+	# Somewhere open.
+	var free := Vector2.INF
+	for i in 400:
+		var c := Vector2(-15.0 + (i % 20) * 1.5, -14.0 + floorf(i / 20.0) * 1.5)
+		if nav.is_walkable(c.x, c.y) and pieces.reason(bench, c.x, c.y, 0.0, 1.0) == "" \
+				and not pieces.blocks_way(bench, c.x, c.y, 0.0, 1.0):
+			free = c
+			break
+	_check(free != Vector2.INF, "a bench fits somewhere")
+	var uid := Village.place("bench", free.x, free.y, 0.0, 1.0)
+	_check(uid != "" and Village.coins == 0, "placing costs coins")
+	_check(Village.place("bench", free.x, free.y, 0.0, 1.0) == "" and Village.coins == 0, "no coins, no second bench")
+	_check(pieces.node_of(uid) != null and not _nodes_of(pieces.node_of(uid), "RestSpot").is_empty(), "the placed bench can be sat on")
+	_check(not nav.is_walkable(free.x, free.y), "villagers walk round it")
+	_check(pieces.piece_at(free) == uid, "it can be found again by looking")
+	_check(pieces.reason(fence, free.x, free.y, 0.0, 1.0) != "", "nothing solid on top of it")
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(Village.get_save_data()))
+	Village.lift(uid, null)
+	_check(Village.owned("bench") == 1 and nav.is_walkable(free.x, free.y) and pieces.node_of(uid) == null, "taking it back frees the ground")
+	Village.load_save_data(kept)
+	_check(pieces.node_of(uid) != null and Village.coins == 0, "a save brings it back, drawn")
+	# Fencing Haruki's lawn in is refused.
+	var ring: Array = []
+	var stops: Array[Vector2] = [Vector2(4, 6), Vector2(1, -14)]
+	for k in 24:
+		ring.append(PlacedPieces.area(fence, 4.0 + cos(k * TAU / 24) * 5.0, 6.0 + sin(k * TAU / 24) * 5.0, 0.0, 1.0, 0.65))
+	_check(nav.still_joined([], stops) and not nav.still_joined(ring, stops), "a closed ring of fences is noticed")
+	# Growing, taking, drying.
+	var inv := PlayerInventory.new()
+	add_child(inv)
+	var day := TimeManager.day_index
+	Village.coins = 1000
+	var tree := Village.place("sakura_small", free.x + 4.0, free.y, 0.0, 1.0)
+	_check(Village.grown(tree) == 0.0 and not Village.take_crop(tree, inv), "a sapling starts small, with nothing to take")
+	TimeManager.day_index = day + 3
+	_check(Village.grown(tree) == 1.0 and Village.take_crop(tree, inv) and inv.total_of(&"petals") >= 3, "a grown tree gives petals")
+	_check(not Village.take_crop(tree, inv), "once a day")
+	var rack := Village.place("rack", free.x, free.y + 5.0, 0.0, 1.0)
+	inv.add_item(&"ayu", 6)
+	_check(Village.hang_fish(rack, inv) == 4 and inv.total_of(&"ayu") == 2 and Village.take_fish(rack, inv) == 0, "a rack takes four fish and needs time")
+	TimeManager.day_index += 1
+	_check(Village.take_fish(rack, inv) == 4 and inv.total_of(&"fish") == 4, "a day later they are dry")
+	_check(Village.can_forage("t"), "a tree can be picked")
+	Village.forage("t", &"flower", inv)
+	_check(inv.total_of(&"flower") > 0 and not Village.can_forage("t"), "once a day each")
+	TimeManager.day_index = day
+	# Selling.
+	var stack: ItemInstance = inv.slots().filter(func(s): return s.definition_id == &"ayu")[0]
+	var purse := Village.coins
+	var got := Village.sell(stack, 99, inv)
+	_check(got > 0 and Village.coins == purse + got and inv.total_of(&"ayu") == 0, "selling a stack pays for all of it")
+	_check(Village.sell(stack, 1, inv) == 0, "nothing is sold twice")
+	# Mixing.
+	var cook := Cooking.get_save_data()
+	Cooking.load_save_data({})
+	inv.add_item(&"firewood", 3)
+	inv.add_item(&"rice", 3)
+	inv.add_item(&"mushroom", 3)
+	_check(not Cooking.is_known("mushroom_rice"), "a secret recipe starts unknown")
+	_check(Cooking.improvise([&"mushroom", &"rice"], inv) == "mushroom_rice" and Cooking.is_known("mushroom_rice"), "the right mix is learnt")
+	_check(Cooking.improvise([&"mushroom"], inv) == "stew" and inv.total_of(&"firewood") == 1, "any other mix is a stew")
+	Cooking.load_save_data(JSON.parse_string(JSON.stringify(Cooking.get_save_data())))
+	_check(Cooking.is_known("mushroom_rice"), "and stays learnt after loading")
+	Cooking.load_save_data(cook)
+	Village.load_save_data({})
+	_check(pieces.get_child_count() == 0 or pieces.get_children().all(func(c): return c.is_queued_for_deletion()), "loading an empty village clears it")
+	inv.free()
+	region.free()
+	Village.load_save_data(was)
+
 func _test_growth() -> void:
 	print("[growth]")
 	var keep := {}
-	for sys: Object in [Skills, Meals, Goals, Fishing, Cooking, StoryState]:
+	for sys: Object in [Skills, Meals, Goals, Fishing, Cooking, StoryState, Village]:
 		keep[sys] = sys.get_save_data()
 		sys.load_save_data({})
 	var inv := PlayerInventory.new()
@@ -321,7 +412,7 @@ func _test_growth() -> void:
 		kinds[e.get("kind", "")] = true
 		inv.add_item(StringName(id), 1, 3)
 		var dish := inv.slots()[inv.slot_count() - 1]
-		_check(Meals.eat(dish, inv) and Meals.is_active(e["kind"]) and inv.total_of(StringName(id)) == 0, "%s can be eaten" % id)
+		_check(Meals.eat(dish, inv) and (Meals.is_active(e["kind"]) or e["kind"] == "surprise" and Meals.active_text() != "") and inv.total_of(StringName(id)) == 0, "%s can be eaten" % id)
 		_check(not Meals.eat(dish, inv), "but only once")
 	_check(kinds.size() == Cooking.recipes().size(), "every dish has its own effect")
 	_check(Meals.minutes_for("onigiri", 5) > Meals.minutes_for("onigiri", 1), "a better dish lasts longer")

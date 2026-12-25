@@ -153,6 +153,7 @@ func _ready() -> void:
 	_place_vegetation() # M2.4-D: ONLY owner-supplied vegetation + rock GLBs
 	_play_boundary()    # M2.4-D.3: invisible edge wall at the small ground's rim
 	_build_navigation() # M2.5.1: village navmesh from terrain + collider footprints
+	_build_placed()     # M2.13: what the player has put down
 	_place_npc()        # M2.5: one high-fidelity NPC prototype (now autonomous)
 
 ## Clear the global ground provider when this region leaves the tree, so nothing
@@ -581,6 +582,14 @@ func _prop(path: String, x: float, z: float, yaw: float, s: float,
 		n.add_child(spot)
 	elif path == PropKit.BENCH:
 		n.add_child(RestSpot.new())
+	elif path == PropKit.BASKETS:
+		n.add_child(TradeSpot.new())
+		PlacedPieces.aim_box(n, Vector3(1.9, 0.7, 1.6) * s)
+	var find := ForageSpot.for_model(path, x, z)
+	if find != null:
+		n.add_child(find)
+		if collide.is_empty():
+			PlacedPieces.aim_box(n, Vector3(1.6, 1.8, 1.6) * s)
 	_stand(n, path, x, z, yaw, s, y_off)
 	if excl > 0.0:
 		_excl.append(Rect2(x - excl * 0.5, z - excl * 0.5, excl, excl))
@@ -774,6 +783,12 @@ func _build_navigation() -> void:
 		_terrain.village_center(), _terrain.play_radius(),
 		_house_pads(), _gather_nav_blockers(), NPC_ANCHORS)
 	_nav.build()
+
+func _build_placed() -> void:
+	var pieces := PlacedPieces.new()
+	pieces.name = "PlacedPieces"
+	pieces.setup(_terrain, _nav, _push_off_houses, _gather_nav_blockers())
+	add_child(pieces)
 
 ## Solid-prop footprints (bridge deck, sheds, racks, benches, fences, big rocks,
 ## tree trunks, signposts) as XZ rects, from their PropKit "PropCollision" bodies,
@@ -1067,6 +1082,7 @@ func _bank_rocks(x: float, side: int, yaw: float, s: float) -> void:
 		if signf(out.y) != signf(float(side)):
 			out = -out
 		var p := c + out * (_terrain.stream_half_width() + 0.45 * s + 0.4)
-		_stand(PropKit.make(PropKit.RIVER_ROCKS_MID, s, "box", 0.3), PropKit.RIVER_ROCKS_MID,
-			p.x, p.y, yaw, s)
+		var rocks := PropKit.make(PropKit.RIVER_ROCKS_MID, s, "box", 0.3)
+		rocks.add_child(ForageSpot.for_model(PropKit.RIVER_ROCKS_MID, p.x, p.y))
+		_stand(rocks, PropKit.RIVER_ROCKS_MID, p.x, p.y, yaw, s)
 		return

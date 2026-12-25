@@ -87,6 +87,60 @@
     }
   },
   {
+    "id": "place1",
+    "label": "วางของชิ้นแรกในหมู่บ้าน",
+    "stat": "placed",
+    "target": 1,
+    "coins": 40
+  },
+  {
+    "id": "place10",
+    "label": "วางของ 10 ชิ้น",
+    "stat": "placed",
+    "target": 10,
+    "coins": 100
+  },
+  {
+    "id": "place30",
+    "label": "วางของ 30 ชิ้น",
+    "stat": "placed",
+    "target": 30,
+    "coins": 250
+  },
+  {
+    "id": "earn200",
+    "label": "ขายของได้ 200 เหรียญ",
+    "stat": "earned",
+    "target": 200,
+    "reward": [
+      {
+        "item": "egg",
+        "qty": 4
+      }
+    ]
+  },
+  {
+    "id": "forage20",
+    "label": "เก็บของจากต้นไม้ ดอกไม้ และหิน 20 ครั้ง",
+    "stat": "count",
+    "of": "foraged",
+    "target": 20,
+    "coins": 50,
+    "points": {
+      "gathering": 40
+    }
+  },
+  {
+    "id": "found3",
+    "label": "ผสมเมนูใหม่เองได้ 3 อย่าง",
+    "stat": "found",
+    "target": 3,
+    "coins": 80,
+    "points": {
+      "cooking": 40
+    }
+  },
+  {
     "id": "eat5",
     "label": "กินอาหารที่ทำเอง 5 ครั้ง",
     "stat": "count",

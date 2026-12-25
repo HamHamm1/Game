@@ -70,6 +70,22 @@ func _ready() -> void:
 	bag.player = player
 	add_child(bag)
 
+	var builder := Builder.new()
+	builder.name = "Builder"
+	builder.player = player
+	add_child(builder)
+	mobile_hud.follow(builder)
+	hud.builder = builder
+
+	var build := BuildPanel.new()
+	build.name = "BuildPanel"
+	build.builder = builder
+	add_child(build)
+
+	var sign_panel := SignPanel.new()
+	sign_panel.name = "SignPanel"
+	add_child(sign_panel)
+
 	pause_menu = PauseMenu.new()
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)

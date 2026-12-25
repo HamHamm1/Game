@@ -17,6 +17,7 @@ var _list: VBoxContainer
 var _detail: BoxContainer
 var _tab: int = 0
 var _chosen: ItemInstance
+var _trading: bool = false   # opened at the village baskets
 var _memories: Array = []
 
 func _ready() -> void:
@@ -50,12 +51,22 @@ func _ready() -> void:
 	(_detail.get_parent() as Control).custom_minimum_size = Vector2(330, 0)
 	(_detail.get_parent() as Control).size_flags_horizontal = Control.SIZE_FILL
 	WorldEvents.game_loaded.connect(func(): set_open(false))
+	WorldEvents.trade_requested.connect(_trade)
 
 func _process(_delta: float) -> void:
 	if GameInput.consume_action("bag") and player != null:
 		_chosen = null
+		_trading = false
 		show_tab(1 if Goals.waiting() > 0 else 0)
 		set_open(true)
+
+func _trade() -> void:
+	if GameInput.is_gameplay_locked() or player == null:
+		return
+	_chosen = null
+	_trading = true
+	show_tab(0)
+	set_open(true)
 
 func show_tab(tab: int) -> void:
 	var same := tab == _tab
@@ -84,6 +95,8 @@ func _empty(text: String) -> void:
 # --- bag ---------------------------------------------------------------------
 
 func _bag() -> void:
+	_title.text = "ขายของ" if _trading else TABS[0]
+	_side.text = "มี %d เหรียญ" % Village.coins
 	var slots := player.inventory.slots()
 	if _chosen not in slots:
 		_chosen = slots[0] if not slots.is_empty() else null
@@ -129,8 +142,9 @@ func _show_detail() -> void:
 				UiKit.duration(Meals.minutes_for(String(id), _chosen.quality))], 21, UiKit.MOSS, true)
 			if Meals.minutes_left() > 0:
 				UiKit.label(_detail, "จะแทนผลของมื้อก่อนที่ยังเหลืออยู่", UiKit.SMALL, UiKit.MIST, true)
-			_push_down()
-			make_button(_detail, "กินเลย", _eat, "Primary")
+			if not _trading:
+				_push_down()
+				make_button(_detail, "กินเลย", _eat, "Primary")
 	else:
 		var uses: Array[String] = []
 		for r: Dictionary in Cooking.recipes():
@@ -138,6 +152,18 @@ func _show_detail() -> void:
 				uses.append(ItemRegistry.label_of(StringName(r["id"])))
 		if not uses.is_empty():
 			UiKit.label(_detail, "ใช้ทำ: " + ", ".join(uses), 21, UiKit.THREAD, true)
+
+	if _trading:
+		UiKit.label(_detail, "ราคาชิ้นละ %d เหรียญ" % Village.price_of(_chosen), 21, UiKit.PINK)
+		_push_down()
+		make_button(_detail, "ขาย 1 ชิ้น", _sell.bind(1), "Primary")
+		if _chosen.quantity > 1:
+			make_button(_detail, "ขายทั้งหมด (%d เหรียญ)" % (Village.price_of(_chosen) * _chosen.quantity), _sell.bind(_chosen.quantity), "Inset")
+
+func _sell(qty: int) -> void:
+	WorldEvents.notice_posted.emit("ได้ %d เหรียญ" % Village.sell(_chosen, qty, player.inventory))
+	Sound.play("pickup")
+	show_tab(0)
 
 func _push_down() -> void:
 	var s := Control.new()

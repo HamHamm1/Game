@@ -1,0 +1,215 @@
+[
+  {
+    "id": "flowers",
+    "label": "กอดอกไม้",
+    "text": "ปลูกแล้วโตใน 1 วัน เก็บดอกได้ทุกวัน",
+    "model": "veg/mid/flowers.glb",
+    "scale": 0.42,
+    "price": 8,
+    "grow_days": 1,
+    "use": "crop",
+    "yield": {
+      "item": "flower",
+      "qty": 2
+    }
+  },
+  {
+    "id": "sakura_small",
+    "label": "กล้าซากุระต้นเล็ก",
+    "text": "โตเต็มที่ใน 3 วัน เก็บกลีบได้ทุกวัน",
+    "model": "veg/mid/sakura_small.glb",
+    "scale": 1.5,
+    "price": 30,
+    "collide": "post",
+    "grow_days": 3,
+    "use": "crop",
+    "yield": {
+      "item": "petals",
+      "qty": 3
+    }
+  },
+  {
+    "id": "sakura_large",
+    "label": "กล้าซากุระต้นใหญ่",
+    "text": "โตเต็มที่ใน 5 วัน เก็บกลีบได้ทุกวัน",
+    "model": "veg/mid/sakura_large.glb",
+    "scale": 2.9,
+    "price": 60,
+    "collide": "post",
+    "grow_days": 5,
+    "use": "crop",
+    "yield": {
+      "item": "petals",
+      "qty": 6
+    }
+  },
+  {
+    "id": "pine",
+    "label": "กล้าสน",
+    "text": "โตเต็มที่ใน 4 วัน มีเห็ดขึ้นใต้ต้นทุกวัน",
+    "model": "veg/mid/pine.glb",
+    "scale": 3.4,
+    "price": 40,
+    "collide": "post",
+    "grow_days": 4,
+    "use": "crop",
+    "yield": {
+      "item": "mushroom",
+      "qty": 1
+    }
+  },
+  {
+    "id": "bench",
+    "label": "ม้านั่ง",
+    "text": "นั่งพักให้เวลาผ่านไปได้",
+    "model": "props/prop13.glb",
+    "scale": 0.85,
+    "price": 60,
+    "collide": "box",
+    "cap": 0.5,
+    "use": "rest",
+    "clear": true
+  },
+  {
+    "id": "lantern",
+    "label": "โคม",
+    "text": "วางกับพื้น ติดไฟเองตอนกลางคืน",
+    "model": "props/prop09.glb",
+    "scale": 0.45,
+    "price": 45,
+    "collide": "post",
+    "use": "lamp",
+    "clear": true
+  },
+  {
+    "id": "pot",
+    "label": "เตาดิน",
+    "text": "ทำอาหารตรงไหนก็ได้",
+    "model": "props/prop05.glb",
+    "scale": 0.35,
+    "price": 80,
+    "collide": "box",
+    "use": "cook",
+    "clear": true,
+    "max": 4
+  },
+  {
+    "id": "rack",
+    "label": "ราวตาก",
+    "text": "เอาปลาสดมาตาก 8 ชั่วโมงได้ปลาตากแห้ง",
+    "model": "props/prop07.glb",
+    "scale": 1.0,
+    "price": 120,
+    "collide": "box",
+    "use": "dry",
+    "clear": true,
+    "max": 3
+  },
+  {
+    "id": "woodpile",
+    "label": "ชั้นฟืน",
+    "text": "มีฟืนให้หยิบวันละ 3 ท่อน",
+    "model": "props/prop03.glb",
+    "scale": 1.0,
+    "price": 120,
+    "collide": "box",
+    "use": "crop",
+    "clear": true,
+    "max": 2,
+    "yield": {
+      "item": "firewood",
+      "qty": 3
+    }
+  },
+  {
+    "id": "shed",
+    "label": "โรงเก็บของ",
+    "text": "มีข้าวสารให้หยิบวันละ 2 ถุง",
+    "model": "props/prop08.glb",
+    "scale": 1.5,
+    "price": 250,
+    "collide": "box",
+    "use": "crop",
+    "clear": true,
+    "max": 1,
+    "yield": {
+      "item": "rice",
+      "qty": 2
+    }
+  },
+  {
+    "id": "baskets",
+    "label": "ตะกร้าแลกของ",
+    "text": "ใส่ของที่อยากขายลงไปได้ทุกอย่าง",
+    "model": "props/prop04.glb",
+    "scale": 0.5,
+    "price": 50,
+    "use": "trade",
+    "clear": true,
+    "max": 3
+  },
+  {
+    "id": "sign",
+    "label": "ป้าย",
+    "text": "เขียนข้อความเองได้",
+    "model": "props/prop11.glb",
+    "scale": 0.85,
+    "price": 35,
+    "collide": "post",
+    "use": "sign",
+    "clear": true
+  },
+  {
+    "id": "fence_low",
+    "label": "รั้วเตี้ย",
+    "text": "ต่อกันเองเมื่อวางใกล้กัน",
+    "model": "props/prop10.glb",
+    "scale": 0.85,
+    "price": 15,
+    "collide": "box",
+    "clear": true,
+    "snap": true
+  },
+  {
+    "id": "fence_tall",
+    "label": "รั้วสูง",
+    "text": "ต่อกันเองเมื่อวางใกล้กัน",
+    "model": "props/prop02.glb",
+    "scale": 0.8,
+    "price": 25,
+    "collide": "box",
+    "clear": true,
+    "snap": true,
+    "max": 16
+  },
+  {
+    "id": "paving",
+    "label": "แผ่นหินปูพื้น",
+    "text": "ปูเป็นลานหรือทางเดิน",
+    "model": "props/prop12.glb",
+    "scale": 0.9,
+    "price": 10,
+    "clear": true
+  },
+  {
+    "id": "rocks",
+    "label": "กองหิน",
+    "text": "วางในลำธารก็ได้",
+    "model": "veg/mid/river_rocks.glb",
+    "scale": 1.0,
+    "price": 15,
+    "collide": "box",
+    "cap": 0.3,
+    "water": true,
+    "clear": true
+  },
+  {
+    "id": "tools",
+    "label": "เครื่องมือสวน",
+    "text": "วางไว้ให้ดูมีคนทำสวน",
+    "model": "props/prop06.glb",
+    "scale": 0.3,
+    "price": 20,
+    "clear": true
+  }
+]

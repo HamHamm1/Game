@@ -26,9 +26,11 @@ func eat(inst: ItemInstance, inv: PlayerInventory) -> bool:
 		return false
 	_dish = dish
 	_until = _now() + minutes_for(dish, inst.quality)
+	if effect_of(dish)["kind"] == "surprise":   # a stew does what some other dish does
+		_dish = Cooking.recipes().filter(func(r): return r["id"] != dish).pick_random()["id"]
 	inv.take_one(inst)
 	Goals.count("eaten")
-	WorldEvents.notice_posted.emit("กิน%s: %s" % [ItemRegistry.label_of(StringName(dish)), effect_of(dish)["text"]])
+	WorldEvents.notice_posted.emit("กิน%s: %s" % [ItemRegistry.label_of(StringName(dish)), effect_of(_dish)["text"]])
 	WorldEvents.story_changed.emit()
 	AutosaveManager.request_autosave("meal", true)
 	return true

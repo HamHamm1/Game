@@ -27,6 +27,11 @@ var _pads: Array = []         # [{c:Vector2, r:float}] — house no-go discs
 var _blockers: Array = []     # [Rect2] — solid-prop XZ footprints
 var _anchors: Array = []      # [Vector2] — safe destination seeds
 var _region: NavigationRegion3D
+var _origin: Vector2
+var _cols: int = 0
+var _verts := PackedVector3Array()
+var _open := PackedByteArray()   # cells free of everything that never moves
+var _extra: Array = []
 
 func configure(ground: Callable, stream_dist: Callable, stream_half: float,
 		center: Vector2, radius: float, pads: Array, blockers: Array, anchors: Array) -> void:
@@ -41,37 +46,95 @@ func configure(ground: Callable, stream_dist: Callable, stream_half: float,
 
 ## Build the NavigationRegion3D + terrain-conforming grid navmesh (once).
 func build() -> void:
+	_origin = _center - Vector2(_radius + CELL, _radius + CELL)
+	_cols = int(ceil((_radius * 2.0 + CELL * 2.0) / CELL)) + 1
+	_verts.resize(_cols * _cols)
+	for j in _cols:
+		for i in _cols:
+			var x := _origin.x + float(i) * CELL
+			var z := _origin.y + float(j) * CELL
+			_verts[j * _cols + i] = Vector3(x, _ground.call(x, z), z)
+	_open.resize(_cols * _cols)
+	for j in _cols - 1:
+		for i in _cols - 1:
+			var c := _cell_middle(j * _cols + i)
+			_open[j * _cols + i] = 1 if is_walkable(c.x, c.y) else 0
+	_region = NavigationRegion3D.new()
+	_region.name = "VillageNav"
+	_make_mesh()
+	add_child(_region)
+
+func _cell_middle(q: int) -> Vector2:
+	return _origin + Vector2(q % _cols + 0.5, floorf(float(q) / _cols) + 0.5) * CELL
+
+## The open cells with these extra obstacles standing.
+func _open_with(extra: Array) -> PackedByteArray:
+	var out := _open.duplicate()
+	for a: Dictionary in extra:
+		var middle := (a["to"] as Transform2D).affine_inverse().origin
+		var r: float = (a["half"] as Vector2).length()
+		var lo := Vector2i(((middle - Vector2(r, r) - _origin) / CELL).floor())
+		var hi := Vector2i(((middle + Vector2(r, r) - _origin) / CELL).floor())
+		for j in range(maxi(lo.y, 0), mini(hi.y, _cols - 2) + 1):
+			for i in range(maxi(lo.x, 0), mini(hi.x, _cols - 2) + 1):
+				if PlacedPieces.inside(a, _cell_middle(j * _cols + i)):
+					out[j * _cols + i] = 0
+	return out
+
+func _make_mesh() -> void:
 	var nm := NavigationMesh.new()
 	nm.agent_radius = 0.35
 	nm.agent_height = 1.6
 	nm.cell_size = 0.25
-	var min_x := _center.x - _radius - CELL
-	var min_z := _center.y - _radius - CELL
-	var cols := int(ceil((_radius * 2.0 + CELL * 2.0) / CELL)) + 1
-	var rows := cols
-	var verts := PackedVector3Array()
-	verts.resize(cols * rows)
-	for j in rows:
-		for i in cols:
-			var x := min_x + float(i) * CELL
-			var z := min_z + float(j) * CELL
-			verts[j * cols + i] = Vector3(x, _ground.call(x, z), z)
-	nm.vertices = verts
-	for j in rows - 1:
-		for i in cols - 1:
-			var cx := min_x + (float(i) + 0.5) * CELL
-			var cz := min_z + (float(j) + 0.5) * CELL
-			if not is_walkable(cx, cz):
-				continue
-			var a := j * cols + i
-			var b := (j + 1) * cols + i
-			var c := (j + 1) * cols + (i + 1)
-			var d := j * cols + (i + 1)
-			nm.add_polygon(PackedInt32Array([a, b, c, d]))   # CCW from above (up normal)
-	_region = NavigationRegion3D.new()
-	_region.name = "VillageNav"
+	nm.vertices = _verts
+	var open := _open_with(_extra)
+	for q in open.size():
+		if open[q] == 1:   # CCW from above (up normal)
+			nm.add_polygon(PackedInt32Array([q, q + _cols, q + _cols + 1, q + 1]))
 	_region.navigation_mesh = nm
-	add_child(_region)
+
+## Obstacles that come and go (PlacedPieces.area each).
+func set_extra(extra: Array) -> void:
+	if extra.is_empty() and _extra.is_empty():
+		return
+	_extra = extra
+	_make_mesh()
+
+## With these obstacles, can a villager still walk between all the `stops` that are
+## joined without any?
+func still_joined(extra: Array, stops: Array[Vector2]) -> bool:
+	var before := _reached(_open, stops[0])
+	var after := _reached(_open_with(extra), stops[0])
+	return stops.all(func(s: Vector2) -> bool: return not _touches(before, s) or _touches(after, s))
+
+func _cell_of(p: Vector2) -> int:
+	var c := Vector2i(((p - _origin) / CELL).floor())
+	return c.y * _cols + c.x
+
+func _around(p: Vector2) -> Array:
+	var q := _cell_of(p)
+	return [q, q - 1, q + 1, q - _cols, q + _cols]
+
+func _touches(reached: PackedByteArray, p: Vector2) -> bool:
+	return _around(p).any(func(q: int) -> bool: return reached[q] == 1)
+
+func _reached(open: PackedByteArray, from: Vector2) -> PackedByteArray:
+	var seen := PackedByteArray()
+	seen.resize(open.size())
+	var todo := PackedInt32Array()
+	for q: int in _around(from):
+		if open[q] == 1:
+			seen[q] = 1
+			todo.append(q)
+			break
+	while not todo.is_empty():
+		var q := todo[todo.size() - 1]
+		todo.remove_at(todo.size() - 1)
+		for n: int in [q - 1, q + 1, q - _cols, q + _cols]:
+			if n >= 0 and n < open.size() and open[n] == 1 and seen[n] == 0:
+				seen[n] = 1
+				todo.append(n)
+	return seen
 
 ## Pure geometric walkability test (also used to pre-filter destinations + tests):
 ## inside the play disc, clear of the stream, houses and solid props.
@@ -86,6 +149,9 @@ func is_walkable(x: float, z: float) -> bool:
 			return false
 	for b in _blockers:
 		if (b as Rect2).has_point(p):
+			return false
+	for a: Dictionary in _extra:
+		if PlacedPieces.inside(a, p):
 			return false
 	return true
 
