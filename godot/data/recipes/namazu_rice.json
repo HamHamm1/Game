@@ -24,5 +24,10 @@
   "when": {
     "flag": "caught_namazu"
   },
-  "locked_text": "ต้องเคยจับปลาดุกนามาซุก่อน"
+  "locked_text": "ต้องเคยจับปลาดุกนามาซุก่อน",
+  "effect": {
+    "kind": "warm",
+    "text": "ของฝากสนิทใจขึ้นอีกขั้น",
+    "minutes": 480
+  }
 }

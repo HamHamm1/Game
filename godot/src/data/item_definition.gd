@@ -15,6 +15,7 @@ const VALID_CATEGORIES: Array[String] = [
 var id: StringName
 var display_name: String
 var label: String          # name shown to the player (Thai)
+var text: String           # one line about it
 var category: StringName
 var stack_size: int
 var base_value: int
@@ -36,6 +37,7 @@ static func from_dict(item_id: String, d: Dictionary) -> ItemDefinition:
 	def.id = StringName(item_id)
 	def.display_name = String(d.get("display_name", item_id))
 	def.label = String(d.get("label", def.display_name))
+	def.text = String(d.get("text", ""))
 	def.category = StringName(category_str)
 	def.stack_size = maxi(1, int(d.get("stack_size", 1)))
 	def.base_value = maxi(0, int(d.get("base_value", 0)))

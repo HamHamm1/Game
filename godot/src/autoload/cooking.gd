@@ -9,6 +9,7 @@ const QUALITY_NAMES: Array[String] = ["", "พอกินได้", "ธรร
 
 var _recipes: Dictionary = {}    # id -> definition
 var _cooked: Dictionary = {}     # id -> times cooked (familiarity)
+var _best: Dictionary = {}       # id -> best quality made
 
 func _ready() -> void:
 	for file_name in DirAccess.get_files_at(RECIPES_DIR):
@@ -45,6 +46,9 @@ func begin(id: String, inv: PlayerInventory) -> bool:
 	if not can_cook(id, inv):
 		return false
 	for n: Dictionary in recipe(id)["ingredients"]:
+		if n["item"] == "firewood" and Skills.has_perk("save_wood") and randf() < 0.35:
+			WorldEvents.notice_posted.emit("คุมไฟเป็น: ไม่เสียฟืน")
+			continue
 		inv.remove_item(StringName(n["item"]), int(n["qty"]))
 	return true
 
@@ -56,16 +60,30 @@ func finish(id: String, timing: float, inv: PlayerInventory) -> int:
 	for limit: float in [0.25, 0.5, 0.75, 0.92]:
 		if score >= limit:
 			quality += 1
+	if Skills.has_perk("never_plain"):
+		quality = maxi(quality, 3)
 	_cooked[id] = times_cooked(id) + 1
+	_best[id] = maxi(best(id), quality)
 	inv.add_item(StringName(id), 1, quality)
+	Skills.gain("cooking", 6 + 3 * quality)
 	AutosaveManager.request_autosave("cooked", true)
 	return quality
 
 func times_cooked(id: String) -> int:
 	return int(_cooked.get(id, 0))
 
+func best(id: String) -> int:
+	return int(_best.get(id, 0))
+
+func total() -> int:
+	var n := 0
+	for id in _cooked:
+		n += int(_cooked[id])
+	return n
+
 func get_save_data() -> Dictionary:
-	return {"cooked": _cooked.duplicate()}
+	return {"cooked": _cooked.duplicate(), "best": _best.duplicate()}
 
 func load_save_data(data: Dictionary) -> void:
 	_cooked = (data.get("cooked", {}) as Dictionary).duplicate()
+	_best = (data.get("best", {}) as Dictionary).duplicate()

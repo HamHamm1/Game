@@ -5,14 +5,12 @@ extends ModalPanel
 
 enum Stage { WAIT, BITE, PLAY, PAUSE, RESULT }
 
-const BITE_TIME := 1.1       # seconds to strike
-const LAND_SCORE := 0.3      # average timing needed to land a fish
-
 var player: Player
 var stage: Stage = Stage.WAIT
 
 var _title: Label
-var _text: Label
+var _dots: StepDots
+var _text: WrapLabel
 var _bar: TimingBar
 var _grid: GridContainer
 var _wait: float = 0.0
@@ -26,9 +24,12 @@ var _look: Tween
 
 func _ready() -> void:
 	build_frame()
-	_title = make_label(_col, 26, Color(0.95, 0.76, 0.62))
-	_text = make_label(_col, 26)
-	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var row := UiKit.stack(_col, 12, true)
+	_title = UiKit.heading(row, "", UiKit.HEAD, UiKit.PINK)
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_dots = StepDots.new()
+	row.add_child(_dots)
+	_text = UiKit.label(_col, "", 26, UiKit.THREAD, true)
 	_bar = TimingBar.new()
 	_col.add_child(_bar)
 	_grid = make_grid(_col)
@@ -60,10 +61,11 @@ func close() -> void:
 
 func _cast() -> void:
 	stage = Stage.WAIT
-	_wait = randf_range(3.0, 8.0)
+	_wait = Fishing.wait_time()
+	_dots.visible = false
 	_nibble = randf_range(1.0, 2.5)
 	_title.text = "ริมลำธาร"
-	_text.text = "หย่อนเบ็ดแล้ว คอยดูวงน้ำ... พอปลากินเบ็ดค่อยแตะ"
+	_text.words = "หย่อนเบ็ดแล้ว คอยดูวงน้ำ... พอปลากินเบ็ดค่อยแตะ"
 	_bar.visible = false
 	_buttons([["เก็บเบ็ด", close]])
 	_ring = 0.5
@@ -72,15 +74,15 @@ func _cast() -> void:
 func _buttons(list: Array) -> void:
 	clear(_grid)
 	for b: Array in list:
-		make_button(_grid, b[0], b[1])
+		make_button(_grid, b[0], b[1], b[2] if b.size() > 2 else "")
 	_grid.visible = not list.is_empty()
 
 func _on_tap() -> void:
 	match stage:
 		Stage.WAIT:
 			# Too early: it swims off for a moment. No other penalty.
-			_text.text = "ใจร้อนไปหน่อย ปลาตกใจหนีไปแล้ว รอใหม่นะ"
-			_wait = randf_range(4.0, 8.0)
+			_text.words = "ใจร้อนไปหน่อย ปลาตกใจหนีไปแล้ว รอใหม่นะ"
+			_wait = Fishing.wait_time() + 1.0
 			_nibble = 2.5
 			_ring = 0.4
 		Stage.BITE:
@@ -88,13 +90,16 @@ func _on_tap() -> void:
 			_score = 0.0
 			_title.text = "ติดเบ็ดแล้ว!"
 			_buttons([])
+			_dots.begin(int(Fishing.fish(_id)["pulls"]))
+			_dots.visible = true
 			_next_pull()
 		Stage.PLAY:
 			var s := _bar.stop()
 			_score += s
+			_dots.add(s)
 			_ring = 1.0
 			Sound.play("splash", -4.0)
-			_text.text = "ดึงได้จังหวะเลย!" if s > 0.6 else ("ยังอยู่ ๆ" if s > 0.2 else "สายตึงไปแล้ว!")
+			_text.words = "ดึงได้จังหวะเลย!" if s > 0.6 else ("ยังอยู่ ๆ" if s > 0.2 else "สายตึงไปแล้ว!")
 			_pull += 1
 			stage = Stage.PAUSE
 			_wait = 0.7
@@ -103,8 +108,9 @@ func _next_pull() -> void:
 	stage = Stage.PLAY
 	var d := Fishing.fish(_id)
 	_bar.visible = true
-	_text.text = "แตะตอนขีดขาวอยู่ตรงช่องสว่าง (%d/%d)" % [_pull + 1, int(d["pulls"])]
-	_bar.start(randf_range(0.25, 0.8), float(d["speed"]) * (1.0 + 0.12 * _pull))
+	_text.words = "แตะตอนขีดขาวอยู่ตรงช่องชมพู"
+	_bar.start(randf_range(0.25, 0.8), float(d["speed"]) * (1.0 + 0.12 * _pull) * Skills.tempo("fishing"),
+		Skills.steadiness("fishing"))
 
 func _process(delta: float) -> void:
 	if not visible:
@@ -125,10 +131,10 @@ func _process(delta: float) -> void:
 		Stage.WAIT:
 			_id = Fishing.pick(randf())
 			stage = Stage.BITE
-			_wait = BITE_TIME
+			_wait = Fishing.strike_time()
 			_ring = 1.0
 			_title.text = "กินเบ็ดแล้ว!"
-			_text.text = "แตะเลย!"
+			_text.words = "แตะเลย!"
 			_buttons([])   # the whole screen is the strike
 			Sound.play("splash")
 		Stage.BITE:
@@ -140,13 +146,15 @@ func _process(delta: float) -> void:
 				_finish(_score / _pull)
 
 func _finish(skill: float) -> void:
-	if skill < LAND_SCORE:
+	if skill < Fishing.land_score():
 		_ended("หลุดไปแล้ว", "เงาในน้ำตัวไม่เล็กเลย ไว้ลองใหม่")
 		return
 	var d := Fishing.fish(_id)
 	var first := Fishing.caught(_id) == 0
 	var r := Fishing.land(_id, skill, randf(), player.inventory)
 	var line := "ยาว %.1f ซม." % r["size"]
+	if int(r["count"]) > 1:
+		line = "ได้มาทีเดียวสองตัว! ตัวใหญ่" + line
 	if first:
 		line += "  ตัวแรกเลย! " + String(d["text"])
 	elif r["record"]:
@@ -160,9 +168,9 @@ func _finish(skill: float) -> void:
 func _ended(title: String, text: String) -> void:
 	stage = Stage.RESULT
 	_title.text = title
-	_text.text = text
+	_text.words = text
 	_bar.visible = false
-	_buttons([["หย่อนเบ็ดอีกที", _cast], ["พอแค่นี้", close]])
+	_buttons([["หย่อนเบ็ดอีกที", _cast, "Primary"], ["พอแค่นี้", close]])
 
 func _ripple() -> void:
 	for m: MeshInstance3D in get_tree().get_nodes_in_group(&"stream_water"):

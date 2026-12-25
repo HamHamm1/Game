@@ -20,5 +20,10 @@
   "when": {
     "flag": "caught_masu"
   },
-  "locked_text": "ต้องเคยจับปลามาสึก่อน"
+  "locked_text": "ต้องเคยจับปลามาสึก่อน",
+  "effect": {
+    "kind": "rare",
+    "text": "เจอปลาหายากง่ายขึ้น",
+    "minutes": 240
+  }
 }

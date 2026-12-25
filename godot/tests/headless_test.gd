@@ -67,6 +67,7 @@ func _run() -> void:
 	_test_dinner_chapter()
 	_test_fishing()
 	_test_life()
+	_test_growth()
 
 ## Every conversation file: nodes exist, conditions/effects are known, and every
 ## line and choice list always has something to say (no dead ends on a phone).
@@ -279,6 +280,92 @@ func _test_dinner_chapter() -> void:
 	StoryState.load_save_data(saved)
 
 ## Everything that moves by itself.
+## Skills, meals and goals, and what each changes in the others.
+func _test_growth() -> void:
+	print("[growth]")
+	var keep := {}
+	for sys: Object in [Skills, Meals, Goals, Fishing, Cooking, StoryState]:
+		keep[sys] = sys.get_save_data()
+		sys.load_save_data({})
+	var inv := PlayerInventory.new()
+
+	_check(Skills.level("cooking") == 1 and is_equal_approx(Skills.steadiness("cooking"), 1.0), "skills start plain")
+	Skills.gain("cooking", Skills.points_for(3))
+	_check(Skills.level("cooking") == 3 and Skills.progress("cooking") == 0.0, "points become levels")
+	_check(Skills.has_perk("steady_hands") and not Skills.has_perk("save_wood"), "perks arrive at their level")
+	_check(Skills.tempo("cooking") < 1.0 and Skills.tempo("fishing") == 1.0, "steady hands is for cooking only")
+	Skills.gain("cooking", 99999)
+	_check(Skills.level("cooking") == Skills.MAX_LEVEL and Skills.progress("cooking") == 1.0, "levels stop at the top")
+	_check(Skills.points_for(Skills.MAX_LEVEL) == 810, "the way to the top is as planned")
+
+	var plain := StoryState.ration(&"firewood")
+	Skills.gain("gathering", Skills.points_for(2))
+	_check(StoryState.ration(&"firewood") == plain + 2, "a gatherer gets more firewood")
+	_check(StoryState.available(&"firewood") <= plain + 2, "and no more than that a day")
+
+	# A clean hand on a bar with wider zones scores better for the same miss.
+	var bar := TimingBar.new()
+	bar.target = 0.5
+	bar._t = 0.62 / bar.speed
+	var narrow: float = bar.stop()
+	bar.start(0.5, 0.8, 1.45)
+	bar._t = 0.62 / bar.speed
+	_check(bar.stop() > narrow, "skill widens the timing bar")
+	bar.free()
+
+	var kinds := {}
+	for r: Dictionary in Cooking.recipes():
+		var id := String(r["id"])
+		var e := Meals.effect_of(id)
+		_check(int(e.get("minutes", 0)) > 0 and String(e.get("text", "")) != "", "%s does something when eaten" % id)
+		kinds[e.get("kind", "")] = true
+		inv.add_item(StringName(id), 1, 3)
+		var dish := inv.slots()[inv.slot_count() - 1]
+		_check(Meals.eat(dish, inv) and Meals.is_active(e["kind"]) and inv.total_of(StringName(id)) == 0, "%s can be eaten" % id)
+		_check(not Meals.eat(dish, inv), "but only once")
+	_check(kinds.size() == Cooking.recipes().size(), "every dish has its own effect")
+	_check(Meals.minutes_for("onigiri", 5) > Meals.minutes_for("onigiri", 1), "a better dish lasts longer")
+	inv.add_item(&"rice", 1)
+	_check(not Meals.eat(inv.slots()[0], inv) and inv.total_of(&"rice") == 1, "raw rice is not a meal")
+	var now := TimeManager.day_index
+	TimeManager.day_index += 1
+	_check(Meals.minutes_left() == 0 and Meals.active_text() == "", "a meal wears off")
+	TimeManager.day_index = now
+	var meal: Dictionary = JSON.parse_string(JSON.stringify(Meals.get_save_data()))
+	var left := Meals.minutes_left()
+	Meals.load_save_data({})
+	Meals.load_save_data(meal)
+	_check(Meals.minutes_left() == left and left > 0, "a meal survives saving")
+
+	var ids := {}
+	for g: Dictionary in Goals.all():
+		ids[g["id"]] = true
+		_check(String(g["stat"]) in Goals.STATS and int(g["target"]) >= 1 and Goals.reward_text(g) != "", "goal %s is whole" % g["id"])
+		for r: Dictionary in g.get("reward", []):
+			_check(ItemRegistry.has_definition(StringName(r["item"])), "goal %s gives a real thing" % g["id"])
+		if g["stat"] == "quest":
+			_check(not StoryState.quest(g["of"]).is_empty(), "goal %s names a real quest" % g["id"])
+	_check(ids.size() == Goals.all().size(), "goal ids are unique")
+	var met: Dictionary = Goals.all()[0]
+	Goals.load_save_data({})
+	StoryState.load_save_data({})
+	_check(not Goals.claim(met, inv), "no reward before the goal")
+	StoryState.load_save_data({"flags": ["met_haruki"]})
+	var rice := inv.total_of(&"rice")
+	_check(Goals.claim(met, inv) and inv.total_of(&"rice") == rice + 2, "a goal pays")
+	Goals.load_save_data(JSON.parse_string(JSON.stringify(Goals.get_save_data())))
+	_check(not Goals.claim(met, inv) and inv.total_of(&"rice") == rice + 2, "once, also after loading")
+
+	# Thai wraps without losing or repeating a letter.
+	var font: Font = load("res://assets/fonts/anuphan_medium.ttf")
+	var line := "ปลาตากแดดจนแห้ง เก็บไว้กินได้นาน"
+	var cut := WrapLabel.lines_for(line, font, 21, 285.0)
+	_check(cut.size() == 2 and "".join(cut).replace(" ", "") == line.replace(" ", ""), "wrapped Thai keeps every letter")
+
+	inv.free()
+	for sys: Object in keep:
+		sys.load_save_data(keep[sys])
+
 func _test_life() -> void:
 	var box := AABB(Vector3(-1, -0.5, -1), Vector3(2, 1, 2))
 	var grass := Foliage.material_for("res://assets/meshes/veg/lite/grass_clump.glb", box)

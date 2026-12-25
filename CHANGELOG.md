@@ -13,6 +13,24 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.12 — One look, and systems that feed each other `NEEDS TESTING`
+
+No new models. **NOT** ANDROID VERIFIED.
+
+- **`UiKit`**: one palette (indigo cloth, white thread, blossom pink, moss), one theme and
+  two bundled Thai fonts for every screen: Trirong and Anuphan, both SIL OFL 1.1, licences
+  beside them in `assets/fonts` and in the APK. `StitchedPanel` draws the hem.
+- All screens restyled and in Thai: HUD, touch controls, conversation (lines type out; a
+  tap finishes them), hearth, fishing, notebook, pause menu.
+- **`WrapLabel`**: Godot 4.3 repeats the last letter when it wraps between two Thai words.
+  This label works out the breaks itself. Use `UiKit.label(..., wrap = true)`.
+- **NEW `Skills`** (`data/skills`): cooking, fishing and gathering, ten levels, three perks
+  each. Levels widen the timing bar.
+- **NEW `Meals`**: a dish can be eaten instead of given away. Every recipe has its own
+  `effect`; one at a time, longer for a better dish.
+- **NEW `Goals`** (`data/goals/goals.json`): eighteen aims with rewards, read from the
+  systems that own the facts. The notebook button counts the ones waiting.
+
 ### Phase 2 M2.11 — Fishing, and the notebook `NEEDS TESTING`
 
 No new models: no rod or fish is drawn. **NOT** ANDROID VERIFIED.

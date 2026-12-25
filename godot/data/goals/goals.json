@@ -1,0 +1,263 @@
+[
+  {
+    "id": "met",
+    "label": "ทำความรู้จักกับ Haruki",
+    "stat": "flag",
+    "of": "met_haruki",
+    "target": 1,
+    "reward": [
+      {
+        "item": "rice",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "supper",
+    "label": "ช่วยเตรียมมื้อเย็นให้ Haruki",
+    "stat": "quest",
+    "of": "haruki_supper",
+    "target": 1,
+    "reward": [
+      {
+        "item": "firewood",
+        "qty": 3
+      }
+    ]
+  },
+  {
+    "id": "cook1",
+    "label": "ทำอาหารจานแรก",
+    "stat": "cooked",
+    "target": 1,
+    "reward": [
+      {
+        "item": "egg",
+        "qty": 1
+      },
+      {
+        "item": "firewood",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "cook15",
+    "label": "ทำอาหาร 15 จาน",
+    "stat": "cooked",
+    "target": 15,
+    "reward": [
+      {
+        "item": "rice",
+        "qty": 3
+      }
+    ],
+    "points": {
+      "cooking": 40
+    }
+  },
+  {
+    "id": "recipes5",
+    "label": "ทำอาหารให้ได้ 5 เมนู",
+    "stat": "recipes",
+    "target": 5,
+    "reward": [
+      {
+        "item": "egg",
+        "qty": 3
+      }
+    ],
+    "points": {
+      "cooking": 40
+    }
+  },
+  {
+    "id": "perfect",
+    "label": "ทำอาหารคุณภาพสมบูรณ์แบบ",
+    "stat": "best_dish",
+    "target": 5,
+    "reward": [
+      {
+        "item": "egg",
+        "qty": 2
+      }
+    ],
+    "points": {
+      "cooking": 50
+    }
+  },
+  {
+    "id": "eat5",
+    "label": "กินอาหารที่ทำเอง 5 ครั้ง",
+    "stat": "count",
+    "of": "eaten",
+    "target": 5,
+    "reward": [
+      {
+        "item": "firewood",
+        "qty": 5
+      }
+    ]
+  },
+  {
+    "id": "gift3",
+    "label": "เอาของกินไปฝาก 3 ครั้ง",
+    "stat": "count",
+    "of": "gifts",
+    "target": 3,
+    "reward": [
+      {
+        "item": "egg",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "errand5",
+    "label": "ช่วยงานประจำวัน 5 ครั้ง",
+    "stat": "count",
+    "of": "errands",
+    "target": 5,
+    "reward": [
+      {
+        "item": "rice",
+        "qty": 4
+      }
+    ],
+    "points": {
+      "gathering": 40
+    }
+  },
+  {
+    "id": "rod",
+    "label": "ยืมเบ็ดของ Haruki",
+    "stat": "flag",
+    "of": "has_rod",
+    "target": 1,
+    "points": {
+      "fishing": 15
+    }
+  },
+  {
+    "id": "fish10",
+    "label": "จับปลา 10 ตัว",
+    "stat": "fish",
+    "target": 10,
+    "reward": [
+      {
+        "item": "firewood",
+        "qty": 4
+      }
+    ],
+    "points": {
+      "fishing": 40
+    }
+  },
+  {
+    "id": "species3",
+    "label": "จับปลาให้ได้ 3 ชนิด",
+    "stat": "species",
+    "target": 3,
+    "reward": [
+      {
+        "item": "rice",
+        "qty": 3
+      }
+    ],
+    "points": {
+      "fishing": 40
+    }
+  },
+  {
+    "id": "big_masu",
+    "label": "จับปลามาสึยาว 42 ซม. ขึ้นไป",
+    "stat": "longest",
+    "of": "masu",
+    "target": 42,
+    "reward": [
+      {
+        "item": "egg",
+        "qty": 3
+      }
+    ],
+    "points": {
+      "fishing": 60
+    }
+  },
+  {
+    "id": "koi",
+    "label": "เจอเงาใหญ่ใต้สะพาน",
+    "stat": "flag",
+    "of": "caught_old_koi",
+    "target": 1,
+    "reward": [
+      {
+        "item": "egg",
+        "qty": 2
+      }
+    ],
+    "points": {
+      "fishing": 60
+    }
+  },
+  {
+    "id": "dinner",
+    "label": "กินมื้อเย็นริมลำธารด้วยกัน",
+    "stat": "flag",
+    "of": "dinner_done",
+    "target": 1,
+    "reward": [
+      {
+        "item": "egg",
+        "qty": 3
+      },
+      {
+        "item": "rice",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "friend",
+    "label": "เป็นเพื่อนสนิทกับ Haruki",
+    "stat": "affinity",
+    "of": "haruki",
+    "target": 8,
+    "reward": [
+      {
+        "item": "ayu",
+        "qty": 2
+      },
+      {
+        "item": "masu",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "chef",
+    "label": "ทำอาหารถึงระดับ 8",
+    "stat": "skill",
+    "of": "cooking",
+    "target": 8,
+    "reward": [
+      {
+        "item": "egg",
+        "qty": 5
+      }
+    ]
+  },
+  {
+    "id": "angler",
+    "label": "ตกปลาถึงระดับ 8",
+    "stat": "skill",
+    "of": "fishing",
+    "target": 8,
+    "reward": [
+      {
+        "item": "masu",
+        "qty": 3
+      }
+    ]
+  }
+]

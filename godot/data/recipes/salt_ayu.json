@@ -20,5 +20,10 @@
   "when": {
     "flag": "caught_ayu"
   },
-  "locked_text": "ต้องเคยจับปลาอายุก่อน"
+  "locked_text": "ต้องเคยจับปลาอายุก่อน",
+  "effect": {
+    "kind": "eager",
+    "text": "ปลากินเบ็ดเร็วขึ้น",
+    "minutes": 240
+  }
 }

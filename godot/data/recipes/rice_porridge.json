@@ -26,5 +26,10 @@
       "haruki": 2
     }
   },
-  "locked_text": "สนิทกับ Haruki อีกนิด"
+  "locked_text": "สนิทกับ Haruki อีกนิด",
+  "effect": {
+    "kind": "calm",
+    "text": "ขีดจังหวะวิ่งช้าลง",
+    "minutes": 240
+  }
 }

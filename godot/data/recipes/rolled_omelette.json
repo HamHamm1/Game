@@ -22,5 +22,10 @@
       "haruki": 4
     }
   },
-  "locked_text": "สนิทกับ Haruki มากกว่านี้"
+  "locked_text": "สนิทกับ Haruki มากกว่านี้",
+  "effect": {
+    "kind": "bright",
+    "text": "ได้ประสบการณ์มากขึ้นครึ่งหนึ่ง",
+    "minutes": 300
+  }
 }

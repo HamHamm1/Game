@@ -13,11 +13,14 @@ var _look_area: TouchLookArea
 var _joystick: VirtualJoystick
 var _interact_button: Button
 var _menu_button: Button
+var _bag_button: Button
+var _badge: Label
 
 func _ready() -> void:
 	layer = 1  # above the status HUD
 
 	_safe = Control.new()
+	_safe.theme = UiKit.theme()
 	_safe.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_safe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_safe)
@@ -32,34 +35,32 @@ func _ready() -> void:
 	_joystick.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_joystick.custom_minimum_size = Vector2(320, 320)
 	_joystick.size = Vector2(320, 320)
-	_joystick.position = Vector2(20, -340)
+	_joystick.position = Vector2(0, -320)
 	_safe.add_child(_joystick)
 
-	# Contextual interact button, right side — hidden until a target exists.
-	_interact_button = _make_button("USE", Vector2(200, 108))
-	_interact_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	_interact_button.position = Vector2(-220, -420)
+	# Around the right thumb: act (only when there is something to do), run, jump, crouch.
+	_interact_button = Button.new()
+	_place(_interact_button, "", 148, Vector2(-300, -300), true)
 	_interact_button.button_down.connect(func(): GameInput.latch_action("interact"))
 	_interact_button.visible = false
-	_safe.add_child(_interact_button)
+	_add_action_button("วิ่ง", "sprint", true, 128, Vector2(-132, -136))
+	_add_action_button("โดด", "jump", false, 104, Vector2(-112, -258))
+	_add_action_button("ย่อ", "crouch", true, 104, Vector2(-256, -112))
 
-	# Action buttons, bottom-right cluster.
-	_add_action_button("SPRINT", "sprint", true, Vector2(-220, -180))
-	_add_action_button("CROUCH", "crouch", true, Vector2(-220, -300))
-	_add_action_button("JUMP", "jump", false, Vector2(-410, -180))
-
-	# Menu button, top-right → latches pause (PauseMenu handles it).
-	_menu_button = _make_button("☰", Vector2(96, 96))
-	_menu_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_menu_button.position = Vector2(-116, 20)
-	_menu_button.button_down.connect(func(): GameInput.latch_action("pause"))
-	_safe.add_child(_menu_button)
-
-	var bag := _make_button("กระเป๋า", Vector2(130, 96))
-	bag.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	bag.position = Vector2(-258, 20)
-	bag.button_down.connect(func(): GameInput.latch_action("bag"))
-	_safe.add_child(bag)
+	# Top right: the notebook, and the menu (latches pause; PauseMenu handles it).
+	_menu_button = _corner_button("เมนู", "pause", -108)
+	_bag_button = _corner_button("สมุด", "bag", -226)
+	_badge = Label.new()
+	_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_badge.add_theme_font_size_override("font_size", 18)
+	_badge.add_theme_color_override("font_color", UiKit.CLOTH)
+	_badge.add_theme_stylebox_override("normal", UiKit.box(UiKit.PINK, 14, 9, 2))
+	_badge.position = Vector2(84, -8)
+	_bag_button.add_child(_badge)
+	_refresh_badge()
+	WorldEvents.story_changed.connect(_refresh_badge)
+	WorldEvents.inventory_changed.connect(_refresh_badge)
+	WorldEvents.game_loaded.connect(_refresh_badge)
 
 	_update_visible()
 	GameInput.touch_ui_changed.connect(func(_on): _update_visible())
@@ -69,27 +70,57 @@ func _ready() -> void:
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
 
+## Rewards waiting in the notebook.
+func _refresh_badge() -> void:
+	var n := Goals.waiting()
+	_badge.visible = n > 0
+	_badge.text = str(n)
+
 func _update_visible() -> void:
 	visible = GameInput.touch_ui_enabled and not GameInput.is_panel_open()
 
-func _make_button(text: String, min_size: Vector2) -> Button:
-	var b := Button.new()
+## A round button of `width` at `pos` from the bottom-right corner.
+func _place(b: Button, text: String, width: float, pos: Vector2, bright: bool = false) -> void:
 	b.text = text
-	b.custom_minimum_size = min_size
-	b.size = min_size
 	b.focus_mode = Control.FOCUS_NONE
-	return b
-
-func _add_action_button(text: String, action: String, hold: bool, pos: Vector2) -> void:
-	var b := TouchActionButton.new()
-	b.action = action
-	b.hold = hold
-	b.text = text
-	b.custom_minimum_size = Vector2(170, 108)
-	b.size = Vector2(170, 108)
+	b.custom_minimum_size = Vector2(width, width)
+	b.size = Vector2(width, width)
+	b.add_theme_font_size_override("font_size", 25)
+	_skin(b, int(width * 0.5) - 2, bright)
 	b.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	b.position = pos
 	_safe.add_child(b)
+
+func _skin(b: Button, radius: int, bright: bool) -> void:
+	var rest := UiKit.box(Color(UiKit.PINK, 0.92) if bright else Color(UiKit.CLOTH, 0.5), radius)
+	rest.set_border_width_all(2)
+	rest.border_color = Color(UiKit.THREAD, 0.35)
+	var down := rest.duplicate() as StyleBoxFlat
+	down.bg_color = UiKit.THREAD if bright else Color(UiKit.PINK_DEEP, 0.85)
+	b.add_theme_stylebox_override("normal", rest)
+	b.add_theme_stylebox_override("hover", rest)
+	b.add_theme_stylebox_override("pressed", down)
+	if bright:
+		for c in ["font_color", "font_hover_color", "font_pressed_color"]:
+			b.add_theme_color_override(c, UiKit.CLOTH)
+
+func _corner_button(text: String, action: String, x: float) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.size = Vector2(108, 72)
+	_skin(b, 16, false)
+	b.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	b.position = Vector2(x, 0)
+	b.button_down.connect(func(): GameInput.latch_action(action))
+	_safe.add_child(b)
+	return b
+
+func _add_action_button(text: String, action: String, hold: bool, width: float, pos: Vector2) -> void:
+	var b := TouchActionButton.new()
+	b.action = action
+	b.hold = hold
+	_place(b, text, width, pos)
 
 func _on_target_changed(interactable: Node) -> void:
 	if interactable is Interactable:
@@ -102,17 +133,8 @@ func _on_target_changed(interactable: Node) -> void:
 ## corners, gesture bars — MOBILE_FIRST.md §4). Screen-pixel safe area is
 ## mapped into viewport units, with a comfortable minimum margin.
 func _apply_safe_area() -> void:
-	var vp := get_viewport().get_visible_rect().size
-	var win := Vector2(DisplayServer.window_get_size())
-	var sx := vp.x / maxf(win.x, 1.0)
-	var sy := vp.y / maxf(win.y, 1.0)
-	var safe := DisplayServer.get_display_safe_area()
-	var min_margin := 24.0
-	var left := maxf(min_margin, float(safe.position.x) * sx)
-	var top := maxf(min_margin, float(safe.position.y) * sy)
-	var right := maxf(min_margin, float(win.x - safe.position.x - safe.size.x) * sx)
-	var bottom := maxf(min_margin, float(win.y - safe.position.y - safe.size.y) * sy)
-	_safe.offset_left = left
-	_safe.offset_top = top
-	_safe.offset_right = -right
-	_safe.offset_bottom = -bottom
+	var m := UiKit.safe_insets(get_viewport(), 24.0)
+	_safe.offset_left = m.x
+	_safe.offset_top = m.y
+	_safe.offset_right = -m.z
+	_safe.offset_bottom = -m.w

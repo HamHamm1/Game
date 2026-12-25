@@ -57,6 +57,6 @@ func _apply(v: Vector2) -> void:
 
 func _draw() -> void:
 	var center := _origin if _active else size * 0.5
-	draw_circle(center, max_radius, Color(1, 1, 1, 0.12))
-	draw_arc(center, max_radius, 0.0, TAU, 48, Color(1, 1, 1, 0.25), 2.0)
-	draw_circle(center + _knob, max_radius * 0.4, Color(1, 1, 1, 0.30))
+	draw_circle(center, max_radius, Color(UiKit.CLOTH, 0.30))
+	draw_arc(center, max_radius, 0.0, TAU, 64, Color(UiKit.THREAD, 0.35), 2.0, true)
+	draw_circle(center + _knob, max_radius * 0.4, Color(UiKit.THREAD, 0.55 if _active else 0.30))

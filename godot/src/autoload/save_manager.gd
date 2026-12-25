@@ -37,7 +37,7 @@ func can_autosave() -> bool:
 func save_game() -> bool:
 	var systems := {}
 	for key in _savables:
-		var obj: Object = _savables[key]
+		var obj: Variant = _savables[key]   # untyped: it may have been freed
 		if is_instance_valid(obj):
 			systems[key] = obj.get_save_data()
 	var payload := {
@@ -78,7 +78,7 @@ func load_game() -> bool:
 
 	var systems: Dictionary = data.get("systems", {})
 	for key in _savables:
-		var obj: Object = _savables[key]
+		var obj: Variant = _savables[key]   # untyped: it may have been freed
 		if is_instance_valid(obj) and systems.has(key):
 			obj.load_save_data(systems[key])
 	WorldEvents.game_loaded.emit()

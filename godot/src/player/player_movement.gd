@@ -41,6 +41,9 @@ func physics_step(delta: float, yaw: Node3D) -> void:
 	elif GameInput.is_held("sprint"):
 		speed = sprint_speed
 
+	if Meals.is_active("swift"):
+		speed *= 1.18
+
 	var target := dir * speed
 	player.velocity.x = move_toward(player.velocity.x, target.x, acceleration * delta)
 	player.velocity.z = move_toward(player.velocity.z, target.z, acceleration * delta)

@@ -13,6 +13,7 @@ const CONDITIONS: Array[String] = ["quest", "quest_ready", "daily_is", "flag", "
 const EFFECTS: Array[String] = ["set_flag", "start_quest", "complete_quest", "rest_until", "linger_until", "gift_dish"]
 ## Shared supplies the player may take each day.
 const RATION := {"fish": 2, "rice": 2, "firewood": 3}
+const RATION_PERK := {"fish": "fish", "rice": "rice", "firewood": "wood"}
 const FAVOURITE := {"haruki": "rolled_omelette"}
 ## Stands for the errand of the day wherever a quest id is expected.
 const DAILY := "daily"
@@ -96,11 +97,20 @@ func still_needed(item: StringName) -> int:
 ## What the player may take from a rack or storehouse now: today's shared ration, or
 ## more if a quest needs more.
 func available(item: StringName) -> int:
-	var left := int(RATION.get(String(item), 0)) \
+	var left := ration(item) \
 		if int(_ration_day.get(String(item), -1)) != TimeManager.day_index else 0
 	return maxi(left, still_needed(item))
 
+## A day's share of `item`, more for a practised gatherer.
+func ration(item: StringName) -> int:
+	var n := int(RATION.get(String(item), 0))
+	if n > 0 and Skills.has_perk("extra_" + String(RATION_PERK[String(item)])):
+		n += 2 if item == &"firewood" else 1
+	return n
+
 func take_ration(item: StringName) -> void:
+	if int(_ration_day.get(String(item), -1)) != TimeManager.day_index:
+		Skills.gain("gathering", 8)
 	_ration_day[String(item)] = TimeManager.day_index
 
 func quest_ready(id: String) -> bool:
@@ -130,6 +140,7 @@ func complete_quest(id: String) -> bool:
 	if _is_daily(id):
 		_quest_state.erase(id)
 		_daily_done_day = TimeManager.day_index
+		Goals.count("errands")
 	else:
 		_quest_state[id] = "done"
 	var q := quest(id)
@@ -150,21 +161,21 @@ func complete_quest(id: String) -> bool:
 	_changed("quest_done")
 	return true
 
-## Short HUD lines for the active quest ("" when there is none).
-func tracker_text() -> String:
-	for id in _quest_state:
+## Everything the player has agreed to do: [{"title", "ready", "where", "needs":
+## [{"label", "where", "have", "qty"}]}], oldest first.
+func active_quests() -> Array:
+	var out: Array = []
+	for id: String in _quest_state:
 		if _quest_state[id] != "active":
 			continue
-		var out := String(quest(id)["title"])
-		if quest_ready(id):
-			var giver := String(quest(id).get("giver", ""))
-			var where := String(_doing.get(giver, {}).get("where", ""))
-			return out + "\n" + String(quest(id).get("return_text", "")) + (" (%s)" % where if where != "" else "")
-		for n: Dictionary in quest(id)["needs"]:
-			var have := _have(n)
-			out += "\n%s %d/%d (%s)" % [n["label"], mini(have, int(n["qty"])), int(n["qty"]), n["where"]]
-		return out
-	return ""
+		var q := quest(id)
+		var needs: Array = []
+		for n: Dictionary in q["needs"]:
+			needs.append({"label": n["label"], "where": n["where"], "have": mini(_have(n), int(n["qty"])), "qty": int(n["qty"])})
+		var where := String(_doing.get(String(q.get("giver", "")), {}).get("where", ""))
+		out.append({"title": q["title"], "ready": quest_ready(id), "needs": needs,
+			"where": String(q.get("return_text", "")) + (" (%s)" % where if where != "" else "")})
+	return out
 
 # --- flags / relationship ---------------------------------------------------
 
@@ -196,7 +207,9 @@ func gift_dish(npc: String) -> bool:
 	_gift_day[npc] = TimeManager.day_index
 	inventory.take_one(dish)
 	_affinity[npc] = affinity(npc) + 1 + (1 if int(_gift["quality"]) >= 4 else 0) \
-		+ (1 if _gift["id"] == FAVOURITE.get(npc, "") else 0)
+		+ (1 if _gift["id"] == FAVOURITE.get(npc, "") else 0) \
+		+ (1 if Meals.is_active("warm") else 0)
+	Goals.count("gifts")
 	_changed("gift")
 	return true
 
