@@ -57,7 +57,7 @@ func weight(id: String) -> float:
 ## Seconds until something takes the bait.
 func wait_time() -> float:
 	return randf_range(3.0, 8.0) * (0.75 if Skills.has_perk("reads_water") else 1.0) \
-		* (0.6 if Meals.is_active("eager") else 1.0)
+		* (0.6 if Meals.is_active("eager") else 1.0) * (0.8 if StoryState.koi_fed_today() else 1.0)
 
 ## Seconds to strike once it bites.
 func strike_time() -> float:

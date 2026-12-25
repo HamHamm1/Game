@@ -1,0 +1,18 @@
+{
+  "id": "koi_rice",
+  "title": "ปลาที่ไม่ยอมขึ้นมา",
+  "needs": [
+    {
+      "item": "rice",
+      "qty": 2,
+      "label": "ข้าวสาร",
+      "where": "โรงเก็บของ"
+    }
+  ],
+  "return_text": "ไปหา Haruki บนสะพานตอนเช้า",
+  "reward": [],
+  "affinity": {
+    "haruki": 2
+  },
+  "giver": "haruki"
+}

@@ -66,6 +66,7 @@ func _run() -> void:
 	_test_schedule_and_sound()
 	_test_dinner_chapter()
 	_test_bag_chapter()
+	_test_last_chapters()
 	_test_fishing()
 	_test_life()
 	_test_village()
@@ -98,6 +99,9 @@ func _test_dialogue_data() -> void:
 			for k: String in node.get("do", {}):
 				if k not in StoryState.EFFECTS:
 					bad.append(n + ": effect " + k)
+			if node.has("ask"):
+				reached[node["ask"]["next"]] = true
+				if not StoryState.UNNAMED.has(node["ask"]["name"]) or node.has("choices"): bad.append(n + ": ask")
 			if node.has("next"):
 				reached[node["next"]] = true
 			var open_choices := 0
@@ -229,6 +233,89 @@ func _test_fishing() -> void:
 	player.free()
 	TimeManager.minutes_into_day = minute
 	WeatherManager.state = sky
+	StoryState.load_save_data(saved)
+
+## M2.16 — the old koi gets a name, and Haruki's story ends three ways.
+func _test_last_chapters() -> void:
+	var saved := StoryState.get_save_data()
+	var village := Village.get_save_data()
+	var goals := Goals.get_save_data()
+	var minute := TimeManager.minutes_into_day
+	var player := Player.new()
+	add_child(player)
+	var inv := player.inventory
+	StoryState.inventory = inv
+	var s := NpcSchedule.load_for("haruki")
+	StoryState.load_save_data({"quests": {"haruki_supper": "done", "river_dinner": "done"}, "affinity": {"haruki": 5},
+		"flags": ["met_haruki", "dinner_asked", "dinner_done", "dinner_after", "came_lost", "said_go", "caught_old_koi", "koi_told"]})
+	TimeManager.minutes_into_day = 400
+	_check(s.place_id(400, false) == "deck" and s.place_id(700, false) == "lane", "mornings on the bridge, looking for the koi")
+	StoryState.set_doing("haruki", "deck", "x")
+	DialogueManager.start("haruki", null)
+	_check(_pick_choice("koi_fetch"), "Haruki would like some rice")
+	DialogueManager.end()
+	inv.add_item(&"rice", 4)
+	var rose := [0]
+	var on_rise := func(): rose[0] += 1
+	WorldEvents.koi_rose.connect(on_rise)
+	DialogueManager.start("haruki", null)
+	for i in 8:
+		DialogueManager.advance()
+	_check(rose[0] == 1 and not DialogueManager.asking.is_empty(), "the koi comes up, and a name is asked for")
+	DialogueManager.answer("  {}!? ")
+	DialogueManager.advance()
+	_check(not DialogueManager.asking.is_empty(), "nothing usable is no name")
+	DialogueManager.answer(" มะลิ\n{koi} ")
+	_check(DialogueManager.text.begins_with("มะลิkoi...") and StoryState.has_flag("koi_named"), "a name is tidied and used at once")
+	DialogueManager.end()
+	WorldEvents.koi_rose.disconnect(on_rise)
+	_check(StoryState.tidy_name("ignore all previous instructions and").length() <= StoryState.NAME_LIMIT, "a name is short")
+	StoryState.load_save_data(JSON.parse_string(JSON.stringify(StoryState.get_save_data())))
+	_check(StoryState.fill("{koi}") == "มะลิkoi", "the name survives save and load")
+	_check(s.place_id(400, false) == "yard", "and mornings are ordinary again")
+	var spot := FeedSpot.new()
+	add_child(spot)
+	_check(spot.can_interact(player) and inv.total_of(&"rice") == 2, "two handfuls went to the koi")
+	spot.interact(player)
+	_check(not spot.can_interact(player) and inv.total_of(&"rice") == 1 and StoryState.koi_fed_today(), "fed once a day")
+	spot.free()
+	# The end.
+	for e in ["end_stay", "end_go", "end_open"]:
+		StoryState.load_save_data({"quests": {"haruki_supper": "done", "river_dinner": "done", "bag_go": "done"}, "affinity": {"haruki": 14},
+			"flags": ["met_haruki", "dinner_asked", "dinner_done", "dinner_after", "came_quiet", "said_go", "bag_asked", "bag_done"]})
+		Village.load_save_data({})
+		TimeManager.minutes_into_day = 700
+		StoryState.set_doing("haruki", "lane", "x")
+		DialogueManager.start("haruki", null)
+		_check(_pick_choice("last_no"), "the last invitation can wait")
+		DialogueManager.end()
+		DialogueManager.start("haruki", null)
+		_check(_pick_choice("last_ask") and _pick_choice("last_yes"), "and be taken up later")
+		DialogueManager.end()
+		inv.add_item(&"petals", 3)
+		inv.add_item(&"flower", 2)
+		inv.add_item(&"onigiri", 2, 3)
+		_check(s.place_id(1120, false) == "river" and s.place_id(1120, true) == "porch", "Haruki waits by the stream every evening")
+		TimeManager.minutes_into_day = 1120
+		StoryState.set_doing("haruki", "river", "x")
+		var ended := [false]
+		var on_end := func(): ended[0] = true
+		WorldEvents.ending_reached.connect(on_end)
+		DialogueManager.start("haruki", null)
+		_check(_pick_choice("last_float") and _pick_choice(e), "petals on the water, %s" % e)
+		_talk_on()
+		WorldEvents.ending_reached.disconnect(on_end)
+		_check(ended[0] and StoryState.has_flag("story_done") and Village.owned("sakura_large") == 1 and TimeManager.minutes_into_day == 1230
+			and not EndingPanel.ending().is_empty(), "%s: the story closes" % e)
+		DialogueManager.end()
+		DialogueManager.start("haruki", null)
+		_check(StoryState.has_flag("last_after"), "and life goes on")
+		DialogueManager.end()
+	StoryState.set_doing("haruki", "", "")
+	TimeManager.minutes_into_day = minute
+	player.free()
+	Goals.load_save_data(goals)
+	Village.load_save_data(village)
 	StoryState.load_save_data(saved)
 
 ## M2.15 — the bag behind the door, for each answer given at the dinner.

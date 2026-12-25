@@ -13,6 +13,24 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.16 — The koi's name, and how the story ends `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED.
+
+- **The old koi.** After it was caught, let go and told about, Haruki spends the mornings
+  on the bridge looking for it. Two handfuls of rice bring it up (rings on the water; there
+  is no fish model), and the player types its name. The name is used in talks, the journal
+  and the live talk. From then on rice can be thrown from the bridge once a day: fish bite
+  sooner that day.
+- **The last night.** From closeness 14, after the bag: petals on the stream with Haruki,
+  who remembers what really happened, then asks what the player will do. Three answers,
+  three endings, each with its own page (`data/journal/endings.json`), and play goes on.
+- A dialogue node can `ask` for a name; `{koi}` in any text stands for it. Names keep
+  letters and digits only, 14 at most, as they also reach the live talk's prompt.
+- Starting a talk turns the view so the villager's face is above the panel.
+- Fixed: after a time skip a villager whose place is on the bridge stood in the stream bed
+  (places may give a `floor`).
+
 ### Phase 2 M2.15 — The bag behind the door `NEEDS TESTING`
 
 Haruki's next chapter, from closeness 8, after the dinner. **NOT** ANDROID VERIFIED.

@@ -657,6 +657,14 @@ func _bridge(x: float, z: float) -> void:
 		body.add_child(rail)
 	n.add_child(body)
 	add_child(n)
+	var feed := Node3D.new()
+	feed.name = "FeedSpot"
+	feed.position = Vector3(0.0, 0.84, half_w)
+	feed.add_child(FeedSpot.new())
+	PlacedPieces.aim_box(feed, Vector3(2.0, 1.1, 0.3))   # stands out from the railing
+	n.add_child(feed)
+	var water := Vector3(x + 1.6, 0.0, z)
+	WorldEvents.koi_rose.connect(func(): FeedSpot.rings(get_tree(), water))
 
 ## A CONTIGUOUS fence run from (x0,z0) to (x1,z1): panels are stepped by their
 ## own width so they join edge-to-edge (no gaps) and face along the run.

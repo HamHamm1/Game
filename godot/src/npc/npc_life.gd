@@ -37,6 +37,7 @@ var look_at_point: Vector3 = Vector3.INF   # world; INF = nothing to look at
 
 var _t: float = 0.0
 var _walk: float = 0.0
+var head_at := Vector3.INF   # in the world, in the pose really shown
 var _pose_w: float = 0.0
 var _shown: Pose = Pose.STAND
 var _talk: float = 0.0       # seconds of gesturing left
@@ -109,6 +110,7 @@ func _process_modification() -> void:
 		var want := _basis(Vector3(-_look.y, _look.x, 0) * 0.6) * g * Basis(sk.get_bone_pose_rotation(h))
 		sk.set_bone_pose_rotation(h, sk.get_bone_pose_rotation(h).slerp(
 			(g.inverse() * want).get_rotation_quaternion(), _walk))
+	head_at = sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Head")).origin
 
 func _basis(degrees: Vector3) -> Basis:
 	return Basis.from_euler(degrees * (PI / 180.0))
@@ -135,9 +137,8 @@ func _breathing() -> Dictionary:
 ## Eyes on `look_at_point` as far as a neck can turn; otherwise an idle look around.
 func _turn_head(sk: Skeleton3D, delta: float) -> void:
 	var want := Vector2(sin(_t * 0.23) * 14.0 + sin(_t * 0.61) * 7.0, sin(_t * 0.37) * 4.0) * (1.0 - _walk)
-	if look_at_point != Vector3.INF:
-		var head := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Head")).origin
-		var d := sk.global_transform.basis.orthonormalized().inverse() * (look_at_point - head)
+	if look_at_point != Vector3.INF and head_at != Vector3.INF:
+		var d := sk.global_transform.basis.orthonormalized().inverse() * (look_at_point - head_at)
 		var yaw := rad_to_deg(atan2(d.x, d.z))
 		if absf(yaw) < 105.0:
 			want = Vector2(clampf(yaw, -62.0, 62.0),

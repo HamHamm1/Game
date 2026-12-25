@@ -6,7 +6,8 @@ extends Node
 ##
 ## A file has ordered `entries` ({when, node}; the first that matches opens the
 ## conversation) and `nodes` ({do, lines, choices | next}). A line is a string, or
-## a list of {when, text} of which the first match is spoken.
+## a list of {when, text} of which the first match is spoken. Instead of choices a node
+## may have `ask` {name, hint, next}: the player types a name.
 
 signal changed()   # new text / choices to show, or the conversation ended
 
@@ -15,6 +16,7 @@ const DIR := "res://data/dialogue"
 
 var text: String = ""
 var choices: Array[Dictionary] = []   # the choices on offer (empty = tap to go on)
+var asking: Dictionary = {}           # the name being asked for, if any
 var speaker: String = ""
 var npc_id: String = ""
 var live: bool = false   # free conversation: TalkPanel shows LiveTalk instead
@@ -65,7 +67,7 @@ func start(id: String, npc: NpcPrototype) -> bool:
 
 ## Tap: next line, next node, or the end. Ignored while a choice is awaited.
 func advance() -> void:
-	if not _open or live or not choices.is_empty():
+	if not _open or live or not choices.is_empty() or not asking.is_empty():
 		return
 	if _line + 1 < (_node["lines"] as Array).size():
 		_line += 1
@@ -79,6 +81,13 @@ func choose(index: int) -> void:
 	if _open and index >= 0 and index < choices.size():
 		_enter(String(choices[index]["next"]))
 
+## The player typed a name; nothing usable keeps the question open.
+func answer(words: String) -> void:
+	if asking.is_empty() or StoryState.tidy_name(words) == "":
+		return
+	StoryState.give_name(String(asking["name"]), words)
+	_enter(String(asking["next"]))
+
 func end() -> void:
 	if not _open:
 		return
@@ -86,6 +95,7 @@ func end() -> void:
 	live = false
 	text = ""
 	choices = []
+	asking = {}
 	GameInput.set_gameplay_locked(false)
 	if is_instance_valid(_npc):
 		if _npc.tree_exiting.is_connected(end):
@@ -121,7 +131,9 @@ func _show() -> void:
 	if is_instance_valid(_npc):
 		_npc.speak(text)
 	choices = []
+	asking = {}
 	if _line == lines.size() - 1:
+		asking = _node.get("ask", {})
 		for c: Dictionary in _node.get("choices", []):
 			if StoryState.matches(c.get("when", {})):
 				choices.append(c)
@@ -130,8 +142,8 @@ func _show() -> void:
 ## The first variant that fits, of a line given as text or a list of variants.
 func pick(line: Variant) -> String:
 	if line is String:
-		return line
+		return StoryState.fill(line)
 	for v: Dictionary in line:
 		if StoryState.matches(v.get("when", {})):
-			return String(v["text"])
+			return StoryState.fill(String(v["text"]))
 	return "…"

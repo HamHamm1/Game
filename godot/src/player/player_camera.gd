@@ -21,6 +21,7 @@ var head_bob: HeadBob
 
 var _target_yaw: float = 0.0
 var _target_pitch: float = 0.0
+var _turn: Tween
 
 func _ready() -> void:
 	position.y = eye_height
@@ -83,3 +84,16 @@ func set_look(yaw: float, pitch: float) -> void:
 	rotation.y = yaw
 	if pitch_node != null:
 		pitch_node.rotation.x = pitch
+
+## Turn gently until `point` is in the upper part of the picture, above a panel along
+## the bottom.
+func frame_above_panel(point: Vector3, seconds: float = 0.5) -> void:
+	var d := point - camera.global_position
+	var from := Vector2(rotation.y, pitch_node.rotation.x)
+	var lift := atan(0.55 * tan(deg_to_rad(camera.fov) * 0.5))
+	var to := Vector2(from.x + angle_difference(from.x, atan2(-d.x, -d.z)),
+		atan2(d.y, Vector2(d.x, d.z).length()) - lift)
+	if _turn != null:
+		_turn.kill()
+	_turn = create_tween()
+	_turn.tween_method(func(v: Vector2): set_look(v.x, v.y), from, to, seconds).set_trans(Tween.TRANS_SINE)

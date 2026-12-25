@@ -280,6 +280,33 @@
     "coins": 100
   },
   {
+    "id": "last",
+    "label": "ลอยกลีบซากุระกับ Haruki",
+    "stat": "flag",
+    "of": "story_done",
+    "target": 1,
+    "coins": 200
+  },
+  {
+    "id": "koi_name",
+    "label": "ตั้งชื่อให้ปลาคาร์ปใต้สะพาน",
+    "stat": "flag",
+    "of": "koi_named",
+    "target": 1,
+    "coins": 60
+  },
+  {
+    "id": "koi7",
+    "label": "โปรยข้าวให้ปลาคาร์ป 7 วัน",
+    "stat": "count",
+    "of": "koi",
+    "target": 7,
+    "coins": 120,
+    "points": {
+      "fishing": 40
+    }
+  },
+  {
     "id": "friend",
     "label": "เป็นเพื่อนสนิทกับ Haruki",
     "stat": "affinity",

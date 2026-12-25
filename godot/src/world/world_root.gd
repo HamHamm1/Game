@@ -86,6 +86,10 @@ func _ready() -> void:
 	sign_panel.name = "SignPanel"
 	add_child(sign_panel)
 
+	var ending := EndingPanel.new()
+	ending.name = "EndingPanel"
+	add_child(ending)
+
 	var talk := TalkPanel.new()
 	talk.name = "TalkPanel"
 	add_child(talk)

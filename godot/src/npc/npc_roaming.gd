@@ -115,7 +115,7 @@ func _snap() -> void:
 	_route.clear()
 	_at = _schedule.path_to(_place)
 	var p := _at[_at.size() - 1]
-	_npc.global_position = Vector3(p.x, GroundSampler.height_at(p.x, p.y)
+	_npc.global_position = Vector3(p.x, _floor(p)
 		+ (0.45 if bool(_spot().get("indoors", false)) else 0.05), p.y)
 	if _at.size() == 1:
 		_at.clear()
@@ -124,6 +124,10 @@ func _snap() -> void:
 	if _spot().has("look"):
 		_npc.face_now(NpcSchedule.point(_spot()["look"]))
 	_npc.take_pose(_pose(), true)
+
+## What is stood on there: the ground, or the `floor` a place gives (the bridge).
+func _floor(p: Vector2) -> float:
+	return maxf(GroundSampler.height_at(p.x, p.y), float(_spot().get("floor", -INF)))
 
 ## The talk goes on at another place: stand there at once, the player two steps away
 ## with the villager in view. Afterwards the walk back starts from here.
@@ -141,7 +145,7 @@ func _on_scene_moved(id: String) -> void:
 		return
 	who.teleport_to(Vector3(q.x, GroundSampler.height_at(q.x, q.y) + 0.05, q.y))
 	var view := NpcSchedule.point(_spot()["look"]) - q
-	who.camera_rig.set_look(atan2(-view.x, -view.y), 0.0)
+	who.camera_rig.set_look(atan2(-view.x, -view.y), -0.12)
 	_npc.look_at_player(who.global_position)
 
 ## Arrived for good: go in, stand and look, or start strolling.

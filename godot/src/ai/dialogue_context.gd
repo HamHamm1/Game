@@ -16,7 +16,7 @@ static func lines(npc: String, profile: Dictionary, memories: Array) -> Array[St
 			break
 	for f: Dictionary in profile["facts"]:
 		if StoryState.matches(f["when"]):
-			out.append(String(f["text"]))
+			out.append(StoryState.fill(String(f["text"])))
 	for q: Dictionary in StoryState.active_quests():
 		var needs: Array = q["needs"].map(func(n): return "%s %d" % [n["label"], n["qty"]])
 		out.append("เรื่องที่ขอให้เขาช่วยอยู่: %s (%s)%s" % [q["title"], ", ".join(needs), " เขาหามาครบแล้ว" if q["ready"] else ""])

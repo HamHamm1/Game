@@ -11,7 +11,10 @@ const CONDITIONS: Array[String] = ["quest", "quest_ready", "daily_is", "flag", "
 	"affinity", "affinity_below", "talked_today", "block", "not_block", "weather",
 	"can_gift", "not_can_gift", "gift_is", "gift_quality", "doing", "minute_between", "placed", "trip"]
 const EFFECTS: Array[String] = ["set_flag", "start_quest", "complete_quest", "rest_until", "linger_until", "gift_dish",
-	"trip", "give_piece", "move_to"]
+	"trip", "give_piece", "move_to", "koi_rises", "ending"]
+## What {word} stands for in any text until the player gives it a name.
+const UNNAMED := {"koi": "ปลาคาร์ป"}
+const NAME_LIMIT := 14
 ## A day out ends at this minute.
 const TRIP_BACK := 1010
 ## Shared supplies the player may take each day.
@@ -36,6 +39,8 @@ var _ration_day: Dictionary = {}   # item -> day its ration was taken
 var _gift_day: Dictionary = {}     # npc id -> day of the last gift
 var _good_talk_day: Dictionary = {}   # npc id -> day of the last live talk that counted
 var _trip: Dictionary = {}           # npc id -> the day they spend outside the village
+var _names: Dictionary = {}          # word -> the name the player gave
+var _koi_day: int = -1
 var _gift := {"id": "", "quality": 0}   # the gift being talked about (not saved)
 var _daily_done_day: int = -1      # the last day an errand was finished
 
@@ -195,6 +200,39 @@ func set_doing(npc: String, place: String, where: String) -> void:
 func is_doing(npc: String, places: Array) -> bool:
 	return String(_doing.get(npc, {}).get("place", "")) in places
 
+## Letters and digits only: it is shown everywhere, and told to the live talk.
+static func tidy_name(from: String) -> String:
+	var out := ""
+	for c in from.strip_edges():
+		var u := c.unicode_at(0)
+		if (u >= 0x0E01 and u <= 0x0E5B) or (u >= 48 and u <= 57) or (u | 32) >= 97 and (u | 32) <= 122:
+			out += c
+	return out.left(NAME_LIMIT)
+
+func give_name(word: String, value: String) -> void:
+	var tidy := tidy_name(value)
+	if tidy != "":
+		_names[word] = tidy
+		_changed("named")
+
+func fill(text: String) -> String:
+	for word: String in UNNAMED:
+		text = text.replace("{%s}" % word, String(_names.get(word, UNNAMED[word])))
+	return text
+
+func koi_fed_today() -> bool:
+	return _koi_day == TimeManager.day_index
+
+func feed_koi(inv: PlayerInventory) -> bool:
+	if koi_fed_today() or inv.total_of(&"rice") < 1:
+		return false
+	inv.remove_item(&"rice", 1)
+	_koi_day = TimeManager.day_index
+	Goals.count("koi")
+	WorldEvents.notice_posted.emit(fill("{koi}โผล่ขึ้นมากิน วันนี้ปลาคึกคักเป็นพิเศษ"))
+	_changed("koi_fed")
+	return true
+
 ## A villager's day out: "none", "soon", "today" (gone) or "back".
 func trip(npc: String) -> String:
 	if not _trip.has(npc):
@@ -304,6 +342,8 @@ func apply(effects: Dictionary) -> bool:
 					TimeManager.skip_to(int(v))
 			"trip": _trip[v] = TimeManager.day_index + 1
 			"give_piece": Village.give(v)
+			"koi_rises": WorldEvents.koi_rose.emit()
+			"ending": WorldEvents.ending_reached.emit()
 			"move_to": WorldEvents.scene_moved.emit(v)
 			"rest_until": TimeManager.skip_to(int(REST_MINUTE[v]))
 			_:
@@ -322,7 +362,7 @@ func get_save_data() -> Dictionary:
 		"affinity": _affinity.duplicate(), "last_talk": _last_talk.duplicate(),
 		"daily_done_day": _daily_done_day, "ration_day": _ration_day.duplicate(),
 		"gift_day": _gift_day.duplicate(), "good_talk_day": _good_talk_day.duplicate(),
-		"trip": _trip.duplicate()}
+		"trip": _trip.duplicate(), "names": _names.duplicate(), "koi_day": _koi_day}
 
 func load_save_data(data: Dictionary) -> void:
 	_quest_state.clear()
@@ -334,6 +374,10 @@ func load_save_data(data: Dictionary) -> void:
 	_ration_day = (data.get("ration_day", {}) as Dictionary).duplicate()
 	_gift_day = (data.get("gift_day", {}) as Dictionary).duplicate()
 	_good_talk_day = (data.get("good_talk_day", {}) as Dictionary).duplicate()
+	_koi_day = int(data.get("koi_day", -1))
+	_names.clear()
+	for word: String in data.get("names", {}):
+		_names[word] = tidy_name(String(data["names"][word]))
 	_trip = (data.get("trip", {}) as Dictionary).duplicate()
 	_flags.clear()
 	for f in data.get("flags", []):

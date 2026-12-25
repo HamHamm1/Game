@@ -30,3 +30,5 @@ func interact(player: Player) -> void:
 	npc.begin_talk(pos)
 	if npc.dialogue_id != "" and DialogueManager.start(npc.dialogue_id, npc):
 		npc.hold_talk()
+		if player != null and player.camera_rig != null and player.is_inside_tree():
+			player.camera_rig.frame_above_panel(npc.head_point())

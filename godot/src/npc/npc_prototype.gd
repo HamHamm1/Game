@@ -179,6 +179,10 @@ func take_pose(p: NpcLife.Pose, now: bool = false) -> void:
 	else:
 		life.pose = p
 
+## Where to look to meet their eyes.
+func head_point() -> Vector3:
+	return life.head_at if life != null and life.head_at != Vector3.INF else global_position + Vector3.UP * 1.55
+
 func is_seated() -> bool:
 	return life != null and life.is_seated()
 

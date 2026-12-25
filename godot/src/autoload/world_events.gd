@@ -59,6 +59,9 @@ signal building_changed()
 signal ai_settings_requested()
 ## A conversation goes on somewhere else: villager and player are both there now.
 signal scene_moved(place: String)
+## The old koi came up, and Haruki's story reached its end.
+signal koi_rose()
+signal ending_reached()
 ## The player wants to fish; `spot` is where the line lands.
 signal fishing_requested(spot: Vector3)
 

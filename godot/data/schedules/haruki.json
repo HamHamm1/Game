@@ -172,6 +172,27 @@
         0.2,
         20.6
       ]
+    },
+    "deck": {
+      "label": "บนสะพาน",
+      "at": [
+        0.0,
+        9.6
+      ],
+      "via": [
+        [
+          0.35,
+          13.2
+        ]
+      ],
+      "look": [
+        4.0,
+        13.6
+      ],
+      "say": [
+        "ชู่ว... เดี๋ยวปลาหนี"
+      ],
+      "floor": 0.25
     }
   },
   "day": [
@@ -214,6 +235,25 @@
   ],
   "rain_place": "porch",
   "events": [
+    {
+      "when": {
+        "flag": "koi_told",
+        "not_flag": "koi_named"
+      },
+      "from": 340,
+      "to": 555,
+      "place": "deck"
+    },
+    {
+      "when": {
+        "quest": {
+          "last_night": "active"
+        }
+      },
+      "from": 1110,
+      "to": 1350,
+      "place": "river"
+    },
     {
       "when": {
         "quest": {
