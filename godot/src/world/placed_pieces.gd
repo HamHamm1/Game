@@ -125,11 +125,7 @@ func _give_use(n: Node3D, p: Dictionary, uid: String, e: Dictionary) -> void:
 		"cook": spot = CookSpot.new()
 		"trade": spot = TradeSpot.new()
 		"dry", "crop", "sign", "sleep", "tea", "read": spot = PieceSpot.new(uid, p["use"])
-		"lamp":
-			var lamp := Marker3D.new()
-			lamp.position.y = tall * 0.6
-			lamp.add_to_group(NightLamps.GROUP)
-			n.add_child(lamp)
+		"lamp": light_up(n, tall * 0.6)
 	if spot != null:
 		n.add_child(spot)
 		if String(p.get("collide", "")) == "":
@@ -147,6 +143,15 @@ func _give_use(n: Node3D, p: Dictionary, uid: String, e: Dictionary) -> void:
 		words.position.y = tall + 0.22
 		words.visibility_range_end = 14.0
 		n.add_child(words)
+
+## A lamp: NightLamps lights it when it is near, and its paper glows.
+static func light_up(n: Node3D, high: float) -> void:
+	var lamp := Marker3D.new()
+	lamp.position.y = high
+	lamp.add_to_group(NightLamps.GROUP)
+	n.add_child(lamp)
+	for mi: MeshInstance3D in n.find_children("glow*", "MeshInstance3D", true, false):
+		mi.material_override = HouseGlow.lamp()
 
 ## Lets the interaction ray find something that nothing bumps into.
 static func aim_box(n: Node3D, size: Vector3) -> void:

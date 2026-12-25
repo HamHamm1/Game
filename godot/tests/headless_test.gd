@@ -74,6 +74,7 @@ func _run() -> void:
 	_test_together()
 	_test_villagers()
 	_test_seasons()
+	_test_made_models()
 	_test_home()
 	_test_growth()
 
@@ -453,7 +454,7 @@ func _test_village() -> void:
 	Village.load_save_data({})
 	_check(Village.coins == Village.FIRST_COINS and Village.count_placed() == 0, "an old save starts with a small purse and nothing placed")
 	for p: Dictionary in Village.pieces():
-		_check(ResourceLoader.exists(PlacedPieces.path_of(p)), "piece '%s' uses one of the owner's models" % p["id"])
+		_check(ResourceLoader.exists(PlacedPieces.path_of(p)), "piece '%s' has its model" % p["id"])
 		if p.has("yield"):
 			_check(ItemRegistry.get_definition(StringName(p["yield"]["item"])) != null, "piece '%s' yields a real item" % p["id"])
 	var region: Node3D = (load("res://src/world/regions/hero_village.tscn") as PackedScene).instantiate()
@@ -709,7 +710,41 @@ func _test_together() -> void:
 	Goals.load_save_data(goals)
 	StoryState.load_save_data(story)
 
-## Gen and Mio: arrival, their days, their own talks and plans, and the village meal.
+## The fish and the gear (models from tools/furniture).
+func _test_made_models() -> void:
+	for id: String in ["ayu", "masu", "namazu", "old_koi"]:
+		_check(FishingGear.LENGTH.has(id), "'%s' can be held up when caught" % id)
+	var fish := StreamFish.new()
+	fish.setup(load("res://src/world/regions/hero_village.gd").STREAM)
+	add_child(fish)
+	var dry := false
+	for i in 200:
+		for k in StreamFish.SHOAL.size():
+			var at := fish._at(k, i * 1.3)
+			dry = dry or absf(at.z - Afloat.z_on(fish._line, at.x)) > 1.4
+	_check(not dry, "the fish keep to the water")
+	fish.queue_free()
+	var room := RoomPieces.new()
+	room.things = [["kotatsu", 0, 0, 0]]
+	add_child(room)
+	var cat := Village.piece("cat")
+	var on: Array = room.settle(cat, Vector2(0.7, 0.7), 0.0, 1.0)
+	_check(room.reason(cat, on[0].x, on[0].y, 0.0, 1.0).is_empty() and room._surface(on[0]) > 0.3, "a small thing goes onto the table, not its quilt")
+	_check(room.reason(cat, 0.7, 0.7, 0.0, 1.0) != "", "and cannot stand on the quilt")
+	room.queue_free()
+	var cam := Camera3D.new()
+	add_child(cam)
+	var gear := FishingGear.new()
+	add_child(gear)
+	gear.begin(cam, Vector3(0, 0, -4))
+	gear.cast()
+	gear.show_fish("old_koi", 0.8)
+	_check(cam.get_child_count() == 4, "rod, float, line and fish are in view")
+	gear.end()
+	_check(cam.get_children().all(func(c): return c.is_queued_for_deletion()), "and are put away again")
+	gear.queue_free()
+	cam.queue_free()
+
 func _test_home() -> void:
 	print("[home]")
 	var keep := {}

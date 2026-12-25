@@ -46,8 +46,6 @@ func _give_use(n: Node3D, p: Dictionary, uid: String, e: Dictionary) -> void:
 	# What is not the player's can be sat on, and gives light; the rest is left alone.
 	if mine or String(p.get("use", "")) in ["rest", "lamp"]:
 		super(n, p, uid, e)
-	for mi: MeshInstance3D in n.find_children("glow*", "MeshInstance3D", true, false):
-		mi.material_override = HouseGlow.lamp()
 
 func _height_for(p: Dictionary, at: Vector2) -> float:
 	if p.has("wall"):
@@ -62,12 +60,16 @@ func _on_mat(at: Vector2) -> bool:
 func _area(e: Dictionary, pad: float = 0.0) -> Dictionary:
 	return area(Village.piece(e["id"]), e["x"], e["z"], e["yaw"], e["size"], pad)
 
+## The part of a table that things stand on; `edge` = cloth hanging out around it.
+func _top(e: Dictionary) -> Dictionary:
+	return _area(e, -float(Village.piece(e["id"]).get("edge", 0.0)) * float(e["size"]))
+
 ## Height of the table top (or the like) there, else the floor.
 func _surface(at: Vector2) -> float:
 	var top := 0.018 if _on_mat(at) else 0.0
 	for e: Dictionary in entries().values():
 		var p := Village.piece(e["id"])
-		if p.has("top") and inside(_area(e), at):
+		if p.has("top") and inside(_top(e), at):
 			top = maxf(top, float(p["top"]) * float(e["size"]) + (0.018 if _on_mat(Vector2(e["x"], e["z"])) else 0.0))
 	return top
 
@@ -93,7 +95,7 @@ func settle(p: Dictionary, at: Vector2, yaw: float, s: float) -> Array:
 	if bool(p.get("small", false)):   # aimed at a table: onto it, clear of the edge
 		for e: Dictionary in entries().values():
 			if Village.piece(e["id"]).has("top") and inside(_area(e), at):
-				var a := _area(e)
+				var a := _top(e)
 				var spare: Vector2 = a["half"] - _reach(p, yaw - float(e["yaw"]), s) - Vector2(0.01, 0.01)
 				spare = spare.max(Vector2.ZERO)
 				at = (a["to"] as Transform2D).affine_inverse() * ((a["to"] as Transform2D) * at).clamp(-spare, spare)
@@ -135,7 +137,7 @@ func reason(p: Dictionary, x: float, z: float, yaw: float, s: float, skip: Strin
 		if bool(q.get("flat", false)) or p.has("wall") != q.has("wall") or not _overlap(mine_, _area(e, -GAP)):
 			continue
 		if small and q.has("top"):
-			if not _within(mine_, _area(e)):
+			if not _within(mine_, _top(e)):
 				return "วางให้พ้นขอบอีกนิด"
 			continue
 		if bool(q.get("small", false)) and p.has("top"):   # what stands on another table is not in the way

@@ -23,7 +23,8 @@ def _lin(c):
 
 def mat(name, a, b=None, kind="wood", scale=1.0, image=None):
     """kind: wood (streaks along the grain), cloth (weave), mat (rush lines), clay (soft
-    blotches), stripe (a and b in bands across the grain), image (a picture by UV)."""
+    blotches), stripe (a and b in bands across the grain), image (a picture by UV), back
+    (b above a, for loft()), patch (big b spots on a, for loft())."""
     if name in _mats:
         return name
     b = b or tuple(min(x * 1.25, 1) for x in a)
@@ -67,6 +68,11 @@ def mat(name, a, b=None, kind="wood", scale=1.0, image=None):
         f = math_("ADD", math_("MULTIPLY", wave(1, 90), .45), math_("MULTIPLY", noise(2.5, 60, 60), .55)); lo, hi = .15, .85
     elif kind == "stripe":
         f = math_("ADD", wave(1, 9), math_("MULTIPLY", noise(60, 60, 60, 1), .12)); lo, hi = .48, .62
+    elif kind == "back":
+        sp = N("ShaderNodeSeparateXYZ"); L(g.outputs["Vector"], sp.inputs[0])
+        f = math_("ADD", math_("MULTIPLY", sp.outputs[2], 4), math_("MULTIPLY", noise(26, 40, 40, 3), .9)); lo, hi = .30, .66
+    elif kind == "patch":
+        f = noise(7, 9, 5, 2, .4); lo, hi = .485, .51
     else:
         f = noise(5, 5, 5, 7, .7); lo, hi = .3, .7
     r = N("ShaderNodeValToRGB"); r.color_ramp.elements[0].position = lo; r.color_ramp.elements[1].position = hi
@@ -75,13 +81,13 @@ def mat(name, a, b=None, kind="wood", scale=1.0, image=None):
     return name
 
 
-def _add(me, m, at=(0, 0, 0), rot=(0, 0, 0), grain=None, smooth=False, pic=False):
+def _add(me, m, at=(0, 0, 0), rot=(0, 0, 0), grain=None, smooth=False, pic=False, still=False):
     o = bpy.data.objects.new("p", me); bpy.context.collection.objects.link(o)
     v = np.empty(len(me.vertices) * 3); me.vertices.foreach_get("co", v); v = v.reshape(-1, 3)
     size = np.ptp(v, axis=0)
     axis = grain if grain is not None else int(np.argmax(size))
     order = [axis] + [i for i in range(3) if i != axis]
-    g = v[:, order] + np.array([random.uniform(-9, 9) for _ in range(3)])
+    g = v[:, order] + np.array([0 if still else random.uniform(-9, 9) for _ in range(3)])
     at_ = me.attributes.new("grain", "FLOAT_VECTOR", "POINT"); at_.data.foreach_set("vector", g.ravel())
     if pic:
         uv = me.uv_layers.new(name="pic"); lo = v.min(0)
@@ -135,6 +141,40 @@ def lathe(profile, at, m, n=24, rot=(0, 0, 0), smooth=True):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     me = bpy.data.meshes.new("l"); bm.to_mesh(me); bm.free()
     return _add(me, m, at, rot, 2, smooth)
+
+
+def loft(rings, m, n=14, still=True, open_=False):
+    """A body along y through ellipses: [(y, half width, half height, middle z)...]."""
+    bm = bmesh.new(); R = []
+    for y, w, h, z in rings:
+        R.append([bm.verts.new((w * math.cos(i * math.tau / n), y, z + h * math.sin(i * math.tau / n))) for i in range(n)])
+    for a, b in zip(R, R[1:]):
+        for i in range(n): bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+    if not open_:
+        for r in (R[0], R[-1]): bm.faces.new(r)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    me = bpy.data.meshes.new("f"); bm.to_mesh(me); bm.free()
+    return _add(me, m, grain=1, smooth=True, still=still)
+
+
+def plate(points, thick, m, at=(0, 0, 0), rot=(0, 0, 0)):
+    """A flat shape cut out of a board: outline points in 3D, `thick` a vector."""
+    t = Vector(thick) * .5; bm = bmesh.new()
+    a = [bm.verts.new(Vector(p) - t) for p in points]; b = [bm.verts.new(Vector(p) + t) for p in points]
+    bm.faces.new(a); bm.faces.new(b[::-1])
+    for i in range(len(a)): j = (i + 1) % len(a); bm.faces.new((a[i], a[j], b[j], b[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    me = bpy.data.meshes.new("t"); bm.to_mesh(me); bm.free()
+    return _add(me, m, at, rot)
+
+
+def sheet(fn, m, nu=20, nv=20, grain=None):
+    """Cloth: fn(u, v) -> (x, y, z) for u, v in 0..1."""
+    bm = bmesh.new(); V = [[bm.verts.new(fn(i / nu, j / nv)) for j in range(nv + 1)] for i in range(nu + 1)]
+    for i in range(nu):
+        for j in range(nv): bm.faces.new((V[i][j], V[i + 1][j], V[i + 1][j + 1], V[i][j + 1]))
+    me = bpy.data.meshes.new("c"); bm.to_mesh(me); bm.free()
+    return _add(me, m, grain=grain, smooth=True)
 
 
 def rod(a, b, r, m, n=8, r2=None):

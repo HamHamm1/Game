@@ -68,9 +68,13 @@ func _at(i: int, count: int) -> Transform3D:
 	return Transform3D(turn, Vector3(x, TerrainField.WATER_Y + 0.02 + sin(_went * 3.0 + i * 1.7) * 0.012, _z(x) + side))
 
 func _z(x: float) -> float:
-	for i in _line.size() - 1:
-		var a := _line[i]
-		var b := _line[i + 1]
+	return z_on(_line, x)
+
+## Where the middle of the stream is at `x`.
+static func z_on(line: PackedVector2Array, x: float) -> float:
+	for i in line.size() - 1:
+		var a := line[i]
+		var b := line[i + 1]
 		if x <= a.x and x >= b.x:
 			return lerpf(a.y, b.y, (a.x - x) / maxf(a.x - b.x, 0.001))
 	return 13.5

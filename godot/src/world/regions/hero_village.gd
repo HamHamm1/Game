@@ -160,6 +160,10 @@ func _ready() -> void:
 	afloat.name = "Afloat"
 	afloat.setup(STREAM)
 	add_child(afloat)
+	var fish := StreamFish.new()
+	fish.name = "StreamFish"
+	fish.setup(STREAM)
+	add_child(fish)
 
 ## Clear the global ground provider when this region leaves the tree, so nothing
 ## keeps sampling this terrain after it is unloaded (and headless tests stay flat).
@@ -597,7 +601,9 @@ func _prop(path: String, x: float, z: float, yaw: float, s: float,
 		var spot := SearchSpot.new()
 		spot.item_id = SEARCHABLE[path]
 		n.add_child(spot)
-	elif path == PropKit.BENCH:
+	elif "stone_lantern" in path:
+		PlacedPieces.light_up(n, 1.1)
+	elif path == PropKit.BENCH or "parasol" in path:
 		n.add_child(RestSpot.new())
 	elif path == PropKit.BASKETS:
 		n.add_child(TradeSpot.new())
@@ -781,6 +787,16 @@ func _place_props() -> void:
 	# ZONE 4 — MANOR FORECOURT (~ x0,z-35): a small civic space.
 	_lamp(-6.4, -28.6)
 	_lamp(5.5, -29.0)
+
+	# M2.21 — things made for the village (tools/furniture/yard.py). [name, x, z, yaw]
+	for t: Array in [["well", 6.6, 8.4, 25.0], ["shrine", -16.0, -21.5, 50.0], ["stone_lantern", -13.4, -20.4, 0.0],
+			["stone_lantern", -2.9, 6.9, 0.0], ["cart", -7.6, -5.0, 70.0], ["barrels", 3.4, -30.6, 0.0],
+			["scarecrow", 20.6, 4.4, 10.0], ["koinobori", -9.8, -1.6, 0.0], ["harvest", -8.6, 4.8, 20.0],
+			["parasol", -8.4, 9.4, 0.0], ["chop_block", -13.2, -7.2, 30.0], ["deer_scare", 9.6, 9.4, 15.0]]:
+		var p := Village.piece(t[0])
+		var path := PlacedPieces.path_of(p)
+		var f := PropKit.footprint(path, 1.0)
+		_prop(path, t[1], t[2], t[3], 1.0, p["collide"], float(p.get("cap", 0.0)), 0.0, 0.0, 0.8 if p["collide"] == "post" else maxf(f.x, f.y))
 	# (Forecourt cherry + blossoms are vegetation — see _place_vegetation ZONE-D.)
 
 # --- NPC prototype (M2.5) ---------------------------------------------------

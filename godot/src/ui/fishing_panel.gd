@@ -21,6 +21,7 @@ var _score: float = 0.0
 var _spot := Vector3.ZERO
 var _ring: float = 0.0       # strength of the rings on the water
 var _look: Tween
+var _gear: FishingGear
 
 func _ready() -> void:
 	build_frame()
@@ -41,6 +42,10 @@ func open(spot: Vector3) -> void:
 		return
 	_spot = spot
 	set_open(true)
+	if _gear == null:
+		_gear = FishingGear.new()
+		add_child(_gear)
+	_gear.begin(player.camera_rig.camera, spot)
 	# Look a little below the line, so it stays clear of the panel.
 	var rig := player.camera_rig
 	var d := spot - rig.camera.global_position
@@ -57,10 +62,13 @@ func close() -> void:
 		_look.kill()
 	_ring = 0.0
 	_ripple()
+	if _gear != null:
+		_gear.end()
 	set_open(false)
 
 func _cast() -> void:
 	stage = Stage.WAIT
+	_gear.cast()
 	_wait = Fishing.wait_time()
 	_dots.visible = false
 	_nibble = randf_range(1.0, 2.5)
@@ -117,6 +125,7 @@ func _process(delta: float) -> void:
 		return
 	_ring = move_toward(_ring, 0.0, delta * 0.5)
 	_ripple()
+	_gear.pull = 1.0 if stage in [Stage.BITE, Stage.PLAY, Stage.PAUSE] else _ring * 0.5
 	if stage == Stage.PLAY or stage == Stage.RESULT:
 		return
 	_wait -= delta
@@ -163,10 +172,12 @@ func _finish(skill: float) -> void:
 		var words: Array = d["haruki"]
 		line += "\nHaruki: " + String(words[randi() % words.size()])
 	Sound.play("dish")
+	_gear.show_fish(_id, float(r["size"]) * 0.01)
 	_ended(String(d["label"]) if not bool(d.get("release", false)) else String(d["label"]) + " (ปล่อยคืนลำธารแล้ว)", line)
 
 func _ended(title: String, text: String) -> void:
 	stage = Stage.RESULT
+	_gear.lift()
 	_title.text = title
 	_text.words = text
 	_bar.visible = false

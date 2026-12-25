@@ -113,6 +113,7 @@ static func make(path: String, s: float, collide: String = "", col_cap: float = 
 		-aabb.position.y * s,
 		-(aabb.position.z + aabb.size.z * 0.5) * s)
 	HeroAsset.add_shadow_stand_in(root, path, inst)
+	Sway.dress(path, inst)
 	var moving := Foliage.material_for(path, aabb)
 	if moving != null:
 		for mi in _all_meshes(inst):

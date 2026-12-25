@@ -13,6 +13,9 @@ def woods():
     mat("clay", (.36, .21, .14), (.52, .33, .22), "clay"); mat("glaze", (.17, .27, .28), (.30, .42, .41), "clay"); mat("white", (.80, .78, .72), (.91, .89, .84), "clay")
     mat("ash", (.42, .40, .38), (.62, .60, .57), "clay", 5); mat("ember", (.55, .13, .03), (1, .55, .15), "clay", 8)
     mat("leaf", (.16, .27, .12), (.30, .42, .19), "clay"); mat("petal", (.86, .56, .60), (.96, .78, .78), "clay")
+    mat("red", (.52, .09, .07), (.70, .18, .12), "clay"); mat("gold", (.60, .44, .15), (.84, .68, .32), "clay"); mat("black", (.05, .05, .06), (.13, .12, .13), "clay")
+    mat("stone", (.38, .39, .37), (.60, .60, .56), "clay", 3); mat("moss", (.24, .30, .15), (.44, .48, .30), "clay", 3); mat("bamboo", (.44, .46, .20), (.66, .65, .36))
+    mat("felt", (.60, .10, .10), (.72, .18, .15), "cloth"); mat("orange", (.72, .30, .06), (.90, .46, .12), "clay"); mat("bark", (.19, .14, .10), (.34, .26, .19), "wood", .6)
 
 
 def futon():
@@ -175,9 +178,16 @@ def books():
 
 
 BIG = {"futon": 768, "chest": 1024, "shelf": 1024, "screen": 1024, "irori": 768, "rug": 768, "scroll": 768, "table": 768}
-for i, name in enumerate(sys.argv[3:]):
-    reset(sum(map(ord, name))); woods()
-    k = globals()[name]() or {}
-    held = [p for v in k.values() for p in v]
-    bake(f"{OUT}/{name}.glb", groups={"main": ([p for p in parts if p not in held], BIG.get(name, 512))}, keep=k,
-         rough=.55 if name in ("tea", "vase", "jar") else .85)
+
+
+def run(ns, big):
+    for name in sys.argv[3:]:
+        reset(sum(map(ord, name))); woods()
+        k = ns[name]() or {}
+        held = [p for v in k.values() for p in v]
+        bake(f"{OUT}/{name}.glb", groups={"main": ([p for p in parts if p not in held], big.get(name, 512))}, keep=k, ao=.35 if name == "kimono" else .75,
+             rough=.55 if name in ("tea", "vase", "jar", "daruma", "cat", "hibachi") else .85)
+
+
+if __name__ == "__main__":
+    run(globals(), BIG)

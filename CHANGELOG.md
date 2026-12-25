@@ -13,6 +13,22 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.21 — 29 more models, and fish you can see `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. Made for this game at the owner's request ("ปั้นมากกว่านี้"):
+`tools/furniture/more.py`, `yard.py` -> `assets/meshes/home|yard|fishing/`. Trees and natural
+rocks are still only the owner's. No new ground.
+
+- 12 pieces for rooms (kotatsu, step chest, hibachi, go board, shamisen, daruma, lucky cat,
+  kokeshi, sword stand, wall fan, mirror stand, kimono rack); some stand in other houses.
+- 11 for outdoors (well, stone lantern, cart, barrels, scarecrow, shrine, parasol bench, carp
+  streamers, deer scare, chopping block, crates): sold in the build panel, twelve placed in the
+  village. The parasol bench is a seat, the stone lantern lights at night.
+- Fishing shows the rod, line and float, and the caught fish held up at its size
+  (`FishingGear`); eight fish swim near the bridge (`StreamFish`). `Sway` bends fish and
+  streamers in a shader.
+- Pieces may have `edge`: cloth around a table that nothing stands on.
+
 ### Phase 2 M2.20 — Houses you can enter, and one to furnish `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. The furniture and room models are new and made for this game at

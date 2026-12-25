@@ -36,6 +36,7 @@ func _process(delta: float) -> void:
 		return
 	_tick = 0.4
 	var k := strength(TimeManager.minutes_into_day)
+	HouseGlow.update(TimeManager.minutes_into_day)
 	var max_lights := 2 if GraphicsManager.preset_name() == "LOW" else POOL
 	var spots: Array[Node] = []
 	if k > 0.0:
