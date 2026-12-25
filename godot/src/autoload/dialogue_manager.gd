@@ -88,6 +88,12 @@ func answer(words: String) -> void:
 	StoryState.give_name(String(asking["name"]), words)
 	_enter(String(asking["next"]))
 
+## From free talk back into the authored conversation, at `node`.
+func leave_live(node: String) -> void:
+	if live:
+		live = false
+		_enter(node)
+
 func end() -> void:
 	if not _open:
 		return

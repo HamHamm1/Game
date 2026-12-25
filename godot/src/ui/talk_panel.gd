@@ -10,6 +10,7 @@ var _name: Label
 var _asked: Label
 var _text: WrapLabel
 var _notice: WrapLabel
+var _yes: Button
 var _row: BoxContainer
 var _line: LineEdit
 var _send: Button
@@ -33,6 +34,7 @@ func _ready() -> void:
 	_text.custom_minimum_size = Vector2(0, 112)
 	_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 	_notice = UiKit.label(_col, "", UiKit.SMALL, UiKit.PINK, true)
+	_yes = make_button(_col, "", LiveTalk.accept, "Primary")
 	_row = UiKit.stack(_col, 12, true)
 	_line = LineEdit.new()
 	_line.max_length = int(LiveTalk.config.defaults["message_limit"])
@@ -61,6 +63,9 @@ func _on_dialogue() -> void:
 		LiveTalk.open(DialogueManager.npc_id)
 	else:
 		_line.release_focus()
+	if not DialogueManager.live and DialogueManager.is_open():
+		visible = false   # DialogueBox goes on, the lock stays
+		return
 	set_open(DialogueManager.live)
 	if DialogueManager.live:
 		_refresh()
@@ -75,6 +80,9 @@ func _refresh() -> void:
 	_notice.words = LiveTalk.notice if ready_now \
 		else "ต้องใส่คีย์ AI ก่อนถึงจะพิมพ์คุยสด ๆ ได้ ส่วนบทสนทนาปกติไม่ต้องใช้"
 	_notice.visible = _notice.words != ""
+	_yes.visible = LiveTalk.proposal != ""
+	if _yes.visible:
+		_yes.text = String(Together.activity(LiveTalk.proposal)["button"])
 	_line.visible = ready_now
 	_send.visible = ready_now
 	_setup.visible = not ready_now

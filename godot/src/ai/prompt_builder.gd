@@ -14,14 +14,17 @@ static func build(config: AiConfig, profile: Dictionary, now: Array[String], his
 		"history": history,
 		"message": message.left(int(d["message_limit"])),
 		"context": "สถานการณ์ตอนนี้ (ข้อมูลจากเกม เชื่อถือได้):\n" + "\n".join(now),
-		"schema": schema(),
+		"schema": schema(Together.ids(String(profile["id"]))),
 	}
 
-static func schema() -> Dictionary:
+## `ids`: every activity of this villager, so the schema (and the cache) stays the same;
+## which of them are possible now is said in the context.
+static func schema(ids: Array) -> Dictionary:
 	return {"type": "object", "additionalProperties": false,
-		"required": ["dialogue", "emotion", "relationship_event", "memory"],
+		"required": ["dialogue", "emotion", "relationship_event", "memory", "proposal"],
 		"properties": {
 			"dialogue": {"type": "string"},
 			"emotion": {"type": "string", "enum": ReplyCheck.EMOTIONS.keys()},
 			"relationship_event": {"type": "string", "enum": ReplyCheck.EVENTS},
-			"memory": {"type": "string"}}}
+			"memory": {"type": "string"},
+			"proposal": {"type": "string", "enum": ["none"] + ids}}}

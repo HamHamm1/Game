@@ -13,6 +13,23 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.17 — Doing things together `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED, and the live part never tried against the real API.
+
+- Haruki can be asked along, or ask: fishing, cooking, the view at the bridge, a stroll.
+  Haruki walks there and waits; catching a fish, cooking or just being there together
+  counts. Closeness grows by one a day at most, each thing once a day. Fish bite sooner
+  in company. Works without a key too ("ไปทำอะไรด้วยกันไหม").
+- In the live talk the model may name one activity (`proposal`) from a fixed list. The
+  game checks that it is possible now and shows a button; only the player's tap starts
+  it, through the authored conversation. The errand of the day, the rod and tasting a
+  dish can come up the same way. Haruki knows afterwards what was done together, or that
+  nobody came.
+- `Together` autoload, `data/activities/haruki.json`, condition `can_do`, effect `plan`.
+  Story events, bedtime and rain win over a plan.
+- Fixed: after any conversation, messages stayed at the very top and covered the buttons.
+
 ### Phase 2 M2.16 — The koi's name, and how the story ends `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED.

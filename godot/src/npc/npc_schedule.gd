@@ -8,12 +8,17 @@ extends RefCounted
 
 const DIR := "res://data/schedules"
 
+static var _cache: Dictionary = {}
+
+var _id: String = ""
 var _places: Dictionary = {}
 var _day: Array = []
 var _rain_place: String = ""
 var _events: Array = []      # the story wants them somewhere: {when, from, to, place}
 
 static func load_for(id: String) -> NpcSchedule:
+	if _cache.has(id):
+		return _cache[id]
 	var path := DIR.path_join(id + ".json")
 	if not FileAccess.file_exists(path):
 		return null
@@ -22,10 +27,12 @@ static func load_for(id: String) -> NpcSchedule:
 		push_error("NpcSchedule: %s is not valid." % path)
 		return null
 	var s := NpcSchedule.new()
+	s._id = id
 	s._places = d["places"]
 	s._day = d["day"]
 	s._rain_place = String(d.get("rain_place", ""))
 	s._events = d.get("events", [])
+	_cache[id] = s
 	return s
 
 ## The place for a minute of the day. Rain sends everyone awake under a roof.
@@ -34,12 +41,20 @@ func place_id(minute: int, raining: bool) -> String:
 	for slot: Dictionary in _day:
 		if minute >= int(slot["from"]):
 			id = String(slot["place"])
+	var plan := Together.place_for(_id) if minute == TimeManager.minutes_into_day else ""
+	if plan != "":
+		id = plan
 	for e: Dictionary in _events:
 		if minute >= int(e["from"]) and minute < int(e["to"]) and StoryState.matches(e["when"]):
 			id = String(e["place"])
 	if raining and _rain_place != "" and not bool(place(id).get("indoors", false)):
 		return _rain_place
 	return id
+
+## The story needs them somewhere at this minute, or they are in bed: no plans then.
+func is_wanted(minute: int) -> bool:
+	return bool(place(place_id(minute, false)).get("indoors", false)) \
+		or _events.any(func(e): return minute >= int(e["from"]) and minute < int(e["to"]) and StoryState.matches(e["when"]))
 
 func place(id: String) -> Dictionary:
 	return _places.get(id, {})

@@ -20,6 +20,7 @@ static func lines(npc: String, profile: Dictionary, memories: Array) -> Array[St
 	for q: Dictionary in StoryState.active_quests():
 		var needs: Array = q["needs"].map(func(n): return "%s %d" % [n["label"], n["qty"]])
 		out.append("เรื่องที่ขอให้เขาช่วยอยู่: %s (%s)%s" % [q["title"], ", ".join(needs), " เขาหามาครบแล้ว" if q["ready"] else ""])
+	out.append_array(Together.lines(npc))
 	var seen := {}
 	for e: Dictionary in Village.placed().values():
 		var label := String(Village.piece(e["id"])["label"])

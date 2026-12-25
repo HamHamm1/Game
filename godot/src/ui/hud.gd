@@ -140,7 +140,7 @@ func _refresh() -> void:
 
 ## The oldest task still open, one line per thing to find.
 func _refresh_task() -> void:
-	var tasks := StoryState.active_quests()
+	var tasks := Together.as_tasks() + StoryState.active_quests()
 	_task.visible = not tasks.is_empty()
 	if tasks == _task_state:
 		return
@@ -182,7 +182,7 @@ func _on_lock_changed(locked: bool) -> void:
 
 ## Under the clock while walking about, at the very top when a panel hides it.
 func _place_notices() -> void:
-	_notices.offset_top = UiKit.safe_insets(get_viewport(), 20.0).y + (0.0 if GameInput.is_gameplay_locked() else 84.0)
+	_notices.offset_top = UiKit.safe_insets(get_viewport(), 20.0).y + (0.0 if GameInput.is_panel_open() else 84.0)
 
 func notice(text: String) -> void:
 	if _notices.get_child_count() >= MAX_NOTICES:

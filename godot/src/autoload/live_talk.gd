@@ -19,6 +19,7 @@ var state: State = State.IDLE
 var text: String = ""          # what the villager is saying
 var asked: String = ""         # what the player said last
 var emotion: String = "calm"
+var proposal: String = ""      # the activity on offer (Together), if any
 var notice: String = ""        # why there was no live answer
 
 var _npc: String = ""
@@ -72,6 +73,7 @@ func open(npc: String) -> void:
 	stop()
 	_npc = npc
 	asked = ""
+	proposal = ""
 	notice = ""
 	emotion = "calm"
 	text = String((profile(npc)["openers"] as Array).pick_random())
@@ -92,10 +94,21 @@ func _send() -> void:
 	_retry_in = -1.0
 	_raw = ""
 	text = ""
+	proposal = ""
 	notice = ""
 	emotion = "calm"
 	changed.emit()
 	provider.send(_request)
+
+## The player says yes: the authored conversation takes it from here.
+func accept() -> void:
+	var a := Together.activity(proposal)
+	var still := proposal != "" and Together.can(proposal)
+	proposal = ""
+	if still:
+		DialogueManager.leave_live(String(a["node"]))
+	else:
+		changed.emit()
 
 ## Break off. What was said so far stays on the page but is not remembered.
 func stop() -> void:
@@ -136,6 +149,8 @@ func _on_done(result: Dictionary) -> void:
 	state = State.IDLE
 	text = r["dialogue"]
 	emotion = r["emotion"]
+	if r["proposal"] in Together.ids(_npc) and Together.can(r["proposal"]):
+		proposal = r["proposal"]
 	_remember(r)
 	changed.emit()
 

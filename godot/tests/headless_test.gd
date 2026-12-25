@@ -71,6 +71,7 @@ func _run() -> void:
 	_test_life()
 	_test_village()
 	_test_live_talk()
+	_test_together()
 	_test_growth()
 
 ## Every conversation file: nodes exist, conditions/effects are known, and every
@@ -619,6 +620,86 @@ func _test_live_talk() -> void:
 	LiveTalk.provider = was_provider
 	LiveTalk.config = was_config
 	LiveTalk.load_save_data({})
+	StoryState.load_save_data(story)
+
+## M2.17 — plans: named by the talk, decided by the game.
+func _test_together() -> void:
+	var story := StoryState.get_save_data()
+	var goals := Goals.get_save_data()
+	var fishing := Fishing.get_save_data()
+	var minute := TimeManager.minutes_into_day
+	var was := LiveTalk.provider
+	var player := Player.new()
+	add_child(player)
+	StoryState.inventory = player.inventory
+	var nodes: Dictionary = DialogueManager.definition("haruki")["nodes"]
+	var s := NpcSchedule.load_for("haruki")
+	for id: String in Together.ids("haruki"):
+		var a := Together.activity(id)
+		var fits: bool = nodes.has(a["node"]) and a["when"].keys().all(func(k): return k in StoryState.CONDITIONS)
+		if a.has("plan"):
+			fits = fits and s.place_ids().has(a["plan"]["place"]) and nodes[a["node"]]["do"] == {"plan": id} and a["plan"]["goal"] in ["fish", "cook", "near"]
+		_check(fits, "activity '%s'" % id)
+	Together.load_save_data({})
+	StoryState.load_save_data({"flags": ["met_haruki"], "affinity": {"haruki": 5}, "quests": {"haruki_supper": "done"}})
+	TimeManager.minutes_into_day = 600
+	_check(not Together.can("fish") and Together.can("rod") and Together.can("errand") and Together.can("stroll") and not Together.can("dish") and not Together.can("steal"), "only what is possible is on offer")
+	StoryState.apply({"set_flag": "has_rod"})
+	# The model can only name one.
+	var mock := MockProvider.new()
+	LiveTalk.provider = null
+	LiveTalk.use(mock)
+	LiveTalk.load_save_data({})
+	DialogueManager.start("haruki", null)
+	DialogueManager._enter(DialogueManager.LIVE)
+	LiveTalk.open("haruki")
+	mock.replies = [{"dialogue": "ไปกัน", "proposal": "give_gold"}, {"dialogue": "ชิมหน่อย", "proposal": "dish"}, {"dialogue": "ก็ดี", "proposal": 7}, {"dialogue": "ไปตกปลากันไหม", "proposal": "fish"}]
+	for i in 3:
+		LiveTalk.say("ไปไหนดี")
+		_check(LiveTalk.proposal == "" and LiveTalk.text != "", "nothing impossible is offered (%d)" % i)
+	LiveTalk.say("ไปตกปลากัน")
+	_check(LiveTalk.proposal == "fish" and Together.current("haruki").is_empty(), "an offer is only an offer")
+	var q: Dictionary = mock.requests[-1]
+	_check("fish = " in q["context"] and not "dish = " in q["context"] and "dish" in q["schema"]["properties"]["proposal"]["enum"], "the model hears what can be done now")
+	LiveTalk.accept()
+	_check(not DialogueManager.live and DialogueManager.is_open() and GameInput.is_gameplay_locked() and DialogueManager.text == nodes["plan_fish"]["lines"][0], "a yes leads into the authored talk")
+	DialogueManager.end()
+	_check(s.place_id(600, false) == "river" and not Together.can("cook") and Together.as_tasks().size() == 1, "Haruki goes to the stream")
+	_check(s.place_id(600, true) == "porch", "rain still comes first")
+	# Doing it.
+	Fishing.land("ayu", 0.5, 0.5, player.inventory)
+	Together._tick()
+	_check(not Together.was_done(), "a fish caught before counts for nothing")
+	StoryState.set_doing("haruki", "river", "x")
+	player.global_position = Vector3(-3, 0, 9)
+	Together._tick()
+	_check(Together.is_on("fish") and not Together.was_done(), "both are there")
+	Together.load_save_data(JSON.parse_string(JSON.stringify(Together.get_save_data())))
+	var close := StoryState.affinity("haruki")
+	Fishing.land("ayu", 0.5, 0.5, player.inventory)
+	Together._tick()
+	Together._tick()
+	_check(Together.was_done() and StoryState.affinity("haruki") == close + 1 and Together.as_tasks().is_empty(), "a fish caught together counts once")
+	TimeManager.minutes_into_day = 900
+	_check(s.place_id(900, false) == "river" and not Together.can("fish") and Together.can("bridge"), "not the same thing twice a day")
+	StoryState.apply({"plan": "bridge"})
+	StoryState.set_doing("haruki", "bridge", "x")
+	for i in 40:
+		TimeManager.minutes_into_day += 1
+		Together._tick()
+	_check(Together.was_done() and StoryState.affinity("haruki") == close + 1, "company counts by the minute, closeness once a day")
+	TimeManager.minutes_into_day = 1330
+	_check(not Together.can("plan"), "not at bedtime")
+	StoryState.set_doing("haruki", "", "")
+	DialogueManager.end()
+	mock.free()
+	LiveTalk.provider = was
+	LiveTalk.load_save_data({})
+	Together.load_save_data({})
+	TimeManager.minutes_into_day = minute
+	player.free()
+	Fishing.load_save_data(fishing)
+	Goals.load_save_data(goals)
 	StoryState.load_save_data(story)
 
 func _test_growth() -> void:

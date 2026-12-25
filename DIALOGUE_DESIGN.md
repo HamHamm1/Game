@@ -171,6 +171,10 @@ LLM proposes an emotion; the animation/skin system (ARCHITECTURE.md §4,
 §7) maps it to a facial expression/posture — the LLM never drives
 animation directly.
 
+The same holds for doing things: the reply's `proposal` may name one activity id from
+`data/activities/<npc>.json`. `Together` decides whether it is possible now, the player
+must accept it with a tap, and an authored node carries it out (M2.17).
+
 **Deterministic branches stay deterministic.** Whether a dialogue branch,
 quest offer, or romance step *exists* is decided by game conditions
 (`affection >= 30`, `quest.completed`, `time >= 18:00`, GAME_SYSTEMS.md

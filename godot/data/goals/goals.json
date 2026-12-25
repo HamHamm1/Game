@@ -280,6 +280,14 @@
     "coins": 100
   },
   {
+    "id": "together5",
+    "label": "ทำอะไรด้วยกันกับ Haruki 5 ครั้ง",
+    "stat": "count",
+    "of": "together",
+    "target": 5,
+    "coins": 80
+  },
+  {
     "id": "last",
     "label": "ลอยกลีบซากุระกับ Haruki",
     "stat": "flag",

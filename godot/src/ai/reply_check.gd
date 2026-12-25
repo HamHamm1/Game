@@ -10,7 +10,7 @@ const EVENTS: Array[String] = ["none", "meaningful_conversation"]
 const DIALOGUE_LIMIT := 420
 const MEMORY_LIMIT := 120
 
-## {dialogue, emotion, relationship_event, memory}, or {} if it is not usable.
+## {dialogue, emotion, relationship_event, memory, proposal}, or {} if it is not usable.
 static func read(raw: String) -> Dictionary:
 	var json := JSON.new()
 	if json.parse(raw) != OK or not json.data is Dictionary:
@@ -23,7 +23,8 @@ static func read(raw: String) -> Dictionary:
 	return {"dialogue": tidy(d["dialogue"], DIALOGUE_LIMIT),
 		"emotion": emotion if emotion is String and EMOTIONS.has(emotion) else "calm",
 		"relationship_event": event if event is String and event in EVENTS else "none",
-		"memory": tidy(d["memory"], MEMORY_LIMIT) if d.get("memory") is String else ""}
+		"memory": tidy(d["memory"], MEMORY_LIMIT) if d.get("memory") is String else "",
+		"proposal": d["proposal"] if d.get("proposal") is String and d["proposal"] != "none" else ""}
 
 static func tidy(from: String, limit: int) -> String:
 	var out := from.replace("\n", " ").replace("\t", " ").replace("*", "").strip_escapes().strip_edges()

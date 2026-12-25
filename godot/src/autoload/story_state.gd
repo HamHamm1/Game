@@ -9,9 +9,9 @@ const QUESTS_DIR := "res://data/quests"
 
 const CONDITIONS: Array[String] = ["quest", "quest_ready", "daily_is", "flag", "not_flag",
 	"affinity", "affinity_below", "talked_today", "block", "not_block", "weather",
-	"can_gift", "not_can_gift", "gift_is", "gift_quality", "doing", "minute_between", "placed", "trip"]
+	"can_gift", "not_can_gift", "gift_is", "gift_quality", "doing", "minute_between", "placed", "trip", "can_do"]
 const EFFECTS: Array[String] = ["set_flag", "start_quest", "complete_quest", "rest_until", "linger_until", "gift_dish",
-	"trip", "give_piece", "move_to", "koi_rises", "ending"]
+	"trip", "give_piece", "move_to", "koi_rises", "ending", "plan"]
 ## What {word} stands for in any text until the player gives it a name.
 const UNNAMED := {"koi": "ปลาคาร์ป"}
 const NAME_LIMIT := 14
@@ -242,6 +242,14 @@ func trip(npc: String) -> String:
 		return "soon"
 	return "today" if TimeManager.day_index == day and TimeManager.minutes_into_day < TRIP_BACK else "back"
 
+## The place they have settled at, "" while on the way.
+func place_of(npc: String) -> String:
+	return String(_doing.get(npc, {}).get("place", ""))
+
+## Something done together (Together).
+func grow_closer(npc: String) -> void:
+	_affinity[npc] = affinity(npc) + 1
+
 func where_is(npc: String) -> String:
 	return String(_doing.get(npc, {}).get("where", ""))
 
@@ -315,6 +323,7 @@ func matches(when: Dictionary) -> bool:
 				ok = true
 				for npc: String in v:
 					ok = ok and trip(npc) == String(v[npc])
+			"can_do": ok = Together.can(String(v))
 			"placed": ok = Village.count_placed() >= int(v)
 			"flag": ok = has_flag(String(v))
 			"not_flag": ok = not has_flag(String(v))
@@ -342,6 +351,7 @@ func apply(effects: Dictionary) -> bool:
 					TimeManager.skip_to(int(v))
 			"trip": _trip[v] = TimeManager.day_index + 1
 			"give_piece": Village.give(v)
+			"plan": ok = Together.begin(v) and ok
 			"koi_rises": WorldEvents.koi_rose.emit()
 			"ending": WorldEvents.ending_reached.emit()
 			"move_to": WorldEvents.scene_moved.emit(v)
