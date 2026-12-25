@@ -13,6 +13,13 @@ const MOTION := {
 	"pine": [0.07, 0.010, 0.0],
 }
 
+## The season's colours (SeasonFx): leaf, bloom, green, snow ...
+static var season: Dictionary = {}:
+	set(v):
+		season = v
+		for path: String in _materials:
+			_colour(path)
+
 static var _materials: Dictionary = {}
 
 var _player: Node3D
@@ -33,7 +40,19 @@ static func material_for(path: String, aabb: AABB) -> ShaderMaterial:
 		m.set_shader_parameter("flutter", MOTION[species][1])
 		m.set_shader_parameter("part", MOTION[species][2])
 		_materials[path] = m
+		_colour(path)
 	return _materials[path]
+
+static func _colour(path: String) -> void:
+	if season.is_empty():
+		return
+	var m: ShaderMaterial = _materials[path]
+	var kind := "bloom" if "flowers" in path else "leaf"
+	m.set_shader_parameter("petal", season[kind])
+	m.set_shader_parameter("petal_mix", season[kind + "_mix"] if "sakura" in path or "flowers" in path else 0.0)
+	m.set_shader_parameter("green", season["green"] if not "pine" in path else Color(1, 1, 1))
+	m.set_shader_parameter("snow", season["snow"])
+	m.set_shader_parameter("low", 1.0 if "grass" in path or "flowers" in path else 0.0)
 
 func setup(player: Node3D) -> void:
 	_player = player

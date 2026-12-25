@@ -131,8 +131,7 @@ func _on_saved() -> void:
 
 func _refresh() -> void:
 	_clock.text = TimeManager.clock_string()
-	_day.text = "วันที่ %d  %s  %s" % [TimeManager.day_index + 1,
-		UiKit.block_name(TimeManager.current_block()), UiKit.weather_name(WeatherManager.current_state())]
+	_day.text = "%s  %s" % [Seasons.date_text(), Seasons.weather_name()]
 	_meal.visible = Meals.minutes_left() > 0
 	if _meal.visible:
 		_meal.text = "%s  อีก %s" % [Meals.active_text(), UiKit.duration(Meals.minutes_left())]
@@ -140,7 +139,7 @@ func _refresh() -> void:
 
 ## The oldest task still open, one line per thing to find.
 func _refresh_task() -> void:
-	var tasks := Together.as_tasks() + StoryState.active_quests()
+	var tasks := Together.as_tasks() + Seasons.as_tasks() + StoryState.active_quests()
 	_task.visible = not tasks.is_empty()
 	if tasks == _task_state:
 		return

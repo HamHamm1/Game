@@ -37,7 +37,7 @@
       "wander": 8.0,
       "say": [
         "เดินเล่นเหมือนกันเหรอ",
-        "กลีบซากุระเต็มทางเลย"
+        "ทางนี้เดินสบายดีนะ"
       ]
     },
     "river": {
@@ -304,6 +304,38 @@
       "from": 1010,
       "to": 1250,
       "place": "bridge"
+    },
+    {
+      "when": {
+        "festival": "spring"
+      },
+      "from": 1080,
+      "to": 1350,
+      "place": "river"
+    },
+    {
+      "when": {
+        "festival": "summer"
+      },
+      "from": 1080,
+      "to": 1350,
+      "place": "river"
+    },
+    {
+      "when": {
+        "festival": "autumn"
+      },
+      "from": 1080,
+      "to": 1350,
+      "place": "bridge"
+    },
+    {
+      "when": {
+        "festival": "winter"
+      },
+      "from": 1080,
+      "to": 1350,
+      "place": "hearth"
     }
   ]
 }

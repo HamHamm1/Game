@@ -73,6 +73,7 @@ func _run() -> void:
 	_test_live_talk()
 	_test_together()
 	_test_villagers()
+	_test_seasons()
 	_test_growth()
 
 ## Every conversation file: nodes exist, conditions/effects are known, and every
@@ -120,7 +121,9 @@ func _test_dialogue_data() -> void:
 			for b in w.get("block", []) + w.get("not_block", []):
 				if not TimeManager.TimeBlock.has(b): bad.append("block " + b)
 			for b in w.get("weather", []):
-				if not WeatherTypes.State.has(b): bad.append("weather " + b)
+				if b != "SNOW" and not WeatherTypes.State.has(b): bad.append("weather " + b)
+			for b in w.get("season", []) + [w.get("festival", "spring"), w.get("festival_open", "spring"), w.get("festival_ready", "spring")]:
+				if not Seasons.all().any(func(s): return s["id"] == b): bad.append("season " + b)
 			for q in w.get("quest", {}):
 				if q != StoryState.DAILY and StoryState.quest(q).is_empty(): bad.append("quest " + q)
 		for r: String in reached:
@@ -706,6 +709,95 @@ func _test_together() -> void:
 	StoryState.load_save_data(story)
 
 ## Gen and Mio: arrival, their days, their own talks and plans, and the village meal.
+func _test_seasons() -> void:
+	print("[seasons]")
+	var keep := {}
+	for sys: Object in [StoryState, Goals, Together, Village, Meals, Seasons]:
+		keep[sys] = sys.get_save_data()
+		sys.load_save_data({})
+	var minute := TimeManager.minutes_into_day
+	var day_was := TimeManager.day_index
+	var weather_was := WeatherManager.state
+	var player := Player.new()
+	add_child(player)
+	StoryState.inventory = player.inventory
+	# Spring waits for the story, then the year turns.
+	TimeManager.day_index = 40
+	Seasons._on_day(40)
+	_check(Seasons.id() == "spring" and Seasons.day_of() == 0 and Seasons.festival_in() == -1 and not Seasons.is_festival(), "the blossom waits for the story")
+	StoryState.load_save_data({"flags": ["story_done", "met_haruki", "met_gen", "met_mio"], "quests": {"haruki_supper": "done"}, "affinity": {"haruki": 5, "gen": 3, "mio": 3}})
+	Seasons._on_day(40)
+	var order: Array = range(40, 63).map(func(d): return Seasons.season(d)["id"])
+	_check(order[1] == "spring" and order[2] == "summer" and order[7] == "autumn" and order[12] == "winter" and order[17] == "spring" and order[22] == "summer", "summer comes two days later, five days each %s" % [order])
+	_check(range(42, 62).filter(Seasons.is_festival) == [45, 50, 55, 60], "one festival a season")
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(Seasons.get_save_data()))
+	Seasons.load_save_data({})
+	Seasons.load_save_data(saved)
+	_check(Seasons.season(47)["id"] == "autumn", "the year is saved")
+	# Everything a season names exists.
+	for s: Dictionary in Seasons.all():
+		var f: Dictionary = s["festival"]
+		var ok: bool = s["finds"].values().all(func(i): return ItemRegistry.has_definition(StringName(i)))
+		ok = ok and ItemRegistry.has_definition(StringName(s.get("under_pine", "pinecone")))
+		for n: Dictionary in f["bring"]:
+			ok = ok and (n.get("dish", false) or ItemRegistry.has_definition(StringName(n["item"])))
+		_check(ok, "%s: its things exist" % s["id"])
+	# Each festival: dry, everyone there and apart, held once, spoken by all three.
+	for i in 4:
+		var day: int = [60, 45, 50, 55][i]
+		var s: Dictionary = Seasons.all()[i]
+		var f: Dictionary = s["festival"]
+		TimeManager.day_index = day
+		WeatherManager._on_day_started(day)
+		_check(WeatherManager.current_state() == WeatherTypes.State.CLEAR and WeatherManager._pending_at == -1, "%s: a dry night" % s["id"])
+		TimeManager.minutes_into_day = 1120
+		var spots: Array[Vector2] = []
+		for v: Dictionary in Villagers.all():
+			var sch := NpcSchedule.load_for(v["id"])
+			var at := sch.place_id(1120, false)
+			_check(at == f["place"][v["id"]], "%s: %s comes" % [s["id"], v["id"]])
+			spots.append(sch.path_to(at)[-1])
+			StoryState.set_doing(v["id"], at, "x")
+		_check(spots[0].distance_to(spots[1]) >= 1.0 and spots[1].distance_to(spots[2]) >= 1.0 and spots[0].distance_to(spots[2]) >= 1.0, "%s: room for all" % s["id"])
+		_check(Seasons.as_tasks().size() == 1 and not Seasons.is_ready(s["id"]) and not Seasons.celebrate(s["id"]), "%s: empty hands cannot hold it" % s["id"])
+		for n: Dictionary in f["bring"]:
+			if n.get("dish", false):
+				player.inventory.add_item(&"onigiri", int(n["qty"]), 2)
+			else:
+				player.inventory.add_item(StringName(n["item"]), int(n["qty"]))
+		_check(Seasons.as_tasks()[0]["ready"] and Seasons.is_ready(s["id"]), "%s: ready" % s["id"])
+		StoryState.set_doing("gen", "eaves", "x")
+		DialogueManager.start(f["host"], null)
+		_check(DialogueManager.choices.is_empty() and not _pick_choice("fest_%s_go" % s["id"]), "%s: it waits for everyone" % s["id"])
+		DialogueManager.end()
+		StoryState.set_doing("gen", f["place"]["gen"], "x")
+		DialogueManager.start(f["host"], null)
+		_check(_pick_choice("fest_%s_go" % s["id"]), "%s: the host opens it" % s["id"])
+		var spoke := {}
+		for k in 20:
+			if not DialogueManager.is_open():
+				break
+			spoke[DialogueManager.speaker] = true
+			if DialogueManager.choices.is_empty():
+				DialogueManager.advance()
+			else:
+				DialogueManager.choose(0)
+		_check(spoke.size() == 3 and Seasons.was_kept() and StoryState.has_flag("fest_" + s["id"]), "%s: held, all speak %s" % [s["id"], spoke.keys()])
+		_check(Seasons.is_glowing() and Seasons.as_tasks().is_empty() and not Seasons.is_ready(s["id"]) and player.inventory.best_dish() == null, "%s: once, and the food is shared" % s["id"])
+	_check(Seasons.kinds_kept() == 4 and Goals.value(Goals.all().filter(func(g): return g["id"] == "festivals")[0]) == 4, "four festivals make the goal")
+	# What the season gives.
+	TimeManager.day_index = 48
+	_check(Seasons.find("petals") == "red_leaf" and Seasons.find("stone") == "stone", "autumn leaves")
+	TimeManager.day_index = 53
+	WeatherManager.state = WeatherTypes.State.LIGHT_RAIN
+	_check(Seasons.is_snowing() and StoryState.matches({"weather": ["SNOW"]}) and not StoryState.matches({"weather": ["LIGHT_RAIN"]}) and "หิมะโปรย" in Seasons.weather_name(), "rain falls as snow in winter")
+	for sys: Object in keep:
+		sys.load_save_data(keep[sys])
+	TimeManager.minutes_into_day = minute
+	TimeManager.day_index = day_was
+	WeatherManager.state = weather_was
+	player.free()
+
 func _test_villagers() -> void:
 	print("[villagers]")
 	var keep := {}

@@ -9,9 +9,10 @@ const QUESTS_DIR := "res://data/quests"
 
 const CONDITIONS: Array[String] = ["quest", "quest_ready", "daily_is", "flag", "not_flag",
 	"affinity", "affinity_below", "talked_today", "block", "not_block", "weather",
-	"can_gift", "not_can_gift", "gift_is", "gift_quality", "doing", "minute_between", "placed", "trip", "can_do"]
+	"can_gift", "not_can_gift", "gift_is", "gift_quality", "doing", "minute_between", "placed", "trip", "can_do",
+	"season", "festival", "festival_open", "festival_ready"]
 const EFFECTS: Array[String] = ["set_flag", "start_quest", "complete_quest", "rest_until", "linger_until", "gift_dish",
-	"trip", "give_piece", "move_to", "koi_rises", "ending", "plan"]
+	"trip", "give_piece", "move_to", "koi_rises", "ending", "plan", "celebrate"]
 ## What {word} stands for in any text until the player gives it a name.
 const UNNAMED := {"koi": "ปลาคาร์ป"}
 const NAME_LIMIT := 14
@@ -115,7 +116,7 @@ func ration(item: StringName) -> int:
 	var n := int(RATION.get(String(item), 0))
 	if n > 0 and Skills.has_perk("extra_" + String(RATION_PERK[String(item)])):
 		n += 2 if item == &"firewood" else 1
-	return n
+	return n + (1 if n > 0 and Meals.is_active("share") else 0)
 
 func take_ration(item: StringName) -> void:
 	if int(_ration_day.get(String(item), -1)) != TimeManager.day_index:
@@ -123,9 +124,12 @@ func take_ration(item: StringName) -> void:
 	_ration_day[String(item)] = TimeManager.day_index
 
 func quest_ready(id: String) -> bool:
-	if quest_state(id) != "active" or not is_instance_valid(inventory):
+	return quest_state(id) == "active" and has_all(quest(id)["needs"])
+
+func has_all(needs: Array) -> bool:
+	if not is_instance_valid(inventory):
 		return false
-	for n: Dictionary in quest(id)["needs"]:
+	for n: Dictionary in needs:
 		if _have(n) < int(n["qty"]):
 			return false
 	return true
@@ -153,7 +157,23 @@ func complete_quest(id: String) -> bool:
 	else:
 		_quest_state[id] = "done"
 	var q := quest(id)
-	for n: Dictionary in q["needs"]:
+	hand_over(q["needs"])
+	for r: Dictionary in q.get("reward", []):
+		inventory.add_item(StringName(r["item"]), int(r["qty"]))
+		WorldEvents.notice_posted.emit("ได้รับ %s x%d" % [r["label"], int(r["qty"])])
+	for npc: String in q.get("affinity", {}):
+		_affinity[npc] = affinity(npc) + int(q["affinity"][npc])
+	_changed("quest_done")
+	return true
+
+## Needs as the screens show them.
+func needs_now(needs: Array) -> Array:
+	return needs.map(func(n): return {"label": n["label"], "where": n["where"],
+		"have": mini(_have(n), int(n["qty"])), "qty": int(n["qty"])})
+
+## Give up what was asked for: the items, and the best dishes.
+func hand_over(needs: Array) -> void:
+	for n: Dictionary in needs:
 		if not bool(n.get("dish", false)):
 			inventory.remove_item(StringName(n["item"]), int(n["qty"]))
 			continue
@@ -162,13 +182,6 @@ func complete_quest(id: String) -> bool:
 			if i == 0:
 				_gift = {"id": String(dish.definition_id), "quality": dish.quality}
 			inventory.take_one(dish)
-	for r: Dictionary in q.get("reward", []):
-		inventory.add_item(StringName(r["item"]), int(r["qty"]))
-		WorldEvents.notice_posted.emit("ได้รับ %s x%d" % [r["label"], int(r["qty"])])
-	for npc: String in q.get("affinity", {}):
-		_affinity[npc] = affinity(npc) + int(q["affinity"][npc])
-	_changed("quest_done")
-	return true
 
 ## Everything the player has agreed to do: [{"title", "ready", "where", "needs":
 ## [{"label", "where", "have", "qty"}]}], oldest first.
@@ -178,9 +191,7 @@ func active_quests() -> Array:
 		if _quest_state[id] != "active":
 			continue
 		var q := quest(id)
-		var needs: Array = []
-		for n: Dictionary in q["needs"]:
-			needs.append({"label": n["label"], "where": n["where"], "have": mini(_have(n), int(n["qty"])), "qty": int(n["qty"])})
+		var needs := needs_now(q["needs"])
 		var where := String(_doing.get(String(q.get("giver", "")), {}).get("where", ""))
 		out.append({"title": q["title"], "giver": q["giver"], "ready": quest_ready(id), "needs": needs,
 			"where": String(q.get("return_text", "")) + (" (%s)" % where if where != "" else "")})
@@ -329,7 +340,11 @@ func matches(when: Dictionary) -> bool:
 			"talked_today": ok = int(_last_talk.get(String(v), -1)) == TimeManager.day_index
 			"block": ok = TimeManager.TimeBlock.find_key(TimeManager.current_block()) in v
 			"not_block": ok = TimeManager.TimeBlock.find_key(TimeManager.current_block()) not in v
-			"weather": ok = WeatherTypes.State.find_key(WeatherManager.current_state()) in v
+			"weather": ok = Seasons.weather_key() in v
+			"season": ok = Seasons.id() in v
+			"festival": ok = Seasons.is_on(String(v))
+			"festival_open": ok = Seasons.is_on(String(v), true)
+			"festival_ready": ok = Seasons.is_ready(String(v))
 			_: push_error("StoryState: unknown condition '%s'" % key)
 		if not ok:
 			return false
@@ -352,6 +367,7 @@ func apply(effects: Dictionary) -> bool:
 			"give_piece": Village.give(v)
 			"plan": ok = Together.begin(v) and ok
 			"koi_rises": WorldEvents.koi_rose.emit()
+			"celebrate": ok = Seasons.celebrate(v) and ok
 			"ending": WorldEvents.ending_reached.emit()
 			"move_to": WorldEvents.scene_moved.emit(v)
 			"rest_until": TimeManager.skip_to(int(REST_MINUTE[v]))

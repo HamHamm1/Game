@@ -18,11 +18,15 @@ static func for_model(path: String, x: float, z: float) -> ForageSpot:
 	s._key = "%d,%d" % [roundi(x * 2.0), roundi(z * 2.0)]
 	return s
 
-## Under one pine in four, on any given day, there is a mushroom instead.
+## Under one pine in four, on any given day, there is a mushroom instead; in autumn
+## under two more a chestnut. What the cherries give follows the season.
 func item() -> StringName:
-	if _item == &"pinecone" and hash(_key + str(TimeManager.day_index)) % 4 == 0:
-		return &"mushroom"
-	return _item
+	if _item == &"pinecone":
+		var roll := hash(_key + str(TimeManager.day_index)) % 4
+		if roll == 0 or (roll == 3 and Meals.is_active("finder")):
+			return &"mushroom"
+		return StringName(Seasons.season().get("under_pine", "pinecone")) if roll < 3 else _item
+	return StringName(Seasons.find(String(_item)))
 
 func can_interact(_player: Player) -> bool:
 	return Village.can_forage(_key)

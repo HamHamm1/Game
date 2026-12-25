@@ -9,6 +9,31 @@
     },
     {
       "when": {
+        "festival_ready": "autumn",
+        "minute_between": [
+          1110,
+          1350
+        ],
+        "doing": {
+          "haruki": "bridge",
+          "gen": "bridge_side",
+          "mio": "bridge"
+        }
+      },
+      "node": "fest_autumn"
+    },
+    {
+      "when": {
+        "festival_ready": "autumn",
+        "minute_between": [
+          1110,
+          1350
+        ]
+      },
+      "node": "fest_wait"
+    },
+    {
+      "when": {
         "quest_ready": "gen_warm"
       },
       "node": "warm_done"
@@ -176,6 +201,36 @@
           "next": "together"
         },
         {
+          "when": {
+            "season": [
+              "summer"
+            ],
+            "not_flag": "gen_summer"
+          },
+          "text": "เข้าหน้าร้อนแล้วนะ",
+          "next": "season_summer"
+        },
+        {
+          "when": {
+            "season": [
+              "autumn"
+            ],
+            "not_flag": "gen_autumn"
+          },
+          "text": "ใบไม้แดงหมดแล้ว",
+          "next": "season_autumn"
+        },
+        {
+          "when": {
+            "season": [
+              "winter"
+            ],
+            "not_flag": "gen_winter"
+          },
+          "text": "หิมะตกแล้ว",
+          "next": "season_winter"
+        },
+        {
           "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
           "next": "@live"
         },
@@ -255,6 +310,36 @@
           },
           "text": "ไปทำอะไรด้วยกันไหม",
           "next": "together"
+        },
+        {
+          "when": {
+            "season": [
+              "summer"
+            ],
+            "not_flag": "gen_summer"
+          },
+          "text": "เข้าหน้าร้อนแล้วนะ",
+          "next": "season_summer"
+        },
+        {
+          "when": {
+            "season": [
+              "autumn"
+            ],
+            "not_flag": "gen_autumn"
+          },
+          "text": "ใบไม้แดงหมดแล้ว",
+          "next": "season_autumn"
+        },
+        {
+          "when": {
+            "season": [
+              "winter"
+            ],
+            "not_flag": "gen_winter"
+          },
+          "text": "หิมะตกแล้ว",
+          "next": "season_winter"
         },
         {
           "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
@@ -463,6 +548,54 @@
         [
           {
             "when": {
+              "festival_open": "spring"
+            },
+            "text": "คืนนี้ลอยกลีบ ลุงไปยืนดูเฉย ๆ นะ ไม่ได้อยากลอย"
+          },
+          {
+            "when": {
+              "festival_open": "summer"
+            },
+            "text": "โคมเก้าดวง ลุงเหลาไม้เองทุกดวง ถ้าจมก็ไม่ใช่ความผิดลุง"
+          },
+          {
+            "when": {
+              "festival_open": "autumn"
+            },
+            "text": "คืนนี้ดูจันทร์ที่หัวสะพาน เอาของกินมา ใบไม้แดงด้วย เขาทำกันแบบนั้น"
+          },
+          {
+            "when": {
+              "festival_open": "winter"
+            },
+            "text": "คืนนี้ก่อไฟใหญ่ ฟืนอย่าเอาชื้นมา"
+          },
+          {
+            "when": {
+              "festival": "spring"
+            },
+            "text": "นาน ๆ ที อยู่ดึกหน่อยก็ได้"
+          },
+          {
+            "when": {
+              "festival": "summer"
+            },
+            "text": "นาน ๆ ที อยู่ดึกหน่อยก็ได้"
+          },
+          {
+            "when": {
+              "festival": "autumn"
+            },
+            "text": "นาน ๆ ที อยู่ดึกหน่อยก็ได้"
+          },
+          {
+            "when": {
+              "festival": "winter"
+            },
+            "text": "นาน ๆ ที อยู่ดึกหน่อยก็ได้"
+          },
+          {
+            "when": {
               "weather": [
                 "LIGHT_RAIN"
               ]
@@ -520,6 +653,54 @@
     "again": {
       "lines": [
         [
+          {
+            "when": {
+              "festival_open": "spring"
+            },
+            "text": "คืนนี้ลอยกลีบ ลุงไปยืนดูเฉย ๆ นะ ไม่ได้อยากลอย"
+          },
+          {
+            "when": {
+              "festival_open": "summer"
+            },
+            "text": "โคมเก้าดวง ลุงเหลาไม้เองทุกดวง ถ้าจมก็ไม่ใช่ความผิดลุง"
+          },
+          {
+            "when": {
+              "festival_open": "autumn"
+            },
+            "text": "คืนนี้ดูจันทร์ที่หัวสะพาน เอาของกินมา ใบไม้แดงด้วย เขาทำกันแบบนั้น"
+          },
+          {
+            "when": {
+              "festival_open": "winter"
+            },
+            "text": "คืนนี้ก่อไฟใหญ่ ฟืนอย่าเอาชื้นมา"
+          },
+          {
+            "when": {
+              "festival": "spring"
+            },
+            "text": "นาน ๆ ที อยู่ดึกหน่อยก็ได้"
+          },
+          {
+            "when": {
+              "festival": "summer"
+            },
+            "text": "นาน ๆ ที อยู่ดึกหน่อยก็ได้"
+          },
+          {
+            "when": {
+              "festival": "autumn"
+            },
+            "text": "นาน ๆ ที อยู่ดึกหน่อยก็ได้"
+          },
+          {
+            "when": {
+              "festival": "winter"
+            },
+            "text": "นาน ๆ ที อยู่ดึกหน่อยก็ได้"
+          },
           {
             "when": {
               "weather": [
@@ -648,6 +829,128 @@
             "text": "อืม ไปเถอะ"
           }
         ]
+      ]
+    },
+    "season_summer": {
+      "do": {
+        "set_flag": "gen_summer"
+      },
+      "lines": [
+        "ร้อน ไม้แห้งดี งานเดินเร็ว ลุงชอบ",
+        "เชอร์รีบนต้นนั่นเก็บได้นะ รีบหน่อย นกก็คิดเหมือนกัน"
+      ],
+      "next": "hub_more"
+    },
+    "season_autumn": {
+      "do": {
+        "set_flag": "gen_autumn"
+      },
+      "lines": [
+        "ต้องอุดร่องบ้านให้หมดก่อนหิมะ ปีนี้มีสามหลัง ไม่ใช่หลังเดียวแล้ว",
+        "ใบไม้ร่วงใส่สะพานทีลื่น ลุงกวาดทุกเช้า ไม่ต้องขอบใจ"
+      ],
+      "next": "hub_more"
+    },
+    "season_winter": {
+      "do": {
+        "set_flag": "gen_winter"
+      },
+      "lines": [
+        "หลังคาเอียงเท่านั้นพอดี หิมะไหลลงเอง คนสร้างเขาคิดมาแล้ว",
+        "ถ้ามือเย็นก็ไปที่เตา อย่าทำเก่ง"
+      ],
+      "next": "hub_more"
+    },
+    "fest_autumn": {
+      "lines": [
+        "มาครบ ดี วางของตรงนี้ ใบไม้วางข้าง ๆ"
+      ],
+      "choices": [
+        {
+          "text": "จัดของวางใต้แสงจันทร์",
+          "next": "fest_autumn_go"
+        },
+        {
+          "text": "เดี๋ยวกลับมานะ",
+          "next": "fest_later"
+        }
+      ]
+    },
+    "fest_autumn_go": {
+      "lines": [
+        {
+          "who": "mio",
+          "text": "ใหญ่มาก! เหมือนจะตกลงมาในลำธารเลย"
+        },
+        {
+          "who": "gen",
+          "text": "ในเมืองก็ดวงเดียวกันนี่แหละ แต่ลุงไม่เคยเงยหน้าดู"
+        },
+        {
+          "who": "haruki",
+          "text": "ตอนเด็กฉันนึกว่าข้างบนมีคนตำข้าวอยู่จริง ๆ"
+        },
+        {
+          "who": "mio",
+          "text": "ไม่มีเหรอ"
+        },
+        {
+          "who": "haruki",
+          "text": "...มีก็ได้"
+        },
+        {
+          "who": "gen",
+          "text": "เธอเห็นเป็นรูปอะไร"
+        }
+      ],
+      "choices": [
+        {
+          "text": "กระต่ายตำข้าว",
+          "next": "fest_autumn_0"
+        },
+        {
+          "text": "ไข่ม้วน",
+          "next": "fest_autumn_1"
+        }
+      ]
+    },
+    "fest_autumn_0": {
+      "lines": [
+        {
+          "who": "haruki",
+          "text": "เห็นไหม มีอีกคนแล้ว"
+        }
+      ],
+      "next": "fest_autumn_end"
+    },
+    "fest_autumn_1": {
+      "lines": [
+        {
+          "who": "mio",
+          "text": "หิวแล้วใช่ไหม! ฉันก็เห็นเหมือนกัน"
+        }
+      ],
+      "next": "fest_autumn_end"
+    },
+    "fest_autumn_end": {
+      "do": {
+        "celebrate": "autumn"
+      },
+      "lines": [
+        {
+          "who": "gen",
+          "text": "กินได้แล้ว พระจันทร์กินไม่ได้ ลุงลองคิดมาแล้ว"
+        }
+      ]
+    },
+    "fest_wait": {
+      "lines": [
+        "รอเดี๋ยว ยังมาไม่ครบ"
+      ]
+    },
+    "fest_later": {
+      "lines": [
+        "อืม ไม่หนีไปไหน"
       ]
     }
   }

@@ -42,8 +42,7 @@ func _set_open(value: bool) -> void:
 	_dim.visible = value
 	_root.visible = value
 	if value:
-		_where.words = "วันที่ %d  %s  %s" % [TimeManager.day_index + 1, TimeManager.clock_string(),
-			UiKit.weather_name(WeatherManager.current_state())]
+		_where.words = "%s  %s  %s" % [Seasons.date_text(), TimeManager.clock_string(), Seasons.weather_name()]
 	get_tree().paused = value
 	if not GameInput.touch_ui_enabled:
 		Input.mouse_mode = (Input.MOUSE_MODE_VISIBLE if value or GameInput.is_panel_open() else Input.MOUSE_MODE_CAPTURED)

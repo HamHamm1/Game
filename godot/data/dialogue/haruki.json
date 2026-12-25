@@ -9,6 +9,56 @@
     },
     {
       "when": {
+        "festival_ready": "spring",
+        "minute_between": [
+          1110,
+          1350
+        ],
+        "doing": {
+          "haruki": "river",
+          "gen": "river",
+          "mio": "river"
+        }
+      },
+      "node": "fest_spring"
+    },
+    {
+      "when": {
+        "festival_ready": "spring",
+        "minute_between": [
+          1110,
+          1350
+        ]
+      },
+      "node": "fest_wait"
+    },
+    {
+      "when": {
+        "festival_ready": "winter",
+        "minute_between": [
+          1110,
+          1350
+        ],
+        "doing": {
+          "haruki": "hearth",
+          "gen": "hearth",
+          "mio": "hearth"
+        }
+      },
+      "node": "fest_winter"
+    },
+    {
+      "when": {
+        "festival_ready": "winter",
+        "minute_between": [
+          1110,
+          1350
+        ]
+      },
+      "node": "fest_wait"
+    },
+    {
+      "when": {
         "quest": {
           "haruki_supper": "active"
         },
@@ -294,6 +344,54 @@
         [
           {
             "when": {
+              "festival_open": "spring"
+            },
+            "text": "คืนนี้ลอยกลีบกันนะ หลังหกโมงครึ่ง ฉันไม่ต้องลอยคนเดียวแล้ว"
+          },
+          {
+            "when": {
+              "festival_open": "summer"
+            },
+            "text": "คืนนี้ลอยโคม Mio ตื่นมาพูดเรื่องนี้ตั้งแต่ไก่ยังไม่ขัน"
+          },
+          {
+            "when": {
+              "festival_open": "autumn"
+            },
+            "text": "คืนนี้พระจันทร์เต็มดวง ลุงจะไม่ยอมให้ใครนอนก่อนแน่"
+          },
+          {
+            "when": {
+              "festival_open": "winter"
+            },
+            "text": "คืนนี้ก่อไฟส่งท้ายปี เอาฟืนมาคนละหน่อย แล้วก็เรื่องที่อยากทิ้งไว้ปีนี้"
+          },
+          {
+            "when": {
+              "festival": "spring"
+            },
+            "text": "ยังไม่ต้องรีบกลับหรอก คืนนี้อยู่กันครบ"
+          },
+          {
+            "when": {
+              "festival": "summer"
+            },
+            "text": "ยังไม่ต้องรีบกลับหรอก คืนนี้อยู่กันครบ"
+          },
+          {
+            "when": {
+              "festival": "autumn"
+            },
+            "text": "ยังไม่ต้องรีบกลับหรอก คืนนี้อยู่กันครบ"
+          },
+          {
+            "when": {
+              "festival": "winter"
+            },
+            "text": "ยังไม่ต้องรีบกลับหรอก คืนนี้อยู่กันครบ"
+          },
+          {
+            "when": {
               "doing": {
                 "haruki": "porch"
               },
@@ -393,6 +491,54 @@
     "again": {
       "lines": [
         [
+          {
+            "when": {
+              "festival_open": "spring"
+            },
+            "text": "คืนนี้ลอยกลีบกันนะ หลังหกโมงครึ่ง ฉันไม่ต้องลอยคนเดียวแล้ว"
+          },
+          {
+            "when": {
+              "festival_open": "summer"
+            },
+            "text": "คืนนี้ลอยโคม Mio ตื่นมาพูดเรื่องนี้ตั้งแต่ไก่ยังไม่ขัน"
+          },
+          {
+            "when": {
+              "festival_open": "autumn"
+            },
+            "text": "คืนนี้พระจันทร์เต็มดวง ลุงจะไม่ยอมให้ใครนอนก่อนแน่"
+          },
+          {
+            "when": {
+              "festival_open": "winter"
+            },
+            "text": "คืนนี้ก่อไฟส่งท้ายปี เอาฟืนมาคนละหน่อย แล้วก็เรื่องที่อยากทิ้งไว้ปีนี้"
+          },
+          {
+            "when": {
+              "festival": "spring"
+            },
+            "text": "ยังไม่ต้องรีบกลับหรอก คืนนี้อยู่กันครบ"
+          },
+          {
+            "when": {
+              "festival": "summer"
+            },
+            "text": "ยังไม่ต้องรีบกลับหรอก คืนนี้อยู่กันครบ"
+          },
+          {
+            "when": {
+              "festival": "autumn"
+            },
+            "text": "ยังไม่ต้องรีบกลับหรอก คืนนี้อยู่กันครบ"
+          },
+          {
+            "when": {
+              "festival": "winter"
+            },
+            "text": "ยังไม่ต้องรีบกลับหรอก คืนนี้อยู่กันครบ"
+          },
           {
             "when": {
               "doing": {
@@ -632,6 +778,36 @@
           "next": "two_glad"
         },
         {
+          "when": {
+            "season": [
+              "summer"
+            ],
+            "not_flag": "haruki_summer"
+          },
+          "text": "เข้าหน้าร้อนแล้วนะ",
+          "next": "season_summer"
+        },
+        {
+          "when": {
+            "season": [
+              "autumn"
+            ],
+            "not_flag": "haruki_autumn"
+          },
+          "text": "ใบไม้แดงหมดแล้ว",
+          "next": "season_autumn"
+        },
+        {
+          "when": {
+            "season": [
+              "winter"
+            ],
+            "not_flag": "haruki_winter"
+          },
+          "text": "หิมะตกแล้ว",
+          "next": "season_winter"
+        },
+        {
           "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
           "next": "@live"
         },
@@ -651,6 +827,14 @@
     "weather": {
       "lines": [
         [
+          {
+            "when": {
+              "weather": [
+                "SNOW"
+              ]
+            },
+            "text": "หิมะโปรยแบบนี้ รอยเท้าเมื่อกี้หายไปแล้ว เหมือนไม่มีใครเดินผ่านเลย"
+          },
           {
             "when": {
               "weather": [
@@ -807,6 +991,36 @@
           },
           "text": "ดีใจไหมที่ลุง Gen กับ Mio กลับมา",
           "next": "two_glad"
+        },
+        {
+          "when": {
+            "season": [
+              "summer"
+            ],
+            "not_flag": "haruki_summer"
+          },
+          "text": "เข้าหน้าร้อนแล้วนะ",
+          "next": "season_summer"
+        },
+        {
+          "when": {
+            "season": [
+              "autumn"
+            ],
+            "not_flag": "haruki_autumn"
+          },
+          "text": "ใบไม้แดงหมดแล้ว",
+          "next": "season_autumn"
+        },
+        {
+          "when": {
+            "season": [
+              "winter"
+            ],
+            "not_flag": "haruki_winter"
+          },
+          "text": "หิมะตกแล้ว",
+          "next": "season_winter"
         },
         {
           "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
@@ -2226,7 +2440,35 @@
         "plan": "stroll"
       },
       "lines": [
-        "ไปทางเหนือกัน กลีบซากุระกำลังเต็มทางเลย",
+        [
+          {
+            "when": {
+              "season": [
+                "summer"
+              ]
+            },
+            "text": "ไปทางเหนือกัน ใบเขียวจนทางเดินร่มไปหมดแล้ว"
+          },
+          {
+            "when": {
+              "season": [
+                "autumn"
+              ]
+            },
+            "text": "ไปทางเหนือกัน ใบไม้แดงกำลังเต็มทางเลย"
+          },
+          {
+            "when": {
+              "season": [
+                "winter"
+              ]
+            },
+            "text": "ไปทางเหนือกัน ยังไม่มีใครเหยียบหิมะตรงนั้นเลย"
+          },
+          {
+            "text": "ไปทางเหนือกัน กลีบซากุระกำลังเต็มทางเลย"
+          }
+        ],
         "ฉันเดินช้านะ เธอไม่ต้องรีบตาม"
       ]
     },
@@ -2250,6 +2492,214 @@
         "...ฉันยังเก็บถ้วยของสองคนนั้นไว้อยู่เลย ล้างทุกปีด้วย อย่าไปบอกเขานะ"
       ],
       "next": "hub_more"
+    },
+    "season_summer": {
+      "do": {
+        "set_flag": "haruki_summer"
+      },
+      "lines": [
+        "หน้าร้อนที่นี่เสียงดังนะ ทั้งแมลง ทั้งน้ำ ทั้ง Mio",
+        "ตอนค่ำลองเดินไปทางลำธารสิ มีหิ่งห้อย ฉันเคยนับได้ยี่สิบสามตัว แล้วก็ลืมว่านับตัวไหนไปแล้ว"
+      ],
+      "next": "hub_more"
+    },
+    "season_autumn": {
+      "do": {
+        "set_flag": "haruki_autumn"
+      },
+      "lines": [
+        "ฉันชอบหน้านี้ที่สุด ต้นไม้มันทิ้งของที่ไม่ต้องใช้แล้ว โดยไม่ดูเสียดายเลย",
+        "ใต้ต้นสนมีเกาลัดนะ ระวังหนามด้วย"
+      ],
+      "next": "hub_more"
+    },
+    "season_winter": {
+      "do": {
+        "set_flag": "haruki_winter"
+      },
+      "lines": [
+        "เงียบใช่ไหม หิมะมันเก็บเสียงไว้หมดเลย",
+        "เมื่อก่อนหน้านี้ฉันแทบไม่ออกจากบ้าน ปีนี้ยังไม่ได้อยู่บ้านสักวัน"
+      ],
+      "next": "hub_more"
+    },
+    "fest_spring": {
+      "lines": [
+        "มาแล้ว กลีบปีนี้เยอะกว่าทุกปีเลย"
+      ],
+      "choices": [
+        {
+          "text": "ลอยกันเลย",
+          "next": "fest_spring_go"
+        },
+        {
+          "text": "เดี๋ยวกลับมานะ",
+          "next": "fest_later"
+        }
+      ]
+    },
+    "fest_spring_go": {
+      "lines": [
+        {
+          "who": "haruki",
+          "text": "คนละกำนะ แล้วพูดเรื่องที่อยากเก็บไว้"
+        },
+        {
+          "who": "mio",
+          "text": "ฉันเก็บเรื่องที่ทุกคนแย่งกันพูดตอนกินข้าว"
+        },
+        {
+          "who": "gen",
+          "text": "ลุงเก็บเรื่องสะพานไม่พัง ...กับเรื่องข้าวถ้วยที่สาม"
+        },
+        {
+          "who": "mio",
+          "text": "ลุงยอมรับแล้ว!"
+        },
+        {
+          "who": "haruki",
+          "text": "ฉันเก็บปีนี้ไว้ทั้งปีเลยได้ไหม"
+        },
+        {
+          "who": "haruki",
+          "text": "เธอล่ะ"
+        }
+      ],
+      "choices": [
+        {
+          "text": "เก็บเสียงของที่นี่",
+          "next": "fest_spring_0"
+        },
+        {
+          "text": "เก็บคืนนี้",
+          "next": "fest_spring_1"
+        }
+      ]
+    },
+    "fest_spring_0": {
+      "lines": [
+        {
+          "who": "haruki",
+          "text": "งั้นต้องเก็บให้ดังหน่อย Mio เสียงดังมาก"
+        }
+      ],
+      "next": "fest_spring_end"
+    },
+    "fest_spring_1": {
+      "lines": [
+        {
+          "who": "gen",
+          "text": "ดี คืนนี้ไม่หนัก ถือกลับได้"
+        }
+      ],
+      "next": "fest_spring_end"
+    },
+    "fest_spring_end": {
+      "do": {
+        "celebrate": "spring"
+      },
+      "lines": [
+        {
+          "who": "haruki",
+          "text": "ดูสิ มันลอยไปพร้อมกันหมดเลย ไม่มีกลีบไหนไปคนเดียว"
+        }
+      ]
+    },
+    "fest_winter": {
+      "lines": [
+        "มาแล้วเหรอ เอาฟืนมาวางตรงนี้ ไฟกำลังดีเลย"
+      ],
+      "choices": [
+        {
+          "text": "ใส่ฟืนลงไฟ",
+          "next": "fest_winter_go"
+        },
+        {
+          "text": "เดี๋ยวกลับมานะ",
+          "next": "fest_later"
+        }
+      ]
+    },
+    "fest_winter_go": {
+      "lines": [
+        {
+          "who": "haruki",
+          "text": "คืนสุดท้ายของปี ใครมีอะไรไม่อยากหอบข้ามไป ก็ทิ้งลงไฟไว้ตรงนี้"
+        },
+        {
+          "who": "mio",
+          "text": "ฉันทิ้งเรื่องที่คิดว่ากลับมาแล้วจะไม่มีที่ให้อยู่"
+        },
+        {
+          "who": "gen",
+          "text": "ลุงทิ้งตะปู"
+        },
+        {
+          "who": "mio",
+          "text": "ลุง!"
+        },
+        {
+          "who": "gen",
+          "text": "พูดจริง สนิมทั้งนั้น"
+        },
+        {
+          "who": "haruki",
+          "text": "ฉันทิ้งเรื่องที่คอยนับว่ากินข้าวคนเดียวมากี่วัน"
+        },
+        {
+          "who": "haruki",
+          "text": "ของเธอล่ะ"
+        }
+      ],
+      "choices": [
+        {
+          "text": "ทิ้งเรื่องที่กลัวว่าจะหลงทาง",
+          "next": "fest_winter_0"
+        },
+        {
+          "text": "ปีนี้ไม่มีอะไรอยากทิ้ง",
+          "next": "fest_winter_1"
+        }
+      ]
+    },
+    "fest_winter_0": {
+      "lines": [
+        {
+          "who": "haruki",
+          "text": "ไม่ต้องกลัวแล้ว เธอมาถูกตั้งแต่วันแรก"
+        }
+      ],
+      "next": "fest_winter_end"
+    },
+    "fest_winter_1": {
+      "lines": [
+        {
+          "who": "mio",
+          "text": "โห งั้นปีหน้าก็เอาให้เหมือนเดิมเลย"
+        }
+      ],
+      "next": "fest_winter_end"
+    },
+    "fest_winter_end": {
+      "do": {
+        "celebrate": "winter"
+      },
+      "lines": [
+        {
+          "who": "haruki",
+          "text": "ไฟดับเมื่อไหร่ก็ปีใหม่เมื่อนั้น ไม่ต้องรีบเติม แล้วก็ไม่ต้องรีบดับ"
+        }
+      ]
+    },
+    "fest_wait": {
+      "lines": [
+        "รออีกแป๊บนะ คนอื่นกำลังเดินมา"
+      ]
+    },
+    "fest_later": {
+      "lines": [
+        "ได้ ยังไม่ดึกหรอก"
+      ]
     }
   }
 }

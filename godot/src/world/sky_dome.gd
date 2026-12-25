@@ -24,6 +24,10 @@ func attach(env: Environment) -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.fog_sky_affect = 0.0
 
+## 1 = an ordinary moon.
+func set_moon(size: float) -> void:
+	_mat.set_shader_parameter("moon", size)
+
 func apply(p: LightingProfile, cover: float) -> void:
 	var night := clampf((0.55 - p.sun_energy) / 0.35, 0.0, 1.0)
 	# Overhead the open sky is a deeper blue than the haze near the ground.

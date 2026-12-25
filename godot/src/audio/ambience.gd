@@ -47,10 +47,10 @@ static func level(id: String, minute: int, weather: int, wind: float, indoors: b
 	var raining := weather == WeatherTypes.State.LIGHT_RAIN
 	match id:
 		"wind": db = lerpf(-24.0, -14.0, clampf(wind, 0.0, 1.0))
-		"rain": db = -8.0 if raining else SILENT
+		"rain": db = -8.0 if raining and not Seasons.is_snowing() else SILENT
 		"crickets":
 			var night := NightLamps.strength(minute)
-			db = lerpf(-46.0, -25.0, night) if night > 0.0 and not raining else SILENT
+			db = lerpf(-46.0, -25.0, night) if night > 0.0 and not raining and Seasons.id() != "winter" else SILENT
 	return maxf(db - (14.0 if indoors else 0.0), SILENT)
 
 ## Birds sing from dawn to dusk, most in the morning, not in the rain.

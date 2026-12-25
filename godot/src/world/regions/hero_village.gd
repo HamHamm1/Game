@@ -155,6 +155,11 @@ func _ready() -> void:
 	_build_navigation() # M2.5.1: village navmesh from terrain + collider footprints
 	_build_placed()     # M2.13: what the player has put down
 	_place_villagers()
+	add_to_group(&"stream_region")   # SeasonFx
+	var afloat := Afloat.new()
+	afloat.name = "Afloat"
+	afloat.setup(STREAM)
+	add_child(afloat)
 
 ## Clear the global ground provider when this region leaves the tree, so nothing
 ## keeps sampling this terrain after it is unloaded (and headless tests stay flat).

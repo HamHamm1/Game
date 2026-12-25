@@ -111,7 +111,7 @@ func crop(uid: String) -> Dictionary:
 	if y.is_empty() or grown(uid) < 1.0 or int(e.get("taken", -1)) == TimeManager.day_index \
 			or int(e["day"]) == TimeManager.day_index:
 		return {}
-	return y
+	return {"item": Seasons.find(String(y["item"])), "qty": y["qty"]}
 
 func take_crop(uid: String, inv: PlayerInventory) -> bool:
 	var y := crop(uid)

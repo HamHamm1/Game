@@ -21,6 +21,10 @@ uniform sampler2D tex_leaves : source_color, filter_linear_mipmap, repeat_disabl
 uniform sampler2D tex_river : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D tex_path : source_color, filter_linear_mipmap, repeat_disable;
 
+// The season (SeasonFx).
+uniform float snow = 0.0;
+uniform vec3 ground_tint = vec3(1.0);
+
 // Hex cell edge (m). Must stay below half the smallest photo height (photo width
 // * ASPECT) or patches would reach the photo edge.
 const float CELL = 0.75;
@@ -108,7 +112,14 @@ void fragment() {
 
 	// Broad, soft light/dark drift so large areas don't read as one flat tone.
 	float macro = vnoise(world_uv * 0.13) * 0.65 + vnoise(world_uv * 0.41 + 17.0) * 0.35;
-	ALBEDO = c * mix(0.86, 1.12, macro);
+	c *= mix(vec3(1.0), ground_tint, clamp(wl.r + wh.g, 0.0, 1.0)) * mix(0.86, 1.12, macro);
+	if (snow > 0.0) {   // deep on the meadow, trodden thin on paths and yards
+		float worn = clamp(wl.b + wh.a + wh.b * 0.6 + wl.g * 0.5, 0.0, 1.0);
+		float fine = vnoise(world_uv * 2.1) * 0.6 + vnoise(world_uv * 6.3) * 0.4;
+		float s = snow * smoothstep(worn * 0.62 - 0.12, worn * 0.62 + 0.18, fine + macro * 0.25);
+		c = mix(c, vec3(0.48, 0.52, 0.59) * mix(0.82, 1.08, fine), s * 0.96);
+	}
+	ALBEDO = c;
 	ROUGHNESS = 1.0;
 	METALLIC = 0.0;
 }

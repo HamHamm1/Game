@@ -22,7 +22,13 @@
         "who": "haruki",
         "text": "เมื่อกี้ยังไม่เบื่อ"
       }
-    ]
+    ],
+    "when": {
+      "minute_between": [
+        360,
+        1100
+      ]
+    }
   },
   {
     "id": "river_tree",
@@ -410,6 +416,171 @@
       {
         "who": "gen",
         "text": "พรุ่งนี้ก็ได้"
+      }
+    ]
+  },
+  {
+    "id": "river_summer",
+    "at": {
+      "haruki": "river",
+      "mio": "river"
+    },
+    "when": {
+      "season": [
+        "summer"
+      ]
+    },
+    "lines": [
+      {
+        "who": "mio",
+        "text": "เอาเท้าแช่น้ำสิ เย็นมาก"
+      },
+      {
+        "who": "haruki",
+        "text": "แช่อยู่"
+      },
+      {
+        "who": "mio",
+        "text": "แค่นิ้วเดียวเอง!"
+      }
+    ]
+  },
+  {
+    "id": "wood_summer",
+    "at": {
+      "gen": "woodpile",
+      "mio": "woodpile"
+    },
+    "when": {
+      "season": [
+        "summer"
+      ]
+    },
+    "lines": [
+      {
+        "who": "mio",
+        "text": "ลุง เชอร์รีอยู่ในกล่องเครื่องมือทำไม"
+      },
+      {
+        "who": "gen",
+        "text": "ซ่อนไว้"
+      },
+      {
+        "who": "mio",
+        "text": "ซ่อนใคร"
+      },
+      {
+        "who": "gen",
+        "text": "ก็คนที่กำลังถามนี่แหละ"
+      }
+    ]
+  },
+  {
+    "id": "bridge_autumn",
+    "at": {
+      "haruki": "bridge",
+      "gen": "bridge_side"
+    },
+    "when": {
+      "season": [
+        "autumn"
+      ]
+    },
+    "lines": [
+      {
+        "who": "gen",
+        "text": "กวาดเมื่อเช้า ร่วงเต็มอีกแล้ว"
+      },
+      {
+        "who": "haruki",
+        "text": "ปล่อยไว้ก็ได้ สวยดี"
+      },
+      {
+        "who": "gen",
+        "text": "ลื่นล้มแล้วจะยังสวยไหม"
+      },
+      {
+        "who": "haruki",
+        "text": "...เดี๋ยวฉันไปหยิบไม้กวาด"
+      }
+    ]
+  },
+  {
+    "id": "wood_autumn",
+    "at": {
+      "gen": "woodpile",
+      "mio": "woodpile"
+    },
+    "when": {
+      "season": [
+        "autumn"
+      ]
+    },
+    "lines": [
+      {
+        "who": "mio",
+        "text": "ใบนี้แดงที่สุดแล้วลุง"
+      },
+      {
+        "who": "gen",
+        "text": "เมื่อวานก็พูดแบบนี้"
+      },
+      {
+        "who": "mio",
+        "text": "เมื่อวานมันก็จริงของเมื่อวาน"
+      }
+    ]
+  },
+  {
+    "id": "hearth_winter",
+    "at": {
+      "haruki": "hearth",
+      "gen": "hearth",
+      "mio": "hearth"
+    },
+    "when": {
+      "season": [
+        "winter"
+      ]
+    },
+    "lines": [
+      {
+        "who": "mio",
+        "text": "หนาวจนนิ้วไม่ใช่ของฉันแล้ว"
+      },
+      {
+        "who": "gen",
+        "text": "ขยับเข้ามา ไฟมีที่ว่าง"
+      },
+      {
+        "who": "haruki",
+        "text": "ถ้วยร้อน ๆ ถือไว้ก่อน ยังไม่ต้องกิน"
+      }
+    ]
+  },
+  {
+    "id": "bridge_winter",
+    "at": {
+      "haruki": "bridge",
+      "gen": "bridge_side"
+    },
+    "when": {
+      "season": [
+        "winter"
+      ]
+    },
+    "lines": [
+      {
+        "who": "gen",
+        "text": "น้ำยังไหลอยู่ใต้หิมะ ได้ยินไหม"
+      },
+      {
+        "who": "haruki",
+        "text": "ได้ยิน"
+      },
+      {
+        "who": "gen",
+        "text": "ปีไหนลำธารเงียบ ปีนั้นค่อยห่วง"
       }
     ]
   }

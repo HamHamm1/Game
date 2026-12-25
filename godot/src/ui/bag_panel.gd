@@ -179,7 +179,7 @@ func _eat() -> void:
 # --- tasks and goals ---------------------------------------------------------
 
 func _goals() -> void:
-	for t: Dictionary in StoryState.active_quests():
+	for t: Dictionary in Seasons.as_tasks() + StoryState.active_quests():
 		var c := UiKit.card(_list, UiKit.FOLD_LIT)
 		UiKit.heading(c, String(t["title"]), UiKit.HEAD, UiKit.PINK)
 		for n: Dictionary in t["needs"]:
@@ -264,12 +264,28 @@ func _story() -> void:
 	if known.is_empty():
 		_empty("หน้ากระดาษยังว่างอยู่ ลองข้ามสะพานไปคุยกับคนในหมู่บ้าน")
 		return
+	_year()
 	for v: Dictionary in known:
 		_person(v)
 	for m: Dictionary in memories():
 		var card := UiKit.card(_list)
 		UiKit.heading(card, String(m["title"]))
 		UiKit.label(card, DialogueManager.pick(m["text"]), 21, UiKit.MIST, true)
+
+## Where the year stands and what is coming.
+func _year() -> void:
+	var s := Seasons.season()
+	var c := UiKit.card(_list)
+	var row := UiKit.stack(c, 12, true)
+	UiKit.heading(row, String(s["label"]), 27).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if Seasons.day_of() > 0:
+		UiKit.label(row, "วันที่ %d จาก %d" % [Seasons.day_of(), Seasons.DAYS], 21, UiKit.MIST)
+	UiKit.label(c, String(s["text"]), 21, UiKit.MIST, true)
+	var n := Seasons.festival_in()
+	if n >= 0 and n <= Seasons.FESTIVAL_DAY:
+		var f: Dictionary = s["festival"]
+		var when := "คืนนี้" if n == 0 else "พรุ่งนี้" if n == 1 else "อีก %d วัน" % n
+		UiKit.label(c, "%s: %s ที่%s" % [when, f["title"], f["where"]] if not Seasons.was_kept() else "%s ผ่านไปด้วยดี" % f["title"], 21, UiKit.PINK, true)
 
 ## How close the player is to one of them, and where they are now.
 func _person(v: Dictionary) -> void:

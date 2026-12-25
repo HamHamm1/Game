@@ -11,6 +11,7 @@ const MIST_MAX_ALPHA := 0.22
 
 var _player: Node3D
 var _rain: CPUParticles3D
+var _snow: CPUParticles3D
 var _mist_root: Node3D
 var _interior: bool = false
 
@@ -24,6 +25,7 @@ func _ready() -> void:
 	WorldEvents.location_entered.connect(_on_location_entered)
 	WorldEvents.location_exited.connect(_on_location_exited)
 	WorldEvents.game_loaded.connect(_on_game_loaded)
+	WorldEvents.day_started.connect(func(_d: int): _refresh.call_deferred())
 	if GraphicsManager != null:
 		GraphicsManager.changed.connect(_on_graphics_changed)
 	_refresh()
@@ -59,6 +61,32 @@ func _build_rain() -> void:
 	var parent := _player if _player != null else self
 	parent.add_child(_rain)
 	_rain.position = Vector3(0.0, RAIN_HEIGHT, 0.0)
+	# In winter the same clouds bring snow: the owner's petal, white and slow.
+	_snow = CPUParticles3D.new()
+	_snow.name = "Snow"
+	_snow.mesh = Petals.petal_mesh()
+	var white := StandardMaterial3D.new()
+	white.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	white.albedo_color = Color(1.5, 1.55, 1.6)
+	white.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_snow.material_override = white
+	_snow.emitting = false
+	_snow.amount = 260
+	_snow.lifetime = 7.0
+	_snow.local_coords = false
+	_snow.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_snow.emission_box_extents = Vector3(8.0, 1.0, 8.0)
+	_snow.direction = Vector3(0.5, -1.0, 0.2)
+	_snow.spread = 25.0
+	_snow.initial_velocity_min = 0.8
+	_snow.initial_velocity_max = 1.4
+	_snow.gravity = Vector3(0.03, -0.05, 0.0)
+	_snow.angular_velocity_max = 120.0
+	_snow.scale_amount_min = 0.05
+	_snow.scale_amount_max = 0.09
+	_snow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(_snow)
+	_snow.position = Vector3(0.0, 5.0, 0.0)
 
 func _build_mist() -> void:
 	_mist_root = Node3D.new()
@@ -105,7 +133,9 @@ func _refresh() -> void:
 		effects = float(GraphicsManager.get_params().get("effects", 1.0))
 	var allow := allow_fx(effects, _interior)
 	var fx: WeatherTypes.FxSpec = WeatherManager.fx_spec() if WeatherManager != null else WeatherTypes.FxSpec.new()
-	_apply_rain((fx.rain if allow else 0.0), effects)
+	var snowing := Seasons.is_snowing()
+	_snow.emitting = allow and snowing
+	_apply_rain((fx.rain if allow and not snowing else 0.0), effects)
 	_apply_mist(fx.mist if allow else 0.0)
 
 func _apply_rain(intensity: float, effects: float) -> void:

@@ -13,27 +13,37 @@ var _emitters: Array[CPUParticles3D] = []
 var _trees: Array[Node3D] = []
 var _tick: float = 0.0
 var _indoors: bool = false
+var _skin: StandardMaterial3D
+static var _mesh: Mesh
+
+static func petal_mesh() -> Mesh:
+	if _mesh == null:
+		var scene := (load(MESH) as PackedScene).instantiate()
+		_mesh = (scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+		scene.free()
+	return _mesh
+
+## The model's own colour, brought up by `tint` and never fully dark: a speck this
+## small reads as a fly otherwise.
+static func skin(tint: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.albedo_color = tint
+	m.emission_enabled = true
+	m.emission = tint * 0.11
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.roughness = 1.0
+	return m
 
 func setup(player: Node3D) -> void:
 	_player = player
 
 func _ready() -> void:
-	var scene := (load(MESH) as PackedScene).instantiate()
-	var mesh := (scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
-	scene.free()
-	# The model's own colour, brought up to the blossom's pink and never fully dark:
-	# a speck this small reads as a fly otherwise.
-	var skin := StandardMaterial3D.new()
-	skin.vertex_color_use_as_albedo = true
-	skin.albedo_color = Color(1.45, 1.25, 1.55)
-	skin.emission_enabled = true
-	skin.emission = Color(0.16, 0.09, 0.11)
-	skin.cull_mode = BaseMaterial3D.CULL_DISABLED
-	skin.roughness = 1.0
+	_skin = skin(Color.WHITE)
 	for i in POOL:
 		var e := CPUParticles3D.new()
-		e.mesh = mesh
-		e.material_override = skin
+		e.mesh = petal_mesh()
+		e.material_override = _skin
 		e.amount = 34
 		e.lifetime = 6.5
 		e.randomness = 0.6
@@ -67,7 +77,11 @@ func _process(delta: float) -> void:
 		return
 	_tick = 0.7
 	var want: Array[Node] = []
-	if not _indoors:
+	var drift: Array = Seasons.season().get("drift", [])   # nothing falls in summer and winter
+	if not drift.is_empty():
+		_skin.albedo_color = Color(drift[0], drift[1], drift[2])
+		_skin.emission = _skin.albedo_color * 0.11
+	if not _indoors and not drift.is_empty():
 		want = get_tree().get_nodes_in_group(GROUP)
 	var at := _player.global_position
 	var nearer := func(a: Node3D, b: Node3D) -> bool:

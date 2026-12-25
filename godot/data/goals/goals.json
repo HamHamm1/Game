@@ -406,5 +406,20 @@
     "of": "village_meal",
     "target": 1,
     "coins": 120
+  },
+  {
+    "id": "festival",
+    "label": "ร่วมเทศกาลกับทุกคน",
+    "stat": "count",
+    "of": "festivals",
+    "target": 1,
+    "coins": 60
+  },
+  {
+    "id": "festivals",
+    "label": "ร่วมเทศกาลครบสี่ฤดู",
+    "stat": "festivals",
+    "target": 4,
+    "coins": 200
   }
 ]

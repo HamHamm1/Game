@@ -8,6 +8,7 @@ uniform vec3 glow : source_color = vec3(1.0, 0.9, 0.7);
 uniform vec3 cloud_lit : source_color = vec3(1.0);
 uniform float cloud_cover = 0.4;   // 0 clear .. 1 overcast
 uniform float night = 0.0;         // 0 day .. 1 night
+uniform float moon = 1.0;          // how large, 1 = ordinary
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 
 void sky() {
@@ -32,7 +33,7 @@ void sky() {
 			float star = smoothstep(0.16, 0.0, length(fract(g) - o)) * step(0.965, h) * (0.35 + 0.65 * fract(h * 331.0));
 			col += vec3(star * night * (1.0 - c) * smoothstep(0.0, 0.3, d.y) * 0.8);
 		}
-		float disc = mix(smoothstep(0.9988, 0.9993, s), smoothstep(0.9990, 0.9993, s) * 0.8, night);
+		float disc = mix(smoothstep(0.9988, 0.9993, s), smoothstep(1.0 - 0.0010 * moon * moon, 1.0 - 0.0007 * moon * moon, s) * 0.8, night);
 		col += mix(glow * 1.5, vec3(0.85, 0.88, 0.95), night) * disc * (1.0 - c);
 		vec3 cc = mix(cloud_lit * 0.80, cloud_lit, smoothstep(edge + 0.45, edge, n)) + glow * pow(s, 8.0) * 0.2 * day;
 		col = mix(col, cc, c * 0.85);

@@ -122,6 +122,20 @@
       ],
       "indoors": true,
       "back": "มีคนสองคนเดินข้ามสะพานเข้าหมู่บ้านมา"
+    },
+    "river": {
+      "label": "ริมลำธาร",
+      "at": [
+        -2.2,
+        9.0
+      ],
+      "look": [
+        -2.0,
+        14.0
+      ],
+      "say": [
+        "ยืนดีกว่า นั่งแล้วลุกยาก"
+      ]
     }
   },
   "day": [
@@ -171,6 +185,38 @@
         }
       },
       "from": 1010,
+      "to": 1350,
+      "place": "hearth"
+    },
+    {
+      "when": {
+        "festival": "spring"
+      },
+      "from": 1080,
+      "to": 1350,
+      "place": "river"
+    },
+    {
+      "when": {
+        "festival": "summer"
+      },
+      "from": 1080,
+      "to": 1350,
+      "place": "river"
+    },
+    {
+      "when": {
+        "festival": "autumn"
+      },
+      "from": 1080,
+      "to": 1350,
+      "place": "bridge_side"
+    },
+    {
+      "when": {
+        "festival": "winter"
+      },
+      "from": 1080,
       "to": 1350,
       "place": "hearth"
     },

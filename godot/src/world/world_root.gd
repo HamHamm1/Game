@@ -135,6 +135,11 @@ func _ready() -> void:
 	foliage.setup(player)
 	add_child(foliage)
 
+	var season := SeasonFx.new()
+	season.name = "SeasonFx"
+	season.setup(player)
+	add_child(season)
+
 	var petals := Petals.new()
 	petals.name = "Petals"
 	petals.setup(player)
@@ -147,6 +152,7 @@ func _ready() -> void:
 
 	var region := region_loader.load_region(START_REGION)
 	_place_player_at_spawn(region, "PlayerSpawn")
+	season.snap()
 	_resume_save()
 
 ## Continue where the player left off (quests, items, time). The saved position is

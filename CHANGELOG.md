@@ -13,6 +13,25 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.19 — Seasons and four small festivals `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. No new models, no new ground.
+
+- `Seasons` (`data/seasons/seasons.json`): the first spring lasts until Haruki's story
+  ends (its tasks need petals); summer comes two days later, then five days a season.
+  Saves that already finished the story start the same way.
+- `SeasonFx` recolours what is there through the plant and ground shaders, thins the
+  grass in winter, and lays snow on roofs, props and stones by swapping each textured
+  material for a one-pass twin (`snowed.gdshader`). Winter rain falls as snow.
+- What can be gathered follows the season: petals, cherries, red leaves, firewood;
+  chestnuts under the pines in autumn. Ayu bite in summer, masu in autumn and winter.
+  Three seasonal dishes with effects of their own.
+- The fourth day of each season is a festival, always dry: petals on the stream,
+  lanterns on the stream, the full moon by the bridge, the year's last fire. Everyone
+  comes; bring what the task says and talk to the host after 18:30 (`Seasons.celebrate`).
+- Conditions `season`, `festival`, `festival_open`, `festival_ready`, weather `SNOW`;
+  effect `celebrate`. The live talk is told the season and the next festival.
+
 ### Phase 2 M2.18 — Gen and Mio move back `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED, and their live talk never tried against the real API.

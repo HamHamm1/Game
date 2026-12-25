@@ -40,6 +40,10 @@ func _rng_for_day(day: int) -> RandomNumberGenerator:
 	return rng
 
 func _on_day_started(day: int) -> void:
+	if Seasons.is_festival(day):   # nobody holds a festival in the rain
+		_pending_at = -1
+		_set_state(WeatherTypes.State.CLEAR, "festival")
+		return
 	var rng := _rng_for_day(day)
 	_set_state(WeatherTypes.roll(rng), "day_roll")
 	_schedule_intraday(day, rng)

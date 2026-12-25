@@ -62,7 +62,7 @@ func wait_time() -> float:
 
 ## Seconds to strike once it bites.
 func strike_time() -> float:
-	return 1.1 + 0.05 * (Skills.level("fishing") - 1)
+	return 1.1 + 0.05 * (Skills.level("fishing") - 1) + (0.4 if Meals.is_active("patient") else 0.0)
 
 ## Average timing needed to land it.
 func land_score() -> float:

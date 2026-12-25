@@ -102,6 +102,17 @@ func _snap_weather() -> void:
 	_cover = CLOUD_COVER[WeatherManager.current_state()]
 	_wt = 1.0
 
+## The season's air, as subtle as the weather's.
+func _season_mod() -> WeatherTypes.LightMod:
+	var look: Dictionary = Seasons.season()["look"]
+	var m := WeatherTypes.LightMod.new()
+	m.tint = Color(look["tint"][0], look["tint"][1], look["tint"][2])
+	m.fog_tint = m.tint
+	m.tint_strength = look["tint_strength"]
+	m.fog_tint_strength = look["tint_strength"]
+	m.desaturation = look["desaturation"]
+	return m
+
 func _current_wmod() -> WeatherTypes.LightMod:
 	return WeatherTypes.blend_mod(_wmod_from, _wmod_to, _wt)
 
@@ -149,6 +160,8 @@ func apply_for_minute(minute: int) -> void:
 		return
 	var p := LightingProfile.resolve(minute, _interior, _category, _mystery,
 		_current_wmod(), 1.0)
+	if not _interior:
+		p = LightingProfile.clamp_readability(LightingProfile.apply_weather(p, _season_mod(), 1.0), false)
 	# Mood-only writes. GraphicsManager owns shadows/fog-density/glow/ssao/etc.
 	_sun.rotation_degrees = Vector3(p.sun_pitch_deg, p.sun_yaw_deg, 0.0)
 	_sun.light_energy = p.sun_energy
@@ -158,3 +171,4 @@ func apply_for_minute(minute: int) -> void:
 	_environment.background_color = p.bg_color
 	_environment.fog_light_color = p.fog_color
 	_sky.apply(p, _cover)
+	_sky.set_moon(float(Seasons.season()["festival"].get("moon", 1.0)) if Seasons.is_festival() else 1.0)

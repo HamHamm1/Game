@@ -88,13 +88,13 @@ static func _build_mesh(field: TerrainField, heights: PackedFloat32Array,
 	var mi := MeshInstance3D.new()
 	mi.name = "TerrainMesh"
 	mi.mesh = mesh
-	mi.material_override = _terrain_material()
+	mi.material_override = material()
 	return mi
 
 ## 8-texture splat material (terrain_splat.gdshader). Cached so the whole terrain
 ## shares one material; textures loaded once.
 static var _terrain_mat: ShaderMaterial
-static func _terrain_material() -> ShaderMaterial:
+static func material() -> ShaderMaterial:
 	if _terrain_mat != null:
 		return _terrain_mat
 	var m := ShaderMaterial.new()
