@@ -1,0 +1,12 @@
+{
+  "id": "masu_soup",
+  "display_name": "Masu Soup",
+  "label": "ต้มปลามาสึ",
+  "category": "dish",
+  "stack_size": 10,
+  "base_value": 26,
+  "tags": [
+    "dish"
+  ],
+  "text": "ซุปใส หอมกลิ่นปลามาสึ"
+}

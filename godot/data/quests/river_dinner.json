@@ -1,0 +1,18 @@
+{
+  "id": "river_dinner",
+  "title": "มื้อเย็นริมลำธาร",
+  "needs": [
+    {
+      "dish": true,
+      "qty": 2,
+      "label": "อาหารที่ทำเอง",
+      "where": "ทำที่เตาดิน"
+    }
+  ],
+  "return_text": "ไปหา Haruki ริมลำธารตอนเย็น",
+  "reward": [],
+  "affinity": {
+    "haruki": 3
+  },
+  "giver": "haruki"
+}

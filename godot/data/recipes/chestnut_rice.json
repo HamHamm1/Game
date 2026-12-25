@@ -1,0 +1,31 @@
+{
+  "id": "chestnut_rice",
+  "order": 25,
+  "secret": true,
+  "locked_text": "ต้องใช้ของที่มีเฉพาะหน้าใบไม้ร่วง",
+  "ingredients": [
+    {
+      "item": "rice",
+      "qty": 1
+    },
+    {
+      "item": "chestnut",
+      "qty": 2
+    },
+    {
+      "item": "firewood",
+      "qty": 1
+    }
+  ],
+  "steps": [
+    "แกะเปลือกเกาลัด",
+    "หุงไปพร้อมข้าว",
+    "พักให้ระอุ"
+  ],
+  "speed": 0.7,
+  "effect": {
+    "kind": "share",
+    "text": "หยิบของส่วนกลางได้เพิ่มอย่างละหนึ่ง",
+    "minutes": 300
+  }
+}

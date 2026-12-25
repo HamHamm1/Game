@@ -1,0 +1,125 @@
+shader_type spatial;
+// 8-texture ground blend for the hero-village terrain. Each vertex carries eight
+// zone weights (COLOR.rgba = grass/dry/gravel/moist, CUSTOM0.rgba = farming/
+// leaves/river-rock/path-rock).
+//
+// The owner's ground photos are NOT tileable (opposite edges don't match) and
+// are ~1.8:1, so plain repeat showed seams, stretching and an obvious grid. Here
+// each photo is sampled as overlapping hex patches: every hex cell takes its own
+// random rotation + position INSIDE the photo, with the patch kept small enough
+// that it never crosses the photo's edge. No seam is ever sampled and no patch
+// layout repeats. Cost control for mobile: zones and hex patches whose weight is
+// negligible are skipped, so a typical pixel takes ~2-6 taps, not 24.
+render_mode diffuse_burley, specular_disabled;
+
+uniform sampler2D tex_grass : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D tex_dry : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D tex_gravel : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D tex_moist : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D tex_farming : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D tex_leaves : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D tex_river : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D tex_path : source_color, filter_linear_mipmap, repeat_disable;
+
+// The season (SeasonFx).
+uniform float snow = 0.0;
+uniform vec3 ground_tint = vec3(1.0);
+
+// Hex cell edge (m). Must stay below half the smallest photo height (photo width
+// * ASPECT) or patches would reach the photo edge.
+const float CELL = 0.75;
+const float ASPECT = 0.55;   // photo height / width (all eight are ~0.53-0.57)
+const float SKIP = 0.05;
+
+varying vec2 world_uv;   // world XZ (metres)
+varying vec4 w_hi;       // CUSTOM0: farming, leaves, river, path
+
+void vertex() {
+	world_uv = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+	w_hi = CUSTOM0;
+}
+
+vec3 hash3(vec2 p) {
+	vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+	q += dot(q, q.yxz + 33.33);
+	return fract((q.xxy + q.yzz) * q.zyx);
+}
+
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash3(i).x, hash3(i + vec2(1.0, 0.0)).x, f.x),
+		mix(hash3(i + vec2(0.0, 1.0)).x, hash3(i + vec2(1.0, 1.0)).x, f.x), f.y);
+}
+
+// One hex patch: `local` = rotated offset from the cell centre (m), `h` = the
+// cell's random numbers, `width` = metres the photo's width covers.
+vec3 patch_tap(sampler2D t, vec2 local, vec2 dx, vec2 dy, vec3 h, float width) {
+	vec2 size = vec2(width, width * ASPECT);
+	vec2 margin = min(vec2(CELL) / size, vec2(0.5));
+	vec2 centre = mix(margin, 1.0 - margin, h.xy);
+	return textureGrad(t, centre + local / size, dx / size, dy / size).rgb;
+}
+
+void fragment() {
+	vec4 wl = COLOR;
+	vec4 wh = w_hi;
+	wl /= max(dot(wl, vec4(1.0)) + dot(wh, vec4(1.0)), 0.0001);
+	wh /= max(dot(COLOR, vec4(1.0)) + dot(w_hi, vec4(1.0)), 0.0001);
+
+	// Triangle grid around this point -> its three nearest hex cells.
+	vec2 g = world_uv / CELL;
+	vec2 sk = vec2(g.x - g.y * 0.57735027, g.y * 1.15470054);
+	vec2 b = floor(sk);
+	vec2 f = sk - b;
+	float up = step(1.0, f.x + f.y);
+	vec2 id[3];
+	id[0] = b + vec2(up);
+	id[1] = b + vec2(1.0, 0.0);
+	id[2] = b + vec2(0.0, 1.0);
+	vec3 bary = mix(vec3(1.0 - f.x - f.y, f.x, f.y),
+		vec3(f.x + f.y - 1.0, 1.0 - f.y, 1.0 - f.x), up);
+	// Sharpen so patches stay crisp instead of averaging to mush.
+	bary = bary * bary * bary;
+	bary *= bary;
+	bary /= bary.x + bary.y + bary.z;
+
+	vec2 gx = dFdx(world_uv);
+	vec2 gy = dFdy(world_uv);
+	vec3 c = vec3(0.0);
+	float total = 0.0;
+	for (int i = 0; i < 3; i++) {
+		if (bary[i] < SKIP) { continue; }
+		vec2 centre = vec2(id[i].x + id[i].y * 0.5, id[i].y * 0.8660254) * CELL;
+		vec3 h = hash3(id[i] + 57.0);
+		float a = h.z * 6.2831853;
+		mat2 r = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a)));
+		vec2 l = r * (world_uv - centre);
+		vec2 dx = r * gx;
+		vec2 dy = r * gy;
+		float w;
+		w = wl.r * bary[i]; if (wl.r > SKIP) { c += patch_tap(tex_grass, l, dx, dy, h, 3.2) * w; total += w; }
+		w = wl.g * bary[i]; if (wl.g > SKIP) { c += patch_tap(tex_dry, l, dx, dy, h, 3.6) * w; total += w; }
+		w = wl.b * bary[i]; if (wl.b > SKIP) { c += patch_tap(tex_gravel, l, dx, dy, h, 3.2) * w; total += w; }
+		w = wl.a * bary[i]; if (wl.a > SKIP) { c += patch_tap(tex_moist, l, dx, dy, h, 3.6) * w; total += w; }
+		w = wh.r * bary[i]; if (wh.r > SKIP) { c += patch_tap(tex_farming, l, dx, dy, h, 3.2) * w; total += w; }
+		w = wh.g * bary[i]; if (wh.g > SKIP) { c += patch_tap(tex_leaves, l, dx, dy, h, 3.2) * w; total += w; }
+		w = wh.b * bary[i]; if (wh.b > SKIP) { c += patch_tap(tex_river, l, dx, dy, h, 3.6) * w; total += w; }
+		w = wh.a * bary[i]; if (wh.a > SKIP) { c += patch_tap(tex_path, l, dx, dy, h, 3.8) * w; total += w; }
+	}
+	c /= max(total, 0.0001);
+
+	// Broad, soft light/dark drift so large areas don't read as one flat tone.
+	float macro = vnoise(world_uv * 0.13) * 0.65 + vnoise(world_uv * 0.41 + 17.0) * 0.35;
+	c *= mix(vec3(1.0), ground_tint, clamp(wl.r + wh.g, 0.0, 1.0)) * mix(0.86, 1.12, macro);
+	if (snow > 0.0) {   // deep on the meadow, trodden thin on paths and yards
+		float worn = clamp(wl.b + wh.a + wh.b * 0.6 + wl.g * 0.5, 0.0, 1.0);
+		float fine = vnoise(world_uv * 2.1) * 0.6 + vnoise(world_uv * 6.3) * 0.4;
+		float s = snow * smoothstep(worn * 0.62 - 0.12, worn * 0.62 + 0.18, fine + macro * 0.25);
+		c = mix(c, vec3(0.48, 0.52, 0.59) * mix(0.82, 1.08, fine), s * 0.96);
+	}
+	ALBEDO = c;
+	ROUGHNESS = 1.0;
+	METALLIC = 0.0;
+}

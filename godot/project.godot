@@ -1,0 +1,79 @@
+; Project Aletheia — Phase 1 + 1b (Mobile Foundation)
+; Engine configuration. See ARCHITECTURE.md §1, TECHNICAL_ROADMAP.md §2.2,
+; MOBILE_FIRST.md. config/features pins a conservative Godot 4.3 floor;
+; validate/bump to the installed stable 4.x on first open (godot/README.md).
+; Primary platform is Android — the mobile renderer is used on handhelds.
+
+config_version=5
+
+[application]
+
+config/name="Project Aletheia (Phase 1 Foundation)"
+config/description="First-person open-world life-sim RPG, Android-first. See repo-root DESIGN.md / ARCHITECTURE.md / MOBILE_FIRST.md."
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.3", "Forward Plus")
+config/icon="res://icon.svg"
+; Cap render to the physics tick rate (60). The FP camera is a child of the
+; CharacterBody3D (moved in _physics_process at 60 Hz); Godot 4.3 has no 3D
+; physics interpolation, so on a high-refresh (90/120 Hz) phone the extra
+; render frames beat against the 60 Hz body motion and cause a walking
+; micro-stutter. Matching render to 60 removes the beat and saves battery
+; (MOBILE_FIRST.md §20/§21). Reversible; a "keep 120fps" alternative would be
+; per-frame camera interpolation (larger change, deferred).
+run/max_fps=60
+
+[autoload]
+
+; Order matters — a listed-later autoload may call an earlier one in _ready().
+WorldEvents="*res://src/autoload/world_events.gd"
+Settings="*res://src/autoload/settings.gd"
+GraphicsManager="*res://src/autoload/graphics_manager.gd"
+GameInput="*res://src/autoload/game_input.gd"
+SaveManager="*res://src/autoload/save_manager.gd"
+ItemRegistry="*res://src/autoload/item_registry.gd"
+Sound="*res://src/autoload/sound.gd"
+TimeManager="*res://src/autoload/time_manager.gd"
+WeatherManager="*res://src/autoload/weather_manager.gd"
+AutosaveManager="*res://src/autoload/autosave_manager.gd"
+StoryState="*res://src/autoload/story_state.gd"
+Cooking="*res://src/autoload/cooking.gd"
+Fishing="*res://src/autoload/fishing.gd"
+Meals="*res://src/autoload/meals.gd"
+Skills="*res://src/autoload/skills.gd"
+Goals="*res://src/autoload/goals.gd"
+Seasons="*res://src/autoload/seasons.gd"
+Village="*res://src/autoload/village.gd"
+DialogueManager="*res://src/autoload/dialogue_manager.gd"
+Together="*res://src/autoload/together.gd"
+Chatter="*res://src/autoload/chatter.gd"
+LiveTalk="*res://src/autoload/live_talk.gd"
+AppLifecycle="*res://src/autoload/app_lifecycle.gd"
+
+[display]
+
+; Mobile-safe scaling and aspect handling (MOBILE_FIRST.md §4).
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation="sensor"
+
+[internationalization]
+
+; Ship the word-break data: Thai has no spaces, so lines wrap mid-word without it.
+locale/include_text_server_data=true
+
+[input_devices]
+
+; Lets a desktop mouse drive the touch widgets when the touch UI is forced
+; on for preview. Harmless during normal desktop play (touch UI hidden,
+; mouse captured, gameplay reads keyboard/mouse — not touch).
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+
+; Desktop preview uses Forward+; Android uses the Mobile renderer
+; (MOBILE_FIRST.md §5/§6). Per-platform override.
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="mobile"
+; Required for Android export (Godot 4.3 fails the Android build config
+; check without it — with an empty error message). Not a gameplay change.
+textures/vram_compression/import_etc2_astc=true

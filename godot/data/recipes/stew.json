@@ -1,0 +1,23 @@
+{
+  "id": "stew",
+  "order": 23,
+  "secret": true,
+  "locked_text": "ยังไม่มีใครเคยทำ ลองผสมเองที่เตาดู",
+  "ingredients": [
+    {
+      "item": "firewood",
+      "qty": 1
+    }
+  ],
+  "steps": [
+    "หั่นทุกอย่างที่มี",
+    "โยนลงหม้อ",
+    "คนไปเรื่อย ๆ"
+  ],
+  "speed": 0.65,
+  "effect": {
+    "kind": "surprise",
+    "text": "ได้ผลแบบเดาไม่ได้",
+    "minutes": 240
+  }
+}

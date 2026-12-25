@@ -1,0 +1,12 @@
+{
+  "id": "flower",
+  "display_name": "Wild flower",
+  "label": "ดอกไม้ป่า",
+  "category": "material",
+  "stack_size": 99,
+  "base_value": 3,
+  "tags": [
+    "material"
+  ],
+  "text": "ดอกเล็ก ๆ จากกอริมทาง"
+}

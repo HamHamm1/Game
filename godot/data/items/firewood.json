@@ -1,0 +1,13 @@
+{
+  "id": "firewood",
+  "display_name": "Firewood",
+  "category": "material",
+  "stack_size": 30,
+  "base_value": 2,
+  "tags": [
+    "material",
+    "wood"
+  ],
+  "label": "ฟืน",
+  "text": "ฟืนแห้ง ใช้ก่อไฟทำอาหาร"
+}

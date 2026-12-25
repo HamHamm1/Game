@@ -1,0 +1,14 @@
+{
+  "id": "namazu",
+  "display_name": "Catfish",
+  "label": "ปลาดุกนามาซุ",
+  "category": "ingredient",
+  "stack_size": 20,
+  "base_value": 28,
+  "tags": [
+    "ingredient",
+    "fish",
+    "perishable"
+  ],
+  "text": "ปลาหนวดยาวจากน้ำลึก"
+}

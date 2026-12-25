@@ -1,0 +1,12 @@
+{
+  "id": "sakura_rice",
+  "display_name": "Sakura rice ball",
+  "label": "ข้าวปั้นซากุระ",
+  "category": "dish",
+  "stack_size": 10,
+  "base_value": 20,
+  "tags": [
+    "dish"
+  ],
+  "text": "ข้าวสีชมพูอ่อน เค็มนิดหวานหน่อย"
+}

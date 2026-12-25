@@ -1,0 +1,31 @@
+{
+  "id": "mushroom_rice",
+  "order": 20,
+  "secret": true,
+  "locked_text": "ยังไม่มีใครเคยทำ ลองผสมเองที่เตาดู",
+  "ingredients": [
+    {
+      "item": "rice",
+      "qty": 1
+    },
+    {
+      "item": "mushroom",
+      "qty": 1
+    },
+    {
+      "item": "firewood",
+      "qty": 1
+    }
+  ],
+  "steps": [
+    "ฉีกเห็ดเป็นเส้น",
+    "หุงข้าวกับเห็ด",
+    "พักให้ระอุ"
+  ],
+  "speed": 0.65,
+  "effect": {
+    "kind": "gatherer",
+    "text": "เก็บของได้สองเท่า",
+    "minutes": 300
+  }
+}

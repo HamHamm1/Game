@@ -1,0 +1,31 @@
+{
+  "id": "gen_warm",
+  "title": "ไล่ความชื้นออกจากบ้าน",
+  "giver": "gen",
+  "needs": [
+    {
+      "item": "firewood",
+      "qty": 3,
+      "label": "ฟืน",
+      "where": "ชั้นฟืน"
+    },
+    {
+      "item": "pinecone",
+      "qty": 2,
+      "label": "ลูกสน",
+      "where": "เก็บจากต้นสน"
+    }
+  ],
+  "return_text": "เอาไปให้ลุง Gen",
+  "reward": [
+    {
+      "item": "rice",
+      "qty": 2,
+      "label": "ข้าวสาร"
+    }
+  ],
+  "affinity": {
+    "gen": 1,
+    "mio": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "mushroom_omelette",
+  "display_name": "Mushroom omelette",
+  "label": "ไข่เจียวเห็ด",
+  "category": "dish",
+  "stack_size": 10,
+  "base_value": 40,
+  "tags": [
+    "dish"
+  ],
+  "text": "นุ่มข้างใน หอมเห็ด"
+}

@@ -1,0 +1,31 @@
+{
+  "id": "mushroom_omelette",
+  "order": 22,
+  "secret": true,
+  "locked_text": "ยังไม่มีใครเคยทำ ลองผสมเองที่เตาดู",
+  "ingredients": [
+    {
+      "item": "egg",
+      "qty": 1
+    },
+    {
+      "item": "mushroom",
+      "qty": 1
+    },
+    {
+      "item": "firewood",
+      "qty": 1
+    }
+  ],
+  "steps": [
+    "ผัดเห็ดให้หอม",
+    "เทไข่",
+    "พับครึ่ง"
+  ],
+  "speed": 0.65,
+  "effect": {
+    "kind": "merchant",
+    "text": "ขายของได้ราคาดีขึ้น",
+    "minutes": 300
+  }
+}

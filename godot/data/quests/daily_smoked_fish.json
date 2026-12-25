@@ -1,0 +1,31 @@
+{
+  "id": "daily_smoked_fish",
+  "title": "ปลารมควัน",
+  "daily": true,
+  "needs": [
+    {
+      "item": "fish",
+      "label": "ปลาตากแห้ง",
+      "where": "ราวตากของ",
+      "qty": 1
+    },
+    {
+      "item": "firewood",
+      "label": "ฟืน",
+      "where": "ชั้นฟืน",
+      "qty": 2
+    }
+  ],
+  "return_text": "กลับไปหา Haruki",
+  "reward": [
+    {
+      "item": "egg",
+      "qty": 2,
+      "label": "ไข่"
+    }
+  ],
+  "affinity": {
+    "haruki": 1
+  },
+  "giver": "haruki"
+}

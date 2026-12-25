@@ -1,0 +1,107 @@
+{
+  "id": "cushion",
+  "speaker": "เบาะรองนั่ง",
+  "entries": [
+    {
+      "node": "ask"
+    }
+  ],
+  "nodes": {
+    "ask": {
+      "lines": [
+        "นั่งพักบนเบาะถึงเมื่อไหร่ดี"
+      ],
+      "choices": [
+        {
+          "when": {
+            "not_block": [
+              "NIGHT_EARLY"
+            ]
+          },
+          "text": "ถึงเช้าวันใหม่",
+          "next": "morning"
+        },
+        {
+          "when": {
+            "block": [
+              "NIGHT_EARLY"
+            ]
+          },
+          "text": "ถึงเช้า",
+          "next": "morning"
+        },
+        {
+          "when": {
+            "block": [
+              "NIGHT_EARLY",
+              "MORNING"
+            ]
+          },
+          "text": "ถึงบ่าย",
+          "next": "afternoon"
+        },
+        {
+          "when": {
+            "block": [
+              "MORNING",
+              "AFTERNOON"
+            ]
+          },
+          "text": "ถึงเย็น",
+          "next": "evening"
+        },
+        {
+          "when": {
+            "block": [
+              "AFTERNOON",
+              "EVENING"
+            ]
+          },
+          "text": "ถึงกลางคืน",
+          "next": "night"
+        },
+        {
+          "text": "ลุกดีกว่า",
+          "next": "up"
+        }
+      ]
+    },
+    "morning": {
+      "do": {
+        "rest_until": "MORNING"
+      },
+      "lines": [
+        "แสงเช้าลอดกระดาษหน้าต่างเข้ามา ได้เวลาเริ่มวันแล้ว"
+      ]
+    },
+    "afternoon": {
+      "do": {
+        "rest_until": "AFTERNOON"
+      },
+      "lines": [
+        "นั่งฟังเสียงบ้านเงียบ ๆ จนบ่าย"
+      ]
+    },
+    "evening": {
+      "do": {
+        "rest_until": "EVENING"
+      },
+      "lines": [
+        "แสงที่หน้าต่างเริ่มเป็นสีทอง เย็นแล้ว"
+      ]
+    },
+    "night": {
+      "do": {
+        "rest_until": "NIGHT_LATE"
+      },
+      "lines": [
+        "หน้าต่างมืดลง โคมในห้องสว่างขึ้นแทน"
+      ]
+    },
+    "up": {
+      "lines": [
+        "ลุกขึ้นยืดเส้นยืดสาย แล้วเดินต่อ"
+      ]
+    }
+  }
+}

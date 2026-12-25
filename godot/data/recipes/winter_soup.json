@@ -1,0 +1,31 @@
+{
+  "id": "winter_soup",
+  "order": 26,
+  "secret": true,
+  "locked_text": "ของกินหน้าหิมะ ลองผสมข้าวกับเห็ดดู",
+  "ingredients": [
+    {
+      "item": "rice",
+      "qty": 2
+    },
+    {
+      "item": "mushroom",
+      "qty": 1
+    },
+    {
+      "item": "firewood",
+      "qty": 2
+    }
+  ],
+  "steps": [
+    "ตำข้าวให้เหนียว",
+    "ย่างโมจิจนพอง",
+    "ใส่ลงซุปร้อน ๆ"
+  ],
+  "speed": 0.8,
+  "effect": {
+    "kind": "finder",
+    "text": "เจอเห็ดใต้ต้นสนบ่อยขึ้น",
+    "minutes": 300
+  }
+}

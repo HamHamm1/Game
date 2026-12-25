@@ -1,0 +1,14 @@
+{
+  "id": "fish",
+  "display_name": "Fish",
+  "category": "ingredient",
+  "stack_size": 20,
+  "base_value": 18,
+  "tags": [
+    "ingredient",
+    "fish",
+    "perishable"
+  ],
+  "label": "ปลาตากแห้ง",
+  "text": "ปลาตากแดดจนแห้ง เก็บไว้กินได้นาน"
+}

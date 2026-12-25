@@ -1,0 +1,12 @@
+{
+  "id": "petals",
+  "display_name": "Cherry petals",
+  "label": "กลีบซากุระ",
+  "category": "ingredient",
+  "stack_size": 99,
+  "base_value": 2,
+  "tags": [
+    "ingredient"
+  ],
+  "text": "หอมอ่อน ๆ เอาไปหุงกับข้าวก็ได้"
+}

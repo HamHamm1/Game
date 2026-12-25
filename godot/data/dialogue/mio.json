@@ -1,0 +1,1239 @@
+{
+  "id": "mio",
+  "entries": [
+    {
+      "when": {
+        "not_flag": "met_mio"
+      },
+      "node": "first_meet"
+    },
+    {
+      "when": {
+        "festival_ready": "summer",
+        "minute_between": [
+          1110,
+          1350
+        ],
+        "doing": {
+          "haruki": "river",
+          "gen": "river",
+          "mio": "river"
+        }
+      },
+      "node": "fest_summer"
+    },
+    {
+      "when": {
+        "festival_ready": "summer",
+        "minute_between": [
+          1110,
+          1350
+        ]
+      },
+      "node": "fest_wait"
+    },
+    {
+      "when": {
+        "quest_ready": "village_meal",
+        "minute_between": [
+          1010,
+          1350
+        ],
+        "doing": {
+          "mio": "hearth",
+          "gen": "hearth",
+          "haruki": "hearth"
+        }
+      },
+      "node": "meal"
+    },
+    {
+      "when": {
+        "quest_ready": "village_meal",
+        "minute_between": [
+          1010,
+          1350
+        ],
+        "weather": [
+          "CLEAR",
+          "OVERCAST",
+          "MIST"
+        ]
+      },
+      "node": "meal_wait"
+    },
+    {
+      "when": {
+        "quest_ready": "mio_basket"
+      },
+      "node": "basket_done"
+    },
+    {
+      "when": {
+        "quest": {
+          "mio_basket": "active"
+        }
+      },
+      "node": "basket_remind"
+    },
+    {
+      "when": {
+        "quest_ready": "mio_taste"
+      },
+      "node": "taste_done"
+    },
+    {
+      "when": {
+        "quest": {
+          "mio_taste": "active"
+        }
+      },
+      "node": "taste_remind"
+    },
+    {
+      "when": {
+        "affinity": {
+          "mio": 3
+        },
+        "quest": {
+          "mio_basket": "done",
+          "mio_taste": "none"
+        },
+        "not_flag": "mio_taste_asked"
+      },
+      "node": "taste_ask"
+    },
+    {
+      "when": {
+        "affinity": {
+          "mio": 5,
+          "gen": 2,
+          "haruki": 4
+        },
+        "quest": {
+          "river_dinner": "done",
+          "mio_taste": "done",
+          "village_meal": "none"
+        },
+        "not_flag": "meal_asked"
+      },
+      "node": "meal_ask"
+    },
+    {
+      "when": {
+        "flag": "meal_done",
+        "not_flag": "mio_after_meal"
+      },
+      "node": "after_meal"
+    },
+    {
+      "when": {
+        "doing": {
+          "mio": "visit"
+        },
+        "not_flag": "seen_room_mio"
+      },
+      "node": "at_home"
+    },
+    {
+      "when": {
+        "doing": {
+          "mio": "visit"
+        }
+      },
+      "node": "at_home_again"
+    },
+    {
+      "when": {
+        "talked_today": "mio"
+      },
+      "node": "again"
+    },
+    {
+      "node": "greet"
+    }
+  ],
+  "nodes": {
+    "first_meet": {
+      "do": {
+        "set_flag": "met_mio"
+      },
+      "lines": [
+        "อ๊ะ คนใหม่! ลุง Gen บอกว่ามีคนจุดเตาอยู่ ฉันนึกว่าลุงตาฝาด",
+        "ฉันชื่อ Mio เป็นหลานลุง ไปอยู่ในเมืองมาหลายปี เพิ่งกลับมาถึงเนี่ย เท้ายังพองอยู่เลย",
+        "ดีจัง มีคนให้คุยด้วยแล้ว Haruki น่ะถามคำตอบคำ"
+      ],
+      "next": "hub"
+    },
+    "hub": {
+      "lines": [
+        [
+          {
+            "when": {
+              "quest": {
+                "village_meal": "active"
+              }
+            },
+            "text": "อาหารสามจานนะ เย็นไหนก็ได้ที่ฝนไม่ตก ฉันไปบอกทุกคนแล้ว"
+          },
+          {
+            "when": {
+              "affinity": {
+                "mio": 5
+              }
+            },
+            "text": "เธอมาพอดีเลย ฉันกำลังอยากหาคนฟัง"
+          },
+          {
+            "when": {
+              "quest": {
+                "mio_basket": "done"
+              }
+            },
+            "text": "ดอกไม้ที่เธอเก็บให้ยังไม่เหี่ยวเลยนะ"
+          },
+          {
+            "text": "คุยอะไรกันดี"
+          }
+        ]
+      ],
+      "choices": [
+        {
+          "when": {
+            "flag": "meal_asked",
+            "quest": {
+              "village_meal": "none"
+            }
+          },
+          "text": "เรื่องกินข้าวด้วยกันทั้งหมู่บ้าน",
+          "next": "meal_offer"
+        },
+        {
+          "when": {
+            "quest": {
+              "mio_basket": "none"
+            }
+          },
+          "text": "มีอะไรให้ช่วยไหม",
+          "next": "basket_offer"
+        },
+        {
+          "when": {
+            "flag": "mio_taste_asked",
+            "quest": {
+              "mio_taste": "none"
+            }
+          },
+          "text": "เรื่องชิมอาหาร",
+          "next": "taste_offer"
+        },
+        {
+          "when": {
+            "not_flag": "mio_town"
+          },
+          "text": "ในเมืองเป็นยังไงบ้าง",
+          "next": "town"
+        },
+        {
+          "when": {
+            "flag": "mio_town",
+            "affinity": {
+              "mio": 3
+            },
+            "not_flag": "mio_miss"
+          },
+          "text": "คิดถึงในเมืองไหม",
+          "next": "miss"
+        },
+        {
+          "when": {
+            "flag": "mio_town"
+          },
+          "text": "รู้จัก Haruki มานานไหม",
+          "next": "about_haruki"
+        },
+        {
+          "when": {
+            "can_gift": "mio"
+          },
+          "text": "ทำของกินมาฝาก",
+          "next": "gift"
+        },
+        {
+          "when": {
+            "can_do": "plan:mio"
+          },
+          "text": "ไปทำอะไรด้วยกันไหม",
+          "next": "together"
+        },
+        {
+          "when": {
+            "season": [
+              "summer"
+            ],
+            "not_flag": "mio_summer"
+          },
+          "text": "เข้าหน้าร้อนแล้วนะ",
+          "next": "season_summer"
+        },
+        {
+          "when": {
+            "season": [
+              "autumn"
+            ],
+            "not_flag": "mio_autumn"
+          },
+          "text": "ใบไม้แดงหมดแล้ว",
+          "next": "season_autumn"
+        },
+        {
+          "when": {
+            "season": [
+              "winter"
+            ],
+            "not_flag": "mio_winter"
+          },
+          "text": "หิมะตกแล้ว",
+          "next": "season_winter"
+        },
+        {
+          "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
+          "next": "@live"
+        },
+        {
+          "text": "ไว้คุยกันใหม่",
+          "next": "bye"
+        }
+      ]
+    },
+    "hub_more": {
+      "lines": [
+        "มีอะไรอีกไหม ฉันว่างนะ"
+      ],
+      "choices": [
+        {
+          "when": {
+            "flag": "meal_asked",
+            "quest": {
+              "village_meal": "none"
+            }
+          },
+          "text": "เรื่องกินข้าวด้วยกันทั้งหมู่บ้าน",
+          "next": "meal_offer"
+        },
+        {
+          "when": {
+            "quest": {
+              "mio_basket": "none"
+            }
+          },
+          "text": "มีอะไรให้ช่วยไหม",
+          "next": "basket_offer"
+        },
+        {
+          "when": {
+            "flag": "mio_taste_asked",
+            "quest": {
+              "mio_taste": "none"
+            }
+          },
+          "text": "เรื่องชิมอาหาร",
+          "next": "taste_offer"
+        },
+        {
+          "when": {
+            "not_flag": "mio_town"
+          },
+          "text": "ในเมืองเป็นยังไงบ้าง",
+          "next": "town"
+        },
+        {
+          "when": {
+            "flag": "mio_town",
+            "affinity": {
+              "mio": 3
+            },
+            "not_flag": "mio_miss"
+          },
+          "text": "คิดถึงในเมืองไหม",
+          "next": "miss"
+        },
+        {
+          "when": {
+            "flag": "mio_town"
+          },
+          "text": "รู้จัก Haruki มานานไหม",
+          "next": "about_haruki"
+        },
+        {
+          "when": {
+            "can_gift": "mio"
+          },
+          "text": "ทำของกินมาฝาก",
+          "next": "gift"
+        },
+        {
+          "when": {
+            "can_do": "plan:mio"
+          },
+          "text": "ไปทำอะไรด้วยกันไหม",
+          "next": "together"
+        },
+        {
+          "when": {
+            "season": [
+              "summer"
+            ],
+            "not_flag": "mio_summer"
+          },
+          "text": "เข้าหน้าร้อนแล้วนะ",
+          "next": "season_summer"
+        },
+        {
+          "when": {
+            "season": [
+              "autumn"
+            ],
+            "not_flag": "mio_autumn"
+          },
+          "text": "ใบไม้แดงหมดแล้ว",
+          "next": "season_autumn"
+        },
+        {
+          "when": {
+            "season": [
+              "winter"
+            ],
+            "not_flag": "mio_winter"
+          },
+          "text": "หิมะตกแล้ว",
+          "next": "season_winter"
+        },
+        {
+          "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
+          "next": "@live"
+        },
+        {
+          "text": "ไว้คุยกันใหม่",
+          "next": "bye"
+        }
+      ]
+    },
+    "basket_offer": {
+      "lines": [
+        "มีสิ! ตอนเด็กพอหน้าดอกไม้บาน ฉันจะจัดตะกร้าใบแรกของปีไว้หน้าบ้าน",
+        [
+          {
+            "when": {
+              "season": [
+                "spring"
+              ]
+            },
+            "text": "ปีนี้กลับมาทันพอดี ขอดอกไม้ป่าสองดอก เห็ดสนสองดอก ช่วยหาหน่อยได้ไหม"
+          },
+          {
+            "text": "ปีนี้เลยหน้าดอกไม้มาแล้ว แต่ฉันยังอยากจัดอยู่ดี ขอดอกไม้ป่าสองดอก เห็ดสนสองดอก ช่วยหาหน่อยได้ไหม"
+          }
+        ]
+      ],
+      "choices": [
+        {
+          "text": "ได้เลย",
+          "next": "basket_yes"
+        },
+        {
+          "text": "ไว้ก่อนนะ",
+          "next": "later"
+        }
+      ]
+    },
+    "basket_yes": {
+      "do": {
+        "start_quest": "mio_basket"
+      },
+      "lines": [
+        "เย้ เห็ดสนอยู่ใต้ต้นสนนะ มองดี ๆ มันชอบซ่อน"
+      ]
+    },
+    "later": {
+      "lines": [
+        "ไม่เป็นไร ว่างเมื่อไหร่ก็บอกนะ"
+      ]
+    },
+    "basket_remind": {
+      "lines": [
+        "ดอกไม้สอง เห็ดสอง ไม่ต้องสวยมากก็ได้ เดี๋ยวฉันจัดให้สวยเอง"
+      ],
+      "next": "hub"
+    },
+    "basket_done": {
+      "lines": [
+        "ว้าว ครบเลย ขอดูใกล้ ๆ หน่อย"
+      ],
+      "choices": [
+        {
+          "text": "นี่ ให้เลย",
+          "next": "basket_thanks"
+        },
+        {
+          "text": "ขอเก็บไว้ก่อน",
+          "next": "later"
+        }
+      ]
+    },
+    "basket_thanks": {
+      "do": {
+        "complete_quest": "mio_basket"
+      },
+      "lines": [
+        "กลิ่นเหมือนตอนเด็กเป๊ะเลย ในเมืองเขาขายดอกไม้เป็นกำ แต่ไม่มีกลิ่นดินติดมาด้วย",
+        "เอาไข่ไปนะ แม่ไก่ที่ฉันหิ้วมาจากในเมืองเพิ่งไข่ให้ ลุงบ่นไก่ตัวนี้มาตลอดทาง"
+      ],
+      "next": "hub_more"
+    },
+    "town": {
+      "do": {
+        "set_flag": "mio_town"
+      },
+      "lines": [
+        "สว่างทั้งคืนเลย คนก็เยอะ เดินชนไหล่กันโดยไม่มีใครถามชื่อ",
+        "ฉันทำงานร้านซักผ้า สนุกดีนะ แต่ตากผ้าทีไรก็นึกถึงลมที่นี่ทุกที"
+      ],
+      "next": "hub_more"
+    },
+    "miss": {
+      "do": {
+        "set_flag": "mio_miss"
+      },
+      "lines": [
+        "คิดถึงสิ คิดถึงขนมหน้าปากซอย กับเพื่อนที่ร้าน",
+        "แปลกดีนะ อยู่โน่นก็คิดถึงที่นี่ อยู่ที่นี่ก็คิดถึงโน่น ฉันเลยคิดว่าไม่ใช่เรื่องต้องเลือกหรอก แค่เรื่องที่มีสองที่ให้คิดถึง"
+      ],
+      "next": "hub_more"
+    },
+    "about_haruki": {
+      "lines": [
+        [
+          {
+            "when": {
+              "flag": "koi_named"
+            },
+            "text": "Haruki เล่าเรื่อง{koi}ให้ฟังแล้ว! ตอนเด็กเขาพาฉันไปนั่งดูมันบ่อย ๆ ไม่นึกว่าจะยังอยู่"
+          },
+          {
+            "when": {
+              "affinity": {
+                "mio": 4
+              }
+            },
+            "text": "ตอนเด็กฉันไปขอไข่ม้วนแม่เขากินทุกวันเลย เขาทำหน้าบึ้ง แต่แบ่งชิ้นใหญ่ให้ทุกที"
+          },
+          {
+            "text": "รู้จักตั้งแต่ฉันยังตัวเท่านี้ เขาเป็นคนสอนฉันปีนต้นซากุระ แล้วก็เป็นคนโดนดุแทน"
+          }
+        ]
+      ],
+      "next": "hub_more"
+    },
+    "taste_ask": {
+      "do": {
+        "set_flag": "mio_taste_asked"
+      },
+      "lines": [
+        "นี่ ฉันมีเรื่องสารภาพ อยู่ในเมืองฉันซื้อเขากินตลอดเลย ทำกับข้าวไม่เป็นสักอย่าง"
+      ],
+      "next": "taste_offer"
+    },
+    "taste_offer": {
+      "lines": [
+        "เธอทำอะไรมาให้ฉันชิมสักจานได้ไหม อะไรก็ได้ ฉันจะได้รู้ว่าต้องเริ่มจากตรงไหน"
+      ],
+      "choices": [
+        {
+          "text": "ได้ รอชิมเลย",
+          "next": "taste_yes"
+        },
+        {
+          "text": "ไว้ก่อนนะ",
+          "next": "later"
+        }
+      ]
+    },
+    "taste_yes": {
+      "do": {
+        "start_quest": "mio_taste"
+      },
+      "lines": [
+        "ตื่นเต้นจัง ฉันจะไม่กินข้าวเช้ารอเลย เอ๊ะ ไม่ดีกว่า เดี๋ยวหิวตาย"
+      ]
+    },
+    "taste_remind": {
+      "lines": [
+        "กลิ่นอะไรน่ะ เปล่าเหรอ โอเค ฉันรอได้"
+      ],
+      "next": "hub"
+    },
+    "taste_done": {
+      "lines": [
+        "มาแล้วใช่ไหม ฉันได้กลิ่น!"
+      ],
+      "choices": [
+        {
+          "text": "ชิมดูสิ",
+          "next": "taste_eat"
+        },
+        {
+          "text": "ขอเก็บไว้ก่อน",
+          "next": "later"
+        }
+      ]
+    },
+    "taste_eat": {
+      "do": {
+        "complete_quest": "mio_taste",
+        "give_piece": "sakura_small"
+      },
+      "lines": [
+        [
+          {
+            "when": {
+              "gift_quality": 4
+            },
+            "text": "หืม! เดี๋ยวนะ ร้านหน้าปากซอยแพ้เลยนะแบบนี้"
+          },
+          {
+            "when": {
+              "gift_quality": 3
+            },
+            "text": "อร่อย! แล้วก็อุ่นด้วย ของซื้อมันไม่เคยอุ่นถึงบ้านเลย"
+          },
+          {
+            "text": "อื้ม... อร่อยแบบ... มีเรื่องให้เล่า! ฉันชอบนะ จริง ๆ"
+          }
+        ],
+        "จดไว้แล้ว อย่างแรกคือต้องมีคนรอกิน",
+        "ฉันแบ่งกล้าซากุระต้นเล็กให้เธอนะ เลี้ยงมาตั้งแต่ในเมือง มันคงอยากลงดินที่นี่เหมือนกัน"
+      ],
+      "next": "hub_more"
+    },
+    "meal_ask": {
+      "do": {
+        "set_flag": "meal_asked"
+      },
+      "lines": [
+        "ฉันคิดอะไรดี ๆ ออกแล้ว! เมื่อก่อนตอนสิ้นหน้าดอกไม้ ทั้งหมู่บ้านจะมากินข้าวรอบเตาเดียวกัน",
+        "ตอนนี้มีกันสี่คนเอง แต่สี่คนก็ทั้งหมู่บ้านแล้วนะ"
+      ],
+      "next": "meal_offer"
+    },
+    "meal_offer": {
+      "lines": [
+        "เธอทำอาหารสามจาน ฉันจะไปลากลุงกับ Haruki มาเอง ตกลงไหม"
+      ],
+      "choices": [
+        {
+          "text": "ตกลง",
+          "next": "meal_yes"
+        },
+        {
+          "text": "ไว้ก่อนนะ",
+          "next": "later"
+        }
+      ]
+    },
+    "meal_yes": {
+      "do": {
+        "start_quest": "village_meal"
+      },
+      "lines": [
+        "เจอกันที่เตาหลังห้าโมงเย็นนะ วันไหนก็ได้ที่ฝนไม่ตก ทุกคนจะรออยู่ตรงนั้น"
+      ]
+    },
+    "meal_wait": {
+      "lines": [
+        "ได้กลิ่นแล้ว! ไปรอที่เตาก่อนนะ คนอื่นกำลังเดินมา"
+      ]
+    },
+    "meal": {
+      "lines": [
+        "มาแล้ว! ทุกคน มาครบแล้ว!"
+      ],
+      "choices": [
+        {
+          "text": "วางจานลงกลางวง",
+          "next": "meal_eat"
+        },
+        {
+          "text": "เดี๋ยวกลับมานะ",
+          "next": "later"
+        }
+      ]
+    },
+    "meal_eat": {
+      "lines": [
+        {
+          "who": "gen",
+          "text": "สามจานเลยเรอะ ลุงนึกว่าจะได้กินข้าวเปล่า"
+        },
+        {
+          "who": "mio",
+          "text": "ลุงอย่าเพิ่งตัก! ต้องพูดก่อนสิ คนละคำ เหมือนเมื่อก่อนไง"
+        },
+        {
+          "who": "haruki",
+          "text": "...ฉันลืมไปแล้วว่ามีแบบนั้นด้วย"
+        },
+        {
+          "who": "gen",
+          "text": "ลุงขอบใจไม้ ที่ยังไม่พัง"
+        },
+        {
+          "who": "mio",
+          "text": "ฉันขอบใจเท้าตัวเอง ที่เดินมาถึง"
+        },
+        {
+          "who": "haruki",
+          "text": [
+            {
+              "when": {
+                "flag": "said_together"
+              },
+              "text": "ฉันขอบใจกระเป๋าใบเล็ก ที่ใส่ของได้ไม่หมด เลยยังอยู่ตรงนี้"
+            },
+            {
+              "text": "ฉันขอบใจสะพาน ที่คนข้ามเข้ามาได้"
+            }
+          ]
+        },
+        {
+          "who": "mio",
+          "text": "แล้วเธอล่ะ"
+        }
+      ],
+      "choices": [
+        {
+          "text": "ขอบใจที่เก็บที่ว่างไว้ให้",
+          "next": "meal_seat"
+        },
+        {
+          "text": "ขอบใจเตาดิน",
+          "next": "meal_stove"
+        },
+        {
+          "text": "ขอบใจทุกคน",
+          "next": "meal_all"
+        }
+      ]
+    },
+    "meal_seat": {
+      "lines": [
+        {
+          "who": "haruki",
+          "text": "ไม่ได้เก็บไว้หรอก มันว่างอยู่แล้ว ...เพิ่งรู้ว่ารอใคร"
+        }
+      ],
+      "next": "meal_end"
+    },
+    "meal_stove": {
+      "lines": [
+        {
+          "who": "gen",
+          "text": "ฮ่า! เข้าใจพูด เตาทำงานหนักสุดในหมู่บ้านแล้ว"
+        }
+      ],
+      "next": "meal_end"
+    },
+    "meal_all": {
+      "lines": [
+        {
+          "who": "mio",
+          "text": "ง่ายไปไหม แต่ฉันก็จะร้องไห้อยู่ดี"
+        }
+      ],
+      "next": "meal_end"
+    },
+    "meal_end": {
+      "do": {
+        "complete_quest": "village_meal",
+        "set_flag": "meal_done",
+        "give_piece": "bench",
+        "linger_until": "1230"
+      },
+      "lines": [
+        {
+          "who": "gen",
+          "text": "พอแล้ว กินได้แล้ว เดี๋ยวเย็นหมด"
+        },
+        {
+          "who": "mio",
+          "text": "ไฟมอดไปครึ่งหนึ่งแล้วยังไม่มีใครลุกเลย ปีหน้าเอาอีกนะ สัญญากันแล้วนะทุกคน"
+        }
+      ]
+    },
+    "after_meal": {
+      "do": {
+        "set_flag": "mio_after_meal"
+      },
+      "lines": [
+        "ฉันยังอิ่มอยู่เลย! ลุงบอกว่ากินแค่ถ้วยเดียว แต่ฉันนับได้สาม",
+        "เห็น Haruki หัวเราะไหม ฉันเกือบทำช้อนตก"
+      ],
+      "next": "hub"
+    },
+    "greet": {
+      "lines": [
+        [
+          {
+            "when": {
+              "festival_open": "spring"
+            },
+            "text": "คืนนี้ลอยกลีบกัน! ฉันเก็บไว้เต็มกระเป๋าทั้งสองข้างเลย"
+          },
+          {
+            "when": {
+              "festival_open": "summer"
+            },
+            "text": "คืนนี้ลอยโคมนะ! เอาดอกไม้มาผูกโคมด้วย ฉันจองดวงแรก"
+          },
+          {
+            "when": {
+              "festival_open": "autumn"
+            },
+            "text": "คืนนี้ชมจันทร์! ฉันจะไม่หลับก่อน พูดจริงนะ"
+          },
+          {
+            "when": {
+              "festival_open": "winter"
+            },
+            "text": "คืนนี้คืนสุดท้ายของปีแล้ว ฉันมีเรื่องจะทิ้งลงไฟตั้งเยอะ"
+          },
+          {
+            "when": {
+              "festival": "spring"
+            },
+            "text": "อย่าเพิ่งกลับนะ! คืนนี้ห้ามใครกลับก่อน"
+          },
+          {
+            "when": {
+              "festival": "summer"
+            },
+            "text": "อย่าเพิ่งกลับนะ! คืนนี้ห้ามใครกลับก่อน"
+          },
+          {
+            "when": {
+              "festival": "autumn"
+            },
+            "text": "อย่าเพิ่งกลับนะ! คืนนี้ห้ามใครกลับก่อน"
+          },
+          {
+            "when": {
+              "festival": "winter"
+            },
+            "text": "อย่าเพิ่งกลับนะ! คืนนี้ห้ามใครกลับก่อน"
+          },
+          {
+            "when": {
+              "weather": [
+                "LIGHT_RAIN"
+              ]
+            },
+            "text": "ฝนตกแล้ว! ผักยิ้มกันใหญ่เลย ส่วนผมฉันฟูหมด"
+          },
+          {
+            "when": {
+              "doing": {
+                "mio": "garden"
+              }
+            },
+            "text": "มาดูแปลงผักเหรอ ยังไม่มีอะไรให้ดูนอกจากดิน แต่ดินก็สวยนะ"
+          },
+          {
+            "when": {
+              "doing": {
+                "mio": "flowers"
+              }
+            },
+            "text": "มาเก็บดอกไม้เหมือนกันเหรอ แบ่งกันนะ"
+          },
+          {
+            "when": {
+              "doing": {
+                "mio": "woodpile"
+              }
+            },
+            "text": "ฉันเอาข้าวเที่ยงมาให้ลุง เดี๋ยวเขาทำเพลินแล้วลืมกิน"
+          },
+          {
+            "when": {
+              "doing": {
+                "mio": "river"
+              }
+            },
+            "text": "ถอดรองเท้าสิ น้ำเย็นมาก!"
+          },
+          {
+            "when": {
+              "doing": {
+                "mio": "hearth"
+              }
+            },
+            "text": "ฉันมาเฝ้าไฟ เอ่อ จริง ๆ มารอกิน"
+          },
+          {
+            "when": {
+              "block": [
+                "NIGHT_EARLY",
+                "NIGHT_LATE"
+              ]
+            },
+            "text": "ยังไม่นอนเหรอ ฉันก็นอนไม่หลับ เงียบไปไม่ชินเลย"
+          },
+          {
+            "text": "สวัสดี! วันนี้เป็นไงบ้าง"
+          }
+        ]
+      ],
+      "next": "hub"
+    },
+    "again": {
+      "lines": [
+        [
+          {
+            "when": {
+              "festival_open": "spring"
+            },
+            "text": "คืนนี้ลอยกลีบกัน! ฉันเก็บไว้เต็มกระเป๋าทั้งสองข้างเลย"
+          },
+          {
+            "when": {
+              "festival_open": "summer"
+            },
+            "text": "คืนนี้ลอยโคมนะ! เอาดอกไม้มาผูกโคมด้วย ฉันจองดวงแรก"
+          },
+          {
+            "when": {
+              "festival_open": "autumn"
+            },
+            "text": "คืนนี้ชมจันทร์! ฉันจะไม่หลับก่อน พูดจริงนะ"
+          },
+          {
+            "when": {
+              "festival_open": "winter"
+            },
+            "text": "คืนนี้คืนสุดท้ายของปีแล้ว ฉันมีเรื่องจะทิ้งลงไฟตั้งเยอะ"
+          },
+          {
+            "when": {
+              "festival": "spring"
+            },
+            "text": "อย่าเพิ่งกลับนะ! คืนนี้ห้ามใครกลับก่อน"
+          },
+          {
+            "when": {
+              "festival": "summer"
+            },
+            "text": "อย่าเพิ่งกลับนะ! คืนนี้ห้ามใครกลับก่อน"
+          },
+          {
+            "when": {
+              "festival": "autumn"
+            },
+            "text": "อย่าเพิ่งกลับนะ! คืนนี้ห้ามใครกลับก่อน"
+          },
+          {
+            "when": {
+              "festival": "winter"
+            },
+            "text": "อย่าเพิ่งกลับนะ! คืนนี้ห้ามใครกลับก่อน"
+          },
+          {
+            "when": {
+              "doing": {
+                "mio": "hearth"
+              }
+            },
+            "text": "มาอีกแล้ว มีของกินมาด้วยหรือเปล่า"
+          },
+          {
+            "text": "เจอกันอีกแล้ว! หมู่บ้านเล็กก็ดีแบบนี้แหละ"
+          }
+        ]
+      ],
+      "next": "hub"
+    },
+    "gift": {
+      "do": {
+        "gift_dish": "mio"
+      },
+      "lines": [
+        [
+          {
+            "when": {
+              "gift_is": "sakura_rice"
+            },
+            "text": "ข้าวปั้นซากุระ! สีชมพูด้วย ฉันไม่กล้ากินเลย ...โอเค กล้าแล้ว"
+          },
+          {
+            "when": {
+              "gift_is": "rolled_omelette"
+            },
+            "text": "ไข่ม้วน! รสเหมือนที่แม่ของ Haruki ทำเลยนะ"
+          },
+          {
+            "when": {
+              "gift_is": "mushroom_rice"
+            },
+            "text": "ข้าวอบเห็ดสน หอมทั้งบ้านแน่เลย"
+          },
+          {
+            "text": "ให้ฉันเหรอ จริงนะ เปลี่ยนใจไม่ได้แล้วนะ"
+          }
+        ],
+        [
+          {
+            "when": {
+              "gift_quality": 4
+            },
+            "text": "อร่อยมาก! ขอเป็นลูกศิษย์ได้ไหม"
+          },
+          {
+            "when": {
+              "gift_quality": 3
+            },
+            "text": "อร่อย! หมดในสามคำเลย"
+          },
+          {
+            "text": "อืม เคี้ยวสนุกดี! ฉันกินหมดแน่นอน"
+          }
+        ]
+      ],
+      "next": "hub_more"
+    },
+    "together": {
+      "lines": [
+        "ไป! เอ่อ ไปไหนก่อนล่ะ"
+      ],
+      "choices": [
+        {
+          "when": {
+            "can_do": "mio_flowers"
+          },
+          "text": "ไปดงดอกไม้กัน",
+          "next": "plan_mio_flowers"
+        },
+        {
+          "when": {
+            "can_do": "mio_cook"
+          },
+          "text": "ไปทำกับข้าวกัน",
+          "next": "plan_mio_cook"
+        },
+        {
+          "when": {
+            "can_do": "mio_visit"
+          },
+          "text": "ไปบ้านฉันไหม",
+          "next": "plan_mio_visit"
+        },
+        {
+          "text": "ไว้ก่อนดีกว่า",
+          "next": "bye"
+        }
+      ]
+    },
+    "plan_mio_flowers": {
+      "do": {
+        "plan": "mio_flowers"
+      },
+      "lines": [
+        "ไปกัน! ฉันจะพาดูมุมที่ผึ้งชอบที่สุด เดินเบา ๆ นะ"
+      ]
+    },
+    "plan_mio_cook": {
+      "do": {
+        "plan": "mio_cook"
+      },
+      "lines": [
+        "ฉันเป็นลูกมือให้ ล้างผักได้ หั่นได้ ชิมได้ ชิมเก่งมาก",
+        "เจอกันที่เตาดินนะ"
+      ]
+    },
+    "bye": {
+      "lines": [
+        [
+          {
+            "when": {
+              "block": [
+                "NIGHT_EARLY",
+                "NIGHT_LATE"
+              ]
+            },
+            "text": "ฝันดีนะ!"
+          },
+          {
+            "text": "ไว้มาคุยกันอีกนะ!"
+          }
+        ]
+      ]
+    },
+    "season_summer": {
+      "do": {
+        "set_flag": "mio_summer"
+      },
+      "lines": [
+        "ถอดรองเท้าเดินได้ทั้งวันเลย! ลุงบ่นว่าเท้าดำ แต่เท้าลุงก็ดำ",
+        "เชอร์รีเก็บได้แล้วนะ ฉันกินไปเยอะมาก อย่าบอกใคร"
+      ],
+      "next": "hub_more"
+    },
+    "season_autumn": {
+      "do": {
+        "set_flag": "mio_autumn"
+      },
+      "lines": [
+        "แดงทั้งหมู่บ้านเลย! อยู่ในเมืองฉันเห็นใบไม้แดงแค่ต้นเดียว หน้าร้านทำฟัน",
+        "ฉันเก็บใบที่สวยที่สุดไว้ทุกวัน แล้ววันต่อมาก็เจอที่สวยกว่า"
+      ],
+      "next": "hub_more"
+    },
+    "season_winter": {
+      "do": {
+        "set_flag": "mio_winter"
+      },
+      "lines": [
+        "ฉันปั้นหิมะเป็นรูปลุงไว้หลังบ้าน ลุงบอกว่าไม่เหมือน เพราะมันยิ้ม",
+        "แม่ไก่ไม่ยอมออกมาเหยียบหิมะเลย ยืนมองจากประตูอย่างเดียว"
+      ],
+      "next": "hub_more"
+    },
+    "fest_summer": {
+      "lines": [
+        "ครบแล้ว! เอาดอกไม้มาผูกโคมกัน เร็ว ๆ ก่อนที่ลุงจะเปลี่ยนใจ"
+      ],
+      "choices": [
+        {
+          "text": "ผูกดอกไม้แล้วปล่อยโคม",
+          "next": "fest_summer_go"
+        },
+        {
+          "text": "เดี๋ยวกลับมานะ",
+          "next": "fest_later"
+        }
+      ]
+    },
+    "fest_summer_go": {
+      "lines": [
+        {
+          "who": "gen",
+          "text": "วางเบา ๆ ไม้มันบาง ลุงเหลาอยู่สามคืน"
+        },
+        {
+          "who": "mio",
+          "text": "เขาว่าโคมจะพาเรื่องที่เราอยากบอกคนที่ไม่อยู่แล้วไปให้"
+        },
+        {
+          "who": "haruki",
+          "text": "...ปู่น่าจะบ่นว่าโคมเอียง"
+        },
+        {
+          "who": "gen",
+          "text": "มันไม่เอียง! ...เอียงนิดเดียว ให้แกมีอะไรบ่น"
+        },
+        {
+          "who": "mio",
+          "text": "เธออยากให้โคมพาอะไรไป"
+        }
+      ],
+      "choices": [
+        {
+          "text": "บอกว่าฉันสบายดี",
+          "next": "fest_summer_0"
+        },
+        {
+          "text": "ขอเก็บไว้ในใจ",
+          "next": "fest_summer_1"
+        }
+      ]
+    },
+    "fest_summer_0": {
+      "lines": [
+        {
+          "who": "haruki",
+          "text": "อืม เรื่องนั้นเขาคงอยากรู้ที่สุด"
+        }
+      ],
+      "next": "fest_summer_end"
+    },
+    "fest_summer_1": {
+      "lines": [
+        {
+          "who": "mio",
+          "text": "ได้สิ โคมมันก็รู้อยู่ดีแหละ"
+        }
+      ],
+      "next": "fest_summer_end"
+    },
+    "fest_summer_end": {
+      "do": {
+        "celebrate": "summer"
+      },
+      "lines": [
+        {
+          "who": "mio",
+          "text": "ดูสิ ลอดใต้สะพานไปทีละดวงเลย ไม่มีใครพูดกันเลยเนอะ ...เว้นฉัน"
+        }
+      ]
+    },
+    "fest_wait": {
+      "lines": [
+        "อีกแป๊บเดียว! คนอื่นกำลังมา"
+      ]
+    },
+    "fest_later": {
+      "lines": [
+        "รีบกลับมานะ!"
+      ]
+    },
+    "plan_mio_visit": {
+      "do": {
+        "plan": "mio_visit"
+      },
+      "lines": [
+        "ไป ๆ ๆ! ฉันอยากเห็นห้องเธอมาตั้งนานแล้ว",
+        "เดินนำไปก่อนเลย เดี๋ยวฉันตามไป"
+      ]
+    },
+    "at_home": {
+      "lines": [
+        [
+          {
+            "when": {
+              "comfort": 24
+            },
+            "text": "ฉันย้ายมาอยู่ด้วยได้ไหม พูดจริงนะ"
+          },
+          {
+            "when": {
+              "comfort": 14
+            },
+            "text": "น่ารักจัง! ตรงนี้เป็นมุมโปรดฉันแล้ว ห้ามใครนั่ง"
+          },
+          {
+            "text": "ห้องยังโล่งอยู่เลย ฉันมีความคิดเต็มหัวไปหมดแล้วเนี่ย"
+          }
+        ],
+        "ที่บ้านลุงวางฟืนเรียงแถวอย่างเดียว ไม่มีอะไรสวยแบบนี้หรอก"
+      ],
+      "next": "hub",
+      "do": {
+        "set_flag": "seen_room_mio"
+      }
+    },
+    "at_home_again": {
+      "lines": [
+        "อย่าเพิ่งไล่นะ ฉันกำลังสบายเลย"
+      ],
+      "next": "hub"
+    }
+  }
+}

@@ -1,0 +1,957 @@
+{
+  "id": "gen",
+  "entries": [
+    {
+      "when": {
+        "not_flag": "met_gen"
+      },
+      "node": "first_meet"
+    },
+    {
+      "when": {
+        "festival_ready": "autumn",
+        "minute_between": [
+          1110,
+          1350
+        ],
+        "doing": {
+          "haruki": "bridge",
+          "gen": "bridge_side",
+          "mio": "bridge"
+        }
+      },
+      "node": "fest_autumn"
+    },
+    {
+      "when": {
+        "festival_ready": "autumn",
+        "minute_between": [
+          1110,
+          1350
+        ]
+      },
+      "node": "fest_wait"
+    },
+    {
+      "when": {
+        "quest_ready": "gen_warm"
+      },
+      "node": "warm_done"
+    },
+    {
+      "when": {
+        "quest": {
+          "gen_warm": "active"
+        }
+      },
+      "node": "warm_remind"
+    },
+    {
+      "when": {
+        "quest_ready": "gen_bridge"
+      },
+      "node": "bridge_done"
+    },
+    {
+      "when": {
+        "quest": {
+          "gen_bridge": "active"
+        }
+      },
+      "node": "bridge_remind"
+    },
+    {
+      "when": {
+        "affinity": {
+          "gen": 3
+        },
+        "quest": {
+          "gen_warm": "done",
+          "gen_bridge": "none"
+        },
+        "not_flag": "gen_bridge_asked"
+      },
+      "node": "bridge_ask"
+    },
+    {
+      "when": {
+        "flag": "meal_done",
+        "not_flag": "gen_after_meal"
+      },
+      "node": "after_meal"
+    },
+    {
+      "when": {
+        "talked_today": "gen"
+      },
+      "node": "again"
+    },
+    {
+      "node": "greet"
+    }
+  ],
+  "nodes": {
+    "first_meet": {
+      "do": {
+        "set_flag": "met_gen"
+      },
+      "lines": [
+        "หืม หน้าใหม่ ไฟที่เตานั่นฝีมือเธอเหรอ เห็นควันตั้งแต่ข้ามเขามา",
+        "ลุงชื่อ Gen เป็นช่างไม้ เคยอยู่ที่นี่ แล้วก็ไม่อยู่ แล้วก็กลับมา แค่นั้นแหละ"
+      ],
+      "next": "hub"
+    },
+    "hub": {
+      "lines": [
+        [
+          {
+            "when": {
+              "quest": {
+                "village_meal": "active"
+              }
+            },
+            "text": "เย็นไหนก็บอก ลุงว่างทุกเย็น"
+          },
+          {
+            "when": {
+              "quest": {
+                "gen_bridge": "done"
+              }
+            },
+            "text": "หัวสะพานแน่นแล้ว เดินลงส้นได้เลย"
+          },
+          {
+            "when": {
+              "affinity": {
+                "gen": 4
+              }
+            },
+            "text": "ว่ามา ลุงฟังอยู่"
+          },
+          {
+            "text": "มีอะไร พูดมาได้"
+          }
+        ]
+      ],
+      "choices": [
+        {
+          "when": {
+            "quest": {
+              "gen_warm": "none"
+            }
+          },
+          "text": "มีอะไรให้ช่วยไหม",
+          "next": "warm_offer"
+        },
+        {
+          "when": {
+            "flag": "gen_bridge_asked",
+            "quest": {
+              "gen_bridge": "none"
+            }
+          },
+          "text": "เรื่องหัวสะพาน",
+          "next": "bridge_offer"
+        },
+        {
+          "when": {
+            "not_flag": "gen_gone"
+          },
+          "text": "ไปอยู่ไหนกันมา",
+          "next": "gone"
+        },
+        {
+          "when": {
+            "flag": "gen_gone",
+            "not_flag": "gen_story"
+          },
+          "text": "สะพานนี่ใครทำ",
+          "next": "bridge_story"
+        },
+        {
+          "when": {
+            "affinity": {
+              "gen": 3
+            },
+            "flag": "gen_story",
+            "not_flag": "gen_why"
+          },
+          "text": "ทำไมถึงกลับมา",
+          "next": "why_back"
+        },
+        {
+          "when": {
+            "flag": "gen_story"
+          },
+          "text": "Haruki ตอนเด็กเป็นยังไง",
+          "next": "about_haruki"
+        },
+        {
+          "when": {
+            "can_gift": "gen"
+          },
+          "text": "ทำของกินมาฝาก",
+          "next": "gift"
+        },
+        {
+          "when": {
+            "can_do": "plan:gen"
+          },
+          "text": "ไปทำอะไรด้วยกันไหม",
+          "next": "together"
+        },
+        {
+          "when": {
+            "season": [
+              "summer"
+            ],
+            "not_flag": "gen_summer"
+          },
+          "text": "เข้าหน้าร้อนแล้วนะ",
+          "next": "season_summer"
+        },
+        {
+          "when": {
+            "season": [
+              "autumn"
+            ],
+            "not_flag": "gen_autumn"
+          },
+          "text": "ใบไม้แดงหมดแล้ว",
+          "next": "season_autumn"
+        },
+        {
+          "when": {
+            "season": [
+              "winter"
+            ],
+            "not_flag": "gen_winter"
+          },
+          "text": "หิมะตกแล้ว",
+          "next": "season_winter"
+        },
+        {
+          "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
+          "next": "@live"
+        },
+        {
+          "text": "ไว้คุยกันใหม่",
+          "next": "bye"
+        }
+      ]
+    },
+    "hub_more": {
+      "lines": [
+        "มีอะไรอีกไหม"
+      ],
+      "choices": [
+        {
+          "when": {
+            "quest": {
+              "gen_warm": "none"
+            }
+          },
+          "text": "มีอะไรให้ช่วยไหม",
+          "next": "warm_offer"
+        },
+        {
+          "when": {
+            "flag": "gen_bridge_asked",
+            "quest": {
+              "gen_bridge": "none"
+            }
+          },
+          "text": "เรื่องหัวสะพาน",
+          "next": "bridge_offer"
+        },
+        {
+          "when": {
+            "not_flag": "gen_gone"
+          },
+          "text": "ไปอยู่ไหนกันมา",
+          "next": "gone"
+        },
+        {
+          "when": {
+            "flag": "gen_gone",
+            "not_flag": "gen_story"
+          },
+          "text": "สะพานนี่ใครทำ",
+          "next": "bridge_story"
+        },
+        {
+          "when": {
+            "affinity": {
+              "gen": 3
+            },
+            "flag": "gen_story",
+            "not_flag": "gen_why"
+          },
+          "text": "ทำไมถึงกลับมา",
+          "next": "why_back"
+        },
+        {
+          "when": {
+            "flag": "gen_story"
+          },
+          "text": "Haruki ตอนเด็กเป็นยังไง",
+          "next": "about_haruki"
+        },
+        {
+          "when": {
+            "can_gift": "gen"
+          },
+          "text": "ทำของกินมาฝาก",
+          "next": "gift"
+        },
+        {
+          "when": {
+            "can_do": "plan:gen"
+          },
+          "text": "ไปทำอะไรด้วยกันไหม",
+          "next": "together"
+        },
+        {
+          "when": {
+            "season": [
+              "summer"
+            ],
+            "not_flag": "gen_summer"
+          },
+          "text": "เข้าหน้าร้อนแล้วนะ",
+          "next": "season_summer"
+        },
+        {
+          "when": {
+            "season": [
+              "autumn"
+            ],
+            "not_flag": "gen_autumn"
+          },
+          "text": "ใบไม้แดงหมดแล้ว",
+          "next": "season_autumn"
+        },
+        {
+          "when": {
+            "season": [
+              "winter"
+            ],
+            "not_flag": "gen_winter"
+          },
+          "text": "หิมะตกแล้ว",
+          "next": "season_winter"
+        },
+        {
+          "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
+          "next": "@live"
+        },
+        {
+          "text": "ไว้คุยกันใหม่",
+          "next": "bye"
+        }
+      ]
+    },
+    "warm_offer": {
+      "lines": [
+        "บ้านปิดไว้หลายปี ชื้นจนประตูฝืดหมด ต้องสุมไฟไล่",
+        "ขอฟืนสามท่อน กับลูกสนสองลูก ลูกสนติดไฟไว ไม่ต้องเป่าให้เมื่อย"
+      ],
+      "choices": [
+        {
+          "text": "เดี๋ยวไปหามาให้",
+          "next": "warm_yes"
+        },
+        {
+          "text": "ไว้ก่อนนะ",
+          "next": "later"
+        }
+      ]
+    },
+    "warm_yes": {
+      "do": {
+        "start_quest": "gen_warm"
+      },
+      "lines": [
+        "ขอบใจ ไม่ต้องรีบ บ้านมันรอมาหลายปีแล้ว"
+      ]
+    },
+    "later": {
+      "lines": [
+        "อืม ตามสะดวก"
+      ]
+    },
+    "warm_remind": {
+      "lines": [
+        "ฟืนสาม ลูกสนสอง ถ้าฟืนชื้นไม่เอานะ"
+      ],
+      "next": "hub"
+    },
+    "warm_done": {
+      "lines": [
+        "แห้งดี เลือกเป็นนี่"
+      ],
+      "choices": [
+        {
+          "text": "เอาไปเลย",
+          "next": "warm_thanks"
+        },
+        {
+          "text": "ขอเก็บไว้ก่อน",
+          "next": "later"
+        }
+      ]
+    },
+    "warm_thanks": {
+      "do": {
+        "complete_quest": "gen_warm"
+      },
+      "lines": [
+        "คืนนี้ Mio จะได้ไม่บ่นเรื่องกลิ่นอับ เอาข้าวสารนี่ไป แบกมาจากฝั่งโน้น หนักจะแย่"
+      ],
+      "next": "hub_more"
+    },
+    "gone": {
+      "do": {
+        "set_flag": "gen_gone"
+      },
+      "lines": [
+        "เมืองหลังเขาอีกลูก เขาจ้างช่างไม้ Mio ก็ได้ไปอยู่กับคนเยอะ ๆ",
+        "ลุงสร้างบ้านให้คนอื่นไปสิบกว่าหลัง หลังไหนก็ไม่ใช่บ้านลุง"
+      ],
+      "next": "hub_more"
+    },
+    "bridge_story": {
+      "do": {
+        "set_flag": "gen_story"
+      },
+      "lines": [
+        "ลุงกับปู่ของ Haruki ช่วยกันสองคน หน้าฝนพัดไปที ก็ทำใหม่ที",
+        "ปู่เขาไม่ยอมใช้ตะปู บอกว่าไม้มันอยากขยับ ก็ให้มันขยับ",
+        "ลุงเถียงแทบตาย สุดท้ายมันก็ยังอยู่ ส่วนตะปูของลุงขึ้นสนิมไปหมดแล้ว"
+      ],
+      "next": "hub_more"
+    },
+    "why_back": {
+      "do": {
+        "set_flag": "gen_why"
+      },
+      "lines": [
+        "วันหนึ่งลุงซ่อมประตูให้เขา แล้วเขาถามว่าบ้านลุงอยู่ไหน",
+        "ลุงตอบชื่อที่นี่ออกไป ทั้งที่ไม่ได้อยู่มาหลายปี พอได้ยินตัวเองพูด ก็เก็บของเลย"
+      ],
+      "next": "hub_more"
+    },
+    "about_haruki": {
+      "lines": [
+        [
+          {
+            "when": {
+              "flag": "story_done"
+            },
+            "text": "เดี๋ยวนี้พูดเยอะขึ้นนะ เธอไปทำอะไรกับเขาเข้าล่ะ"
+          },
+          {
+            "when": {
+              "affinity": {
+                "gen": 4
+              }
+            },
+            "text": "เงียบมาตั้งแต่เด็ก วันที่ลุงไป เขาไม่พูดสักคำ แค่เอาข้าวปั้นมาให้สองก้อน ลุงยังจำรสได้อยู่"
+          },
+          {
+            "text": "นั่งบนสะพานทั้งวัน ลุงต้องตอกไม้อ้อมตัวเขา"
+          }
+        ]
+      ],
+      "next": "hub_more"
+    },
+    "bridge_ask": {
+      "do": {
+        "set_flag": "gen_bridge_asked"
+      },
+      "lines": [
+        "มาพอดี หัวสะพานฝั่งนี้ทรุดไปนิ้วหนึ่ง คนอื่นไม่รู้หรอก แต่เท้าลุงรู้",
+        "อยากหนุนหินใหม่ แล้วเหลาลิ่มเพิ่ม แต่คุกเข่าหาหินทั้งวันไม่ไหวแล้ว"
+      ],
+      "next": "bridge_offer"
+    },
+    "bridge_offer": {
+      "lines": [
+        "หินเกลี้ยงสี่ก้อน ฟืนเนื้อแน่นสามท่อน ช่วยลุงหน่อยได้ไหม"
+      ],
+      "choices": [
+        {
+          "text": "ได้เลยลุง",
+          "next": "bridge_yes"
+        },
+        {
+          "text": "ไว้ก่อนนะ",
+          "next": "later"
+        }
+      ]
+    },
+    "bridge_yes": {
+      "do": {
+        "start_quest": "gen_bridge"
+      },
+      "lines": [
+        "ดี เลือกก้อนที่วางแล้วไม่โคลงล่ะ"
+      ]
+    },
+    "bridge_remind": {
+      "lines": [
+        "หินสี่ ฟืนสาม สะพานยังไม่พังวันนี้หรอก"
+      ],
+      "next": "hub"
+    },
+    "bridge_done": {
+      "lines": [
+        "วางลงซิ... อืม ไม่โคลงสักก้อน"
+      ],
+      "choices": [
+        {
+          "text": "ให้ช่วยหนุนไหม",
+          "next": "bridge_fix"
+        },
+        {
+          "text": "ขอเก็บไว้ก่อน",
+          "next": "later"
+        }
+      ]
+    },
+    "bridge_fix": {
+      "do": {
+        "complete_quest": "gen_bridge",
+        "give_piece": "lantern",
+        "set_flag": "gen_carved"
+      },
+      "lines": [
+        "จับตรงนั้น นิ่ง ๆ ... เรียบร้อย",
+        "ใต้ไม้แผ่นนี้มีชื่อสลักอยู่ ปู่ของ Haruki กับลุง คนซ่อมต้องสลักไว้ทุกคน",
+        "เมื่อกี้ลุงสลักของเธอไปแล้ว ตัวเล็กหน่อย มือมันสั่น",
+        "นี่ โคมเก่าของลุง เอาไปตั้งไว้ตรงไหนก็ได้ที่อยากให้สว่าง"
+      ],
+      "next": "hub_more"
+    },
+    "after_meal": {
+      "do": {
+        "set_flag": "gen_after_meal"
+      },
+      "lines": [
+        "เมื่อคืนก่อนลุงกินไปสามถ้วย อย่าบอก Mio",
+        "นานแล้วที่ไม่ได้ยินเสียงคนแย่งกันพูดตอนกินข้าว"
+      ],
+      "next": "hub"
+    },
+    "greet": {
+      "lines": [
+        [
+          {
+            "when": {
+              "festival_open": "spring"
+            },
+            "text": "คืนนี้ลอยกลีบ ลุงไปยืนดูเฉย ๆ นะ ไม่ได้อยากลอย"
+          },
+          {
+            "when": {
+              "festival_open": "summer"
+            },
+            "text": "โคมเก้าดวง ลุงเหลาไม้เองทุกดวง ถ้าจมก็ไม่ใช่ความผิดลุง"
+          },
+          {
+            "when": {
+              "festival_open": "autumn"
+            },
+            "text": "คืนนี้ดูจันทร์ที่หัวสะพาน เอาของกินมา ใบไม้แดงด้วย เขาทำกันแบบนั้น"
+          },
+          {
+            "when": {
+              "festival_open": "winter"
+            },
+            "text": "คืนนี้ก่อไฟใหญ่ ฟืนอย่าเอาชื้นมา"
+          },
+          {
+            "when": {
+              "festival": "spring"
+            },
+            "text": "นาน ๆ ที อยู่ดึกหน่อยก็ได้"
+          },
+          {
+            "when": {
+              "festival": "summer"
+            },
+            "text": "นาน ๆ ที อยู่ดึกหน่อยก็ได้"
+          },
+          {
+            "when": {
+              "festival": "autumn"
+            },
+            "text": "นาน ๆ ที อยู่ดึกหน่อยก็ได้"
+          },
+          {
+            "when": {
+              "festival": "winter"
+            },
+            "text": "นาน ๆ ที อยู่ดึกหน่อยก็ได้"
+          },
+          {
+            "when": {
+              "weather": [
+                "LIGHT_RAIN"
+              ]
+            },
+            "text": "ฝนลงแบบนี้ไม้พองหมด วันนี้ไม่ได้ทำอะไรแล้ว"
+          },
+          {
+            "when": {
+              "doing": {
+                "gen": "bridge_side"
+              }
+            },
+            "text": "มาดูสะพานเหมือนกันเหรอ"
+          },
+          {
+            "when": {
+              "doing": {
+                "gen": "woodpile"
+              }
+            },
+            "text": "ช่วยเรียงไหม ไม่ช่วยก็ยืนตรงนั้นแหละ อย่าบังลม"
+          },
+          {
+            "when": {
+              "doing": {
+                "gen": "hall"
+              }
+            },
+            "text": "ศาลานี่สร้างก่อนลุงเกิดอีก ดูรอยต่อไม้สิ"
+          },
+          {
+            "when": {
+              "doing": {
+                "gen": "hearth"
+              }
+            },
+            "text": "หิวก็นั่ง ไม่ต้องรอใครชวน"
+          },
+          {
+            "when": {
+              "block": [
+                "NIGHT_EARLY",
+                "NIGHT_LATE"
+              ]
+            },
+            "text": "ดึกแล้ว ยังเดินอยู่อีก"
+          },
+          {
+            "text": "มาแล้วเรอะ"
+          }
+        ]
+      ],
+      "next": "hub"
+    },
+    "again": {
+      "lines": [
+        [
+          {
+            "when": {
+              "festival_open": "spring"
+            },
+            "text": "คืนนี้ลอยกลีบ ลุงไปยืนดูเฉย ๆ นะ ไม่ได้อยากลอย"
+          },
+          {
+            "when": {
+              "festival_open": "summer"
+            },
+            "text": "โคมเก้าดวง ลุงเหลาไม้เองทุกดวง ถ้าจมก็ไม่ใช่ความผิดลุง"
+          },
+          {
+            "when": {
+              "festival_open": "autumn"
+            },
+            "text": "คืนนี้ดูจันทร์ที่หัวสะพาน เอาของกินมา ใบไม้แดงด้วย เขาทำกันแบบนั้น"
+          },
+          {
+            "when": {
+              "festival_open": "winter"
+            },
+            "text": "คืนนี้ก่อไฟใหญ่ ฟืนอย่าเอาชื้นมา"
+          },
+          {
+            "when": {
+              "festival": "spring"
+            },
+            "text": "นาน ๆ ที อยู่ดึกหน่อยก็ได้"
+          },
+          {
+            "when": {
+              "festival": "summer"
+            },
+            "text": "นาน ๆ ที อยู่ดึกหน่อยก็ได้"
+          },
+          {
+            "when": {
+              "festival": "autumn"
+            },
+            "text": "นาน ๆ ที อยู่ดึกหน่อยก็ได้"
+          },
+          {
+            "when": {
+              "festival": "winter"
+            },
+            "text": "นาน ๆ ที อยู่ดึกหน่อยก็ได้"
+          },
+          {
+            "when": {
+              "weather": [
+                "LIGHT_RAIN"
+              ]
+            },
+            "text": "ยังไม่หยุดเลย ฝน"
+          },
+          {
+            "when": {
+              "doing": {
+                "gen": "hearth"
+              }
+            },
+            "text": "ถ้วยยังว่างอยู่นะ"
+          },
+          {
+            "text": "ว่าไง ลืมของเหรอ"
+          }
+        ]
+      ],
+      "next": "hub"
+    },
+    "gift": {
+      "do": {
+        "gift_dish": "gen"
+      },
+      "lines": [
+        [
+          {
+            "when": {
+              "gift_is": "stew"
+            },
+            "text": "ต้มรวมแบบนี้แหละ ของกินช่างไม้ ใส่อะไรลงไปก็ได้ แต่ต้องร้อน"
+          },
+          {
+            "when": {
+              "gift_is": "onigiri"
+            },
+            "text": "ข้าวปั้น... เหมือนที่ Haruki เคยเอามาให้วันนั้นเลย"
+          },
+          {
+            "when": {
+              "gift_is": "namazu_rice"
+            },
+            "text": "ข้าวหน้าปลาดุก ปู่ของ Haruki ทำเก่งที่สุดแล้ว เธอมาเป็นที่สอง"
+          },
+          {
+            "text": "ให้ลุงเหรอ ไม่ต้องเกรงใจ ลุงก็ไม่เกรงใจเหมือนกัน"
+          }
+        ],
+        [
+          {
+            "when": {
+              "gift_quality": 4
+            },
+            "text": "อร่อย ลุงไม่พูดคำนี้บ่อยนะ"
+          },
+          {
+            "when": {
+              "gift_quality": 3
+            },
+            "text": "กินได้ กินดีด้วย"
+          },
+          {
+            "text": "เค็มไปนิด แต่คนทำงานหนักต้องกินเค็ม"
+          }
+        ]
+      ],
+      "next": "hub_more"
+    },
+    "together": {
+      "lines": [
+        "ตอนนี้เหรอ ก็ได้ ขาลุงยังไหว"
+      ],
+      "choices": [
+        {
+          "when": {
+            "can_do": "gen_bridge_walk"
+          },
+          "text": "ไปดูสะพานกัน",
+          "next": "plan_gen_bridge"
+        },
+        {
+          "when": {
+            "can_do": "gen_hall"
+          },
+          "text": "ไปดูศาลาใหญ่กัน",
+          "next": "plan_gen_hall"
+        },
+        {
+          "text": "ไว้ก่อนดีกว่า",
+          "next": "bye"
+        }
+      ]
+    },
+    "plan_gen_bridge": {
+      "do": {
+        "plan": "gen_bridge_walk"
+      },
+      "lines": [
+        "ไปสิ เดี๋ยวลุงสอนฟังเสียงไม้ ไม้ดีกับไม้ผุเสียงไม่เหมือนกัน"
+      ]
+    },
+    "plan_gen_hall": {
+      "do": {
+        "plan": "gen_hall"
+      },
+      "lines": [
+        "เดินไกลหน่อยนะ ไปเจอกันหน้าศาลา จะได้ดูว่าคนสมัยก่อนเขาต่อไม้กันยังไง"
+      ]
+    },
+    "bye": {
+      "lines": [
+        [
+          {
+            "when": {
+              "block": [
+                "NIGHT_EARLY",
+                "NIGHT_LATE"
+              ]
+            },
+            "text": "เดินดูพื้นด้วยล่ะ มืดแล้ว"
+          },
+          {
+            "text": "อืม ไปเถอะ"
+          }
+        ]
+      ]
+    },
+    "season_summer": {
+      "do": {
+        "set_flag": "gen_summer"
+      },
+      "lines": [
+        "ร้อน ไม้แห้งดี งานเดินเร็ว ลุงชอบ",
+        "เชอร์รีบนต้นนั่นเก็บได้นะ รีบหน่อย นกก็คิดเหมือนกัน"
+      ],
+      "next": "hub_more"
+    },
+    "season_autumn": {
+      "do": {
+        "set_flag": "gen_autumn"
+      },
+      "lines": [
+        "ต้องอุดร่องบ้านให้หมดก่อนหิมะ ปีนี้มีสามหลัง ไม่ใช่หลังเดียวแล้ว",
+        "ใบไม้ร่วงใส่สะพานทีลื่น ลุงกวาดทุกเช้า ไม่ต้องขอบใจ"
+      ],
+      "next": "hub_more"
+    },
+    "season_winter": {
+      "do": {
+        "set_flag": "gen_winter"
+      },
+      "lines": [
+        "หลังคาเอียงเท่านั้นพอดี หิมะไหลลงเอง คนสร้างเขาคิดมาแล้ว",
+        "ถ้ามือเย็นก็ไปที่เตา อย่าทำเก่ง"
+      ],
+      "next": "hub_more"
+    },
+    "fest_autumn": {
+      "lines": [
+        "มาครบ ดี วางของตรงนี้ ใบไม้วางข้าง ๆ"
+      ],
+      "choices": [
+        {
+          "text": "จัดของวางใต้แสงจันทร์",
+          "next": "fest_autumn_go"
+        },
+        {
+          "text": "เดี๋ยวกลับมานะ",
+          "next": "fest_later"
+        }
+      ]
+    },
+    "fest_autumn_go": {
+      "lines": [
+        {
+          "who": "mio",
+          "text": "ใหญ่มาก! เหมือนจะตกลงมาในลำธารเลย"
+        },
+        {
+          "who": "gen",
+          "text": "ในเมืองก็ดวงเดียวกันนี่แหละ แต่ลุงไม่เคยเงยหน้าดู"
+        },
+        {
+          "who": "haruki",
+          "text": "ตอนเด็กฉันนึกว่าข้างบนมีคนตำข้าวอยู่จริง ๆ"
+        },
+        {
+          "who": "mio",
+          "text": "ไม่มีเหรอ"
+        },
+        {
+          "who": "haruki",
+          "text": "...มีก็ได้"
+        },
+        {
+          "who": "gen",
+          "text": "เธอเห็นเป็นรูปอะไร"
+        }
+      ],
+      "choices": [
+        {
+          "text": "กระต่ายตำข้าว",
+          "next": "fest_autumn_0"
+        },
+        {
+          "text": "ไข่ม้วน",
+          "next": "fest_autumn_1"
+        }
+      ]
+    },
+    "fest_autumn_0": {
+      "lines": [
+        {
+          "who": "haruki",
+          "text": "เห็นไหม มีอีกคนแล้ว"
+        }
+      ],
+      "next": "fest_autumn_end"
+    },
+    "fest_autumn_1": {
+      "lines": [
+        {
+          "who": "mio",
+          "text": "หิวแล้วใช่ไหม! ฉันก็เห็นเหมือนกัน"
+        }
+      ],
+      "next": "fest_autumn_end"
+    },
+    "fest_autumn_end": {
+      "do": {
+        "celebrate": "autumn"
+      },
+      "lines": [
+        {
+          "who": "gen",
+          "text": "กินได้แล้ว พระจันทร์กินไม่ได้ ลุงลองคิดมาแล้ว"
+        }
+      ]
+    },
+    "fest_wait": {
+      "lines": [
+        "รอเดี๋ยว ยังมาไม่ครบ"
+      ]
+    },
+    "fest_later": {
+      "lines": [
+        "อืม ไม่หนีไปไหน"
+      ]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "red_leaf",
+  "display_name": "Red leaf",
+  "label": "ใบไม้แดง",
+  "category": "material",
+  "stack_size": 99,
+  "base_value": 3,
+  "tags": [
+    "material"
+  ],
+  "text": "แดงทั้งใบ มีเฉพาะหน้าใบไม้ร่วง"
+}

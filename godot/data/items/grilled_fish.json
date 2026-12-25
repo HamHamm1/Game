@@ -1,0 +1,12 @@
+{
+  "id": "grilled_fish",
+  "display_name": "Grilled Fish",
+  "label": "ปลาย่าง",
+  "category": "dish",
+  "stack_size": 10,
+  "base_value": 20,
+  "tags": [
+    "dish"
+  ],
+  "text": "หนังกรอบ หอมควัน"
+}

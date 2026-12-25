@@ -1,0 +1,446 @@
+[
+  {
+    "id": "met",
+    "label": "ทำความรู้จักกับ Haruki",
+    "stat": "flag",
+    "of": "met_haruki",
+    "target": 1,
+    "reward": [
+      {
+        "item": "rice",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "supper",
+    "label": "ช่วยเตรียมมื้อเย็นให้ Haruki",
+    "stat": "quest",
+    "of": "haruki_supper",
+    "target": 1,
+    "reward": [
+      {
+        "item": "firewood",
+        "qty": 3
+      }
+    ]
+  },
+  {
+    "id": "cook1",
+    "label": "ทำอาหารจานแรก",
+    "stat": "cooked",
+    "target": 1,
+    "reward": [
+      {
+        "item": "egg",
+        "qty": 1
+      },
+      {
+        "item": "firewood",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "cook15",
+    "label": "ทำอาหาร 15 จาน",
+    "stat": "cooked",
+    "target": 15,
+    "reward": [
+      {
+        "item": "rice",
+        "qty": 3
+      }
+    ],
+    "points": {
+      "cooking": 40
+    }
+  },
+  {
+    "id": "recipes5",
+    "label": "ทำอาหารให้ได้ 5 เมนู",
+    "stat": "recipes",
+    "target": 5,
+    "reward": [
+      {
+        "item": "egg",
+        "qty": 3
+      }
+    ],
+    "points": {
+      "cooking": 40
+    }
+  },
+  {
+    "id": "perfect",
+    "label": "ทำอาหารคุณภาพสมบูรณ์แบบ",
+    "stat": "best_dish",
+    "target": 5,
+    "reward": [
+      {
+        "item": "egg",
+        "qty": 2
+      }
+    ],
+    "points": {
+      "cooking": 50
+    }
+  },
+  {
+    "id": "place1",
+    "label": "วางของชิ้นแรกในหมู่บ้าน",
+    "stat": "placed",
+    "target": 1,
+    "coins": 40
+  },
+  {
+    "id": "place10",
+    "label": "วางของ 10 ชิ้น",
+    "stat": "placed",
+    "target": 10,
+    "coins": 100
+  },
+  {
+    "id": "place30",
+    "label": "วางของ 30 ชิ้น",
+    "stat": "placed",
+    "target": 30,
+    "coins": 250
+  },
+  {
+    "id": "home8",
+    "label": "บ้านเริ่มน่าอยู่ (ความน่าอยู่ 8)",
+    "stat": "comfort",
+    "target": 8,
+    "coins": 50
+  },
+  {
+    "id": "home16",
+    "label": "บ้านอบอุ่น (ความน่าอยู่ 16)",
+    "stat": "comfort",
+    "target": 16,
+    "coins": 120
+  },
+  {
+    "id": "home24",
+    "label": "บ้านที่ใครก็อยากมา (ความน่าอยู่ 24)",
+    "stat": "comfort",
+    "target": 24,
+    "coins": 250
+  },
+  {
+    "id": "earn200",
+    "label": "ขายของได้ 200 เหรียญ",
+    "stat": "earned",
+    "target": 200,
+    "reward": [
+      {
+        "item": "egg",
+        "qty": 4
+      }
+    ]
+  },
+  {
+    "id": "forage20",
+    "label": "เก็บของจากต้นไม้ ดอกไม้ และหิน 20 ครั้ง",
+    "stat": "count",
+    "of": "foraged",
+    "target": 20,
+    "coins": 50,
+    "points": {
+      "gathering": 40
+    }
+  },
+  {
+    "id": "found3",
+    "label": "ผสมเมนูใหม่เองได้ 3 อย่าง",
+    "stat": "found",
+    "target": 3,
+    "coins": 80,
+    "points": {
+      "cooking": 40
+    }
+  },
+  {
+    "id": "eat5",
+    "label": "กินอาหารที่ทำเอง 5 ครั้ง",
+    "stat": "count",
+    "of": "eaten",
+    "target": 5,
+    "reward": [
+      {
+        "item": "firewood",
+        "qty": 5
+      }
+    ]
+  },
+  {
+    "id": "gift3",
+    "label": "เอาของกินไปฝาก 3 ครั้ง",
+    "stat": "count",
+    "of": "gifts",
+    "target": 3,
+    "reward": [
+      {
+        "item": "egg",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "errand5",
+    "label": "ช่วยงานประจำวัน 5 ครั้ง",
+    "stat": "count",
+    "of": "errands",
+    "target": 5,
+    "reward": [
+      {
+        "item": "rice",
+        "qty": 4
+      }
+    ],
+    "points": {
+      "gathering": 40
+    }
+  },
+  {
+    "id": "rod",
+    "label": "ยืมเบ็ดของ Haruki",
+    "stat": "flag",
+    "of": "has_rod",
+    "target": 1,
+    "points": {
+      "fishing": 15
+    }
+  },
+  {
+    "id": "fish10",
+    "label": "จับปลา 10 ตัว",
+    "stat": "fish",
+    "target": 10,
+    "reward": [
+      {
+        "item": "firewood",
+        "qty": 4
+      }
+    ],
+    "points": {
+      "fishing": 40
+    }
+  },
+  {
+    "id": "species3",
+    "label": "จับปลาให้ได้ 3 ชนิด",
+    "stat": "species",
+    "target": 3,
+    "reward": [
+      {
+        "item": "rice",
+        "qty": 3
+      }
+    ],
+    "points": {
+      "fishing": 40
+    }
+  },
+  {
+    "id": "big_masu",
+    "label": "จับปลามาสึยาว 42 ซม. ขึ้นไป",
+    "stat": "longest",
+    "of": "masu",
+    "target": 42,
+    "reward": [
+      {
+        "item": "egg",
+        "qty": 3
+      }
+    ],
+    "points": {
+      "fishing": 60
+    }
+  },
+  {
+    "id": "koi",
+    "label": "เจอเงาใหญ่ใต้สะพาน",
+    "stat": "flag",
+    "of": "caught_old_koi",
+    "target": 1,
+    "reward": [
+      {
+        "item": "egg",
+        "qty": 2
+      }
+    ],
+    "points": {
+      "fishing": 60
+    }
+  },
+  {
+    "id": "dinner",
+    "label": "กินมื้อเย็นริมลำธารด้วยกัน",
+    "stat": "flag",
+    "of": "dinner_done",
+    "target": 1,
+    "reward": [
+      {
+        "item": "egg",
+        "qty": 3
+      },
+      {
+        "item": "rice",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "bag",
+    "label": "เรื่องกระเป๋าหลังประตูของ Haruki",
+    "stat": "flag",
+    "of": "bag_done",
+    "target": 1,
+    "coins": 100
+  },
+  {
+    "id": "together5",
+    "label": "ทำอะไรด้วยกันกับ Haruki 5 ครั้ง",
+    "stat": "count",
+    "of": "together",
+    "target": 5,
+    "coins": 80
+  },
+  {
+    "id": "last",
+    "label": "ลอยกลีบซากุระกับ Haruki",
+    "stat": "flag",
+    "of": "story_done",
+    "target": 1,
+    "coins": 200
+  },
+  {
+    "id": "koi_name",
+    "label": "ตั้งชื่อให้ปลาคาร์ปใต้สะพาน",
+    "stat": "flag",
+    "of": "koi_named",
+    "target": 1,
+    "coins": 60
+  },
+  {
+    "id": "koi7",
+    "label": "โปรยข้าวให้ปลาคาร์ป 7 วัน",
+    "stat": "count",
+    "of": "koi",
+    "target": 7,
+    "coins": 120,
+    "points": {
+      "fishing": 40
+    }
+  },
+  {
+    "id": "friend",
+    "label": "เป็นเพื่อนสนิทกับ Haruki",
+    "stat": "affinity",
+    "of": "haruki",
+    "target": 8,
+    "reward": [
+      {
+        "item": "ayu",
+        "qty": 2
+      },
+      {
+        "item": "masu",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "chef",
+    "label": "ทำอาหารถึงระดับ 8",
+    "stat": "skill",
+    "of": "cooking",
+    "target": 8,
+    "reward": [
+      {
+        "item": "egg",
+        "qty": 5
+      }
+    ]
+  },
+  {
+    "id": "angler",
+    "label": "ตกปลาถึงระดับ 8",
+    "stat": "skill",
+    "of": "fishing",
+    "target": 8,
+    "reward": [
+      {
+        "item": "masu",
+        "qty": 3
+      }
+    ]
+  },
+  {
+    "id": "met_gen",
+    "label": "ทำความรู้จักกับ Gen",
+    "stat": "flag",
+    "of": "met_gen",
+    "target": 1,
+    "reward": [
+      {
+        "item": "firewood",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "met_mio",
+    "label": "ทำความรู้จักกับ Mio",
+    "stat": "flag",
+    "of": "met_mio",
+    "target": 1,
+    "reward": [
+      {
+        "item": "rice",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "gen5",
+    "label": "สนิทกับ Gen ระดับ 5",
+    "stat": "affinity",
+    "of": "gen",
+    "target": 5,
+    "coins": 60
+  },
+  {
+    "id": "mio5",
+    "label": "สนิทกับ Mio ระดับ 5",
+    "stat": "affinity",
+    "of": "mio",
+    "target": 5,
+    "coins": 60
+  },
+  {
+    "id": "meal",
+    "label": "กินข้าวด้วยกันทั้งหมู่บ้าน",
+    "stat": "quest",
+    "of": "village_meal",
+    "target": 1,
+    "coins": 120
+  },
+  {
+    "id": "festival",
+    "label": "ร่วมเทศกาลกับทุกคน",
+    "stat": "count",
+    "of": "festivals",
+    "target": 1,
+    "coins": 60
+  },
+  {
+    "id": "festivals",
+    "label": "ร่วมเทศกาลครบสี่ฤดู",
+    "stat": "festivals",
+    "target": 4,
+    "coins": 200
+  }
+]

@@ -1,0 +1,2770 @@
+{
+  "id": "haruki",
+  "entries": [
+    {
+      "when": {
+        "not_flag": "met_haruki"
+      },
+      "node": "first_meet"
+    },
+    {
+      "when": {
+        "festival_ready": "spring",
+        "minute_between": [
+          1110,
+          1350
+        ],
+        "doing": {
+          "haruki": "river",
+          "gen": "river",
+          "mio": "river"
+        }
+      },
+      "node": "fest_spring"
+    },
+    {
+      "when": {
+        "festival_ready": "spring",
+        "minute_between": [
+          1110,
+          1350
+        ]
+      },
+      "node": "fest_wait"
+    },
+    {
+      "when": {
+        "festival_ready": "winter",
+        "minute_between": [
+          1110,
+          1350
+        ],
+        "doing": {
+          "haruki": "hearth",
+          "gen": "hearth",
+          "mio": "hearth"
+        }
+      },
+      "node": "fest_winter"
+    },
+    {
+      "when": {
+        "festival_ready": "winter",
+        "minute_between": [
+          1110,
+          1350
+        ]
+      },
+      "node": "fest_wait"
+    },
+    {
+      "when": {
+        "quest": {
+          "haruki_supper": "active"
+        },
+        "quest_ready": "haruki_supper"
+      },
+      "node": "turn_in"
+    },
+    {
+      "when": {
+        "quest": {
+          "haruki_supper": "active"
+        }
+      },
+      "node": "remind"
+    },
+    {
+      "when": {
+        "quest": {
+          "river_dinner": "active"
+        },
+        "quest_ready": "river_dinner",
+        "minute_between": [
+          1010,
+          1350
+        ],
+        "doing": {
+          "haruki": "river"
+        }
+      },
+      "node": "dinner"
+    },
+    {
+      "when": {
+        "quest": {
+          "river_dinner": "active"
+        },
+        "quest_ready": "river_dinner",
+        "minute_between": [
+          1010,
+          1350
+        ],
+        "doing": {
+          "haruki": "porch"
+        }
+      },
+      "node": "dinner"
+    },
+    {
+      "when": {
+        "quest_ready": "last_night",
+        "minute_between": [
+          1110,
+          1350
+        ],
+        "doing": {
+          "haruki": "river"
+        }
+      },
+      "node": "last_scene"
+    },
+    {
+      "when": {
+        "quest_ready": "last_night",
+        "minute_between": [
+          1110,
+          1350
+        ],
+        "doing": {
+          "haruki": "porch"
+        }
+      },
+      "node": "last_scene"
+    },
+    {
+      "when": {
+        "flag": "koi_told",
+        "not_flag": "koi_named",
+        "quest_ready": "koi_rice",
+        "doing": {
+          "haruki": "deck"
+        }
+      },
+      "node": "koi_rise"
+    },
+    {
+      "when": {
+        "flag": "koi_told",
+        "not_flag": "koi_named",
+        "quest": {
+          "koi_rice": "none"
+        },
+        "doing": {
+          "haruki": "deck"
+        }
+      },
+      "node": "koi_bridge"
+    },
+    {
+      "when": {
+        "trip": {
+          "haruki": "back"
+        },
+        "not_flag": "bag_done"
+      },
+      "node": "trip_back"
+    },
+    {
+      "when": {
+        "quest_ready": "bag_stay"
+      },
+      "node": "stay_give"
+    },
+    {
+      "when": {
+        "quest_ready": "bag_go"
+      },
+      "node": "go_give"
+    },
+    {
+      "when": {
+        "quest_ready": "bag_together",
+        "minute_between": [
+          340,
+          640
+        ],
+        "doing": {
+          "haruki": "porch"
+        }
+      },
+      "node": "dawn"
+    },
+    {
+      "when": {
+        "quest_ready": "bag_together",
+        "minute_between": [
+          340,
+          640
+        ],
+        "doing": {
+          "haruki": "bridge"
+        }
+      },
+      "node": "dawn"
+    },
+    {
+      "when": {
+        "quest": {
+          "haruki_supper": "done",
+          "river_dinner": "none"
+        },
+        "affinity": {
+          "haruki": 3
+        },
+        "not_flag": "dinner_asked"
+      },
+      "node": "invite"
+    },
+    {
+      "when": {
+        "flag": "dinner_done",
+        "not_flag": "dinner_after"
+      },
+      "node": "after_dinner"
+    },
+    {
+      "when": {
+        "flag": "dinner_after",
+        "not_flag": "bag_asked",
+        "affinity": {
+          "haruki": 8
+        },
+        "quest": {
+          "bag_stay": "none",
+          "bag_go": "none",
+          "bag_together": "none"
+        }
+      },
+      "node": "bag"
+    },
+    {
+      "when": {
+        "flag": "story_done",
+        "not_flag": "last_after"
+      },
+      "node": "last_after"
+    },
+    {
+      "when": {
+        "flag": "bag_done",
+        "not_flag": "last_asked",
+        "affinity": {
+          "haruki": 14
+        },
+        "quest": {
+          "last_night": "none"
+        }
+      },
+      "node": "last"
+    },
+    {
+      "when": {
+        "placed": 12,
+        "not_flag": "decor_many"
+      },
+      "node": "decor_many"
+    },
+    {
+      "when": {
+        "placed": 2,
+        "not_flag": "decor_seen"
+      },
+      "node": "decor_seen"
+    },
+    {
+      "when": {
+        "flag": "caught_old_koi",
+        "not_flag": "koi_told"
+      },
+      "node": "koi"
+    },
+    {
+      "when": {
+        "doing": {
+          "haruki": "visit"
+        },
+        "not_flag": "seen_room_haruki"
+      },
+      "node": "at_home"
+    },
+    {
+      "when": {
+        "doing": {
+          "haruki": "visit"
+        }
+      },
+      "node": "at_home_again"
+    },
+    {
+      "when": {
+        "quest": {
+          "daily": "active"
+        },
+        "quest_ready": "daily"
+      },
+      "node": "daily_turn_in"
+    },
+    {
+      "when": {
+        "quest": {
+          "daily": "active"
+        }
+      },
+      "node": "daily_remind"
+    },
+    {
+      "when": {
+        "talked_today": "haruki"
+      },
+      "node": "again"
+    },
+    {
+      "node": "greet"
+    }
+  ],
+  "nodes": {
+    "first_meet": {
+      "do": {
+        "set_flag": "met_haruki"
+      },
+      "lines": [
+        "อ้าว คนแปลกหน้านี่นา ไม่ค่อยมีใครข้ามสะพานมาถึงนี่หรอก",
+        [
+          {
+            "when": {
+              "weather": [
+                "LIGHT_RAIN"
+              ]
+            },
+            "text": "ฝนก็ตกอยู่ด้วย เปียกหมดแล้วสิ ฉันชื่อ Haruki อยู่ที่นี่มาตั้งแต่เกิด"
+          },
+          {
+            "when": {
+              "block": [
+                "NIGHT_EARLY",
+                "NIGHT_LATE"
+              ]
+            },
+            "text": "มาเอาป่านนี้ มืดหมดแล้ว ฉันชื่อ Haruki อยู่ที่นี่มาตั้งแต่เกิด"
+          },
+          {
+            "text": "ฉันชื่อ Haruki อยู่ที่นี่มาตั้งแต่เกิด"
+          }
+        ],
+        "เดินดูได้ตามสบายนะ มีอะไรก็ถามฉันได้"
+      ],
+      "next": "hub"
+    },
+    "greet": {
+      "lines": [
+        [
+          {
+            "when": {
+              "festival_open": "spring"
+            },
+            "text": "คืนนี้ลอยกลีบกันนะ หลังหกโมงครึ่ง ฉันไม่ต้องลอยคนเดียวแล้ว"
+          },
+          {
+            "when": {
+              "festival_open": "summer"
+            },
+            "text": "คืนนี้ลอยโคม Mio ตื่นมาพูดเรื่องนี้ตั้งแต่ไก่ยังไม่ขัน"
+          },
+          {
+            "when": {
+              "festival_open": "autumn"
+            },
+            "text": "คืนนี้พระจันทร์เต็มดวง ลุงจะไม่ยอมให้ใครนอนก่อนแน่"
+          },
+          {
+            "when": {
+              "festival_open": "winter"
+            },
+            "text": "คืนนี้ก่อไฟส่งท้ายปี เอาฟืนมาคนละหน่อย แล้วก็เรื่องที่อยากทิ้งไว้ปีนี้"
+          },
+          {
+            "when": {
+              "festival": "spring"
+            },
+            "text": "ยังไม่ต้องรีบกลับหรอก คืนนี้อยู่กันครบ"
+          },
+          {
+            "when": {
+              "festival": "summer"
+            },
+            "text": "ยังไม่ต้องรีบกลับหรอก คืนนี้อยู่กันครบ"
+          },
+          {
+            "when": {
+              "festival": "autumn"
+            },
+            "text": "ยังไม่ต้องรีบกลับหรอก คืนนี้อยู่กันครบ"
+          },
+          {
+            "when": {
+              "festival": "winter"
+            },
+            "text": "ยังไม่ต้องรีบกลับหรอก คืนนี้อยู่กันครบ"
+          },
+          {
+            "when": {
+              "doing": {
+                "haruki": "porch"
+              },
+              "weather": [
+                "LIGHT_RAIN"
+              ]
+            },
+            "text": "ขึ้นมาหลบใต้ชายคาก่อนสิ ฝนแบบนี้เดี๋ยวก็ไม่สบาย"
+          },
+          {
+            "when": {
+              "doing": {
+                "haruki": "porch"
+              }
+            },
+            "text": "ฉันชอบมายืนดูหมู่บ้านตอนมืดจากตรงนี้ เห็นโคมติดทีละดวง"
+          },
+          {
+            "when": {
+              "doing": {
+                "haruki": "river"
+              }
+            },
+            "text": "มาฟังเสียงน้ำเหมือนกันเหรอ บ่าย ๆ ฉันอยู่ตรงนี้แทบทุกวัน"
+          },
+          {
+            "when": {
+              "doing": {
+                "haruki": "hearth"
+              }
+            },
+            "text": "มาได้จังหวะเลย ฉันกำลังจะก่อไฟทำมื้อเย็น"
+          },
+          {
+            "when": {
+              "doing": {
+                "haruki": "rack"
+              }
+            },
+            "text": "มาดูของที่ตากไว้น่ะ แดดดีแบบนี้แห้งเร็ว"
+          },
+          {
+            "when": {
+              "doing": {
+                "haruki": "bridge"
+              }
+            },
+            "text": "เย็นแล้วลมริมสะพานกำลังดี มายืนด้วยกันสิ"
+          },
+          {
+            "when": {
+              "weather": [
+                "LIGHT_RAIN"
+              ]
+            },
+            "text": "ฝนลงแล้ว ข้าวของที่ตากไว้คงชื้นหมด มาหลบฝนก่อนไหม"
+          },
+          {
+            "when": {
+              "weather": [
+                "MIST"
+              ]
+            },
+            "text": "หมอกลงหนาเลย เดินใกล้ลำธารก็ระวังหน่อยนะ"
+          },
+          {
+            "when": {
+              "block": [
+                "MORNING"
+              ]
+            },
+            "text": "อรุณสวัสดิ์ วันนี้ตื่นเช้าดีนี่"
+          },
+          {
+            "when": {
+              "block": [
+                "AFTERNOON"
+              ]
+            },
+            "text": "มาแล้วเหรอ บ่ายแบบนี้เดินใต้ร่มซากุระสบายกว่านะ"
+          },
+          {
+            "when": {
+              "block": [
+                "EVENING"
+              ]
+            },
+            "text": "เย็นแล้ว อีกเดี๋ยวก็มืด เดินเล่นอยู่เหรอ"
+          },
+          {
+            "text": "ดึกแล้วยังไม่นอนอีกเหรอ ฉันก็นอนไม่หลับเหมือนกัน"
+          }
+        ]
+      ],
+      "next": "hub"
+    },
+    "again": {
+      "lines": [
+        [
+          {
+            "when": {
+              "festival_open": "spring"
+            },
+            "text": "คืนนี้ลอยกลีบกันนะ หลังหกโมงครึ่ง ฉันไม่ต้องลอยคนเดียวแล้ว"
+          },
+          {
+            "when": {
+              "festival_open": "summer"
+            },
+            "text": "คืนนี้ลอยโคม Mio ตื่นมาพูดเรื่องนี้ตั้งแต่ไก่ยังไม่ขัน"
+          },
+          {
+            "when": {
+              "festival_open": "autumn"
+            },
+            "text": "คืนนี้พระจันทร์เต็มดวง ลุงจะไม่ยอมให้ใครนอนก่อนแน่"
+          },
+          {
+            "when": {
+              "festival_open": "winter"
+            },
+            "text": "คืนนี้ก่อไฟส่งท้ายปี เอาฟืนมาคนละหน่อย แล้วก็เรื่องที่อยากทิ้งไว้ปีนี้"
+          },
+          {
+            "when": {
+              "festival": "spring"
+            },
+            "text": "ยังไม่ต้องรีบกลับหรอก คืนนี้อยู่กันครบ"
+          },
+          {
+            "when": {
+              "festival": "summer"
+            },
+            "text": "ยังไม่ต้องรีบกลับหรอก คืนนี้อยู่กันครบ"
+          },
+          {
+            "when": {
+              "festival": "autumn"
+            },
+            "text": "ยังไม่ต้องรีบกลับหรอก คืนนี้อยู่กันครบ"
+          },
+          {
+            "when": {
+              "festival": "winter"
+            },
+            "text": "ยังไม่ต้องรีบกลับหรอก คืนนี้อยู่กันครบ"
+          },
+          {
+            "when": {
+              "doing": {
+                "haruki": "porch"
+              }
+            },
+            "text": "ยังมีที่ว่างนะ มายืนด้วยกันก็ได้"
+          },
+          {
+            "when": {
+              "doing": {
+                "haruki": "river"
+              }
+            },
+            "text": "น้ำใสดีนะวันนี้ เห็นปลาด้วย"
+          },
+          {
+            "when": {
+              "doing": {
+                "haruki": "hearth"
+              }
+            },
+            "text": "ไฟกำลังดีเลย จะใช้เตาก็ใช้ได้นะ"
+          },
+          {
+            "when": {
+              "doing": {
+                "haruki": "bridge"
+              }
+            },
+            "text": "ยังไม่กลับอีกเหรอ ฉันก็ยังไม่อยากกลับเหมือนกัน"
+          },
+          {
+            "when": {
+              "weather": [
+                "LIGHT_RAIN"
+              ]
+            },
+            "text": "ยังเดินตากฝนอยู่อีกเหรอ"
+          },
+          {
+            "when": {
+              "block": [
+                "NIGHT_EARLY",
+                "NIGHT_LATE"
+              ]
+            },
+            "text": "กลับมาแล้วเหรอ มืดแล้วเดินดี ๆ ล่ะ"
+          },
+          {
+            "text": "อ้าว เจอกันอีกแล้ว มีอะไรหรือเปล่า"
+          }
+        ]
+      ],
+      "next": "hub"
+    },
+    "hub": {
+      "lines": [
+        [
+          {
+            "when": {
+              "quest": {
+                "river_dinner": "active"
+              }
+            },
+            "text": "อย่าลืมนะ เย็นนี้ริมลำธาร อาหารสองจาน"
+          },
+          {
+            "when": {
+              "flag": "koi_told",
+              "minute_between": [
+                300,
+                600
+              ]
+            },
+            "text": "เช้านี้ฉันเห็นเงามันด้วยนะ ใต้สะพานนั่นแหละ"
+          },
+          {
+            "when": {
+              "flag": "said_together"
+            },
+            "text": "ฉันยังหากระเป๋าใบใหญ่อยู่นะ เผื่อเธอลืม"
+          },
+          {
+            "when": {
+              "flag": "said_go"
+            },
+            "text": "ช่วงนี้ฉันนึกถึงที่ไกล ๆ บ่อยขึ้น เพราะเธอเลย"
+          },
+          {
+            "when": {
+              "flag": "said_stay"
+            },
+            "text": "ดีนะที่ยังอยู่ที่นี่กันทั้งคู่"
+          },
+          {
+            "when": {
+              "affinity": {
+                "haruki": 4
+              }
+            },
+            "text": "มีเธอแวะมาคุยทุกวันแบบนี้ก็ดีนะ"
+          },
+          {
+            "when": {
+              "quest": {
+                "haruki_supper": "done"
+              }
+            },
+            "text": "ปลาที่เธอหามาให้คราวก่อนอร่อยมากเลย"
+          },
+          {
+            "text": "ว่าแต่ มีอะไรอยากคุยไหม"
+          }
+        ]
+      ],
+      "choices": [
+        {
+          "when": {
+            "flag": "last_asked",
+            "quest": {
+              "last_night": "none"
+            }
+          },
+          "text": "เรื่องคืนลอยกลีบซากุระ",
+          "next": "last_ask"
+        },
+        {
+          "when": {
+            "flag": "bag_asked",
+            "quest": {
+              "bag_stay": "none",
+              "bag_go": "none",
+              "bag_together": "none"
+            }
+          },
+          "text": "เรื่องกระเป๋าใบนั้น",
+          "next": "bag_ask"
+        },
+        {
+          "when": {
+            "flag": "dinner_asked",
+            "quest": {
+              "river_dinner": "none"
+            }
+          },
+          "text": "เรื่องมื้อเย็นที่ชวนไว้",
+          "next": "invite"
+        },
+        {
+          "when": {
+            "quest": {
+              "haruki_supper": "none"
+            }
+          },
+          "text": "มีอะไรให้ช่วยไหม",
+          "next": "offer"
+        },
+        {
+          "when": {
+            "quest": {
+              "haruki_supper": "done",
+              "daily": "none"
+            }
+          },
+          "text": "วันนี้มีอะไรให้ช่วยไหม",
+          "next": "daily_offer"
+        },
+        {
+          "when": {
+            "quest": {
+              "haruki_supper": "done"
+            },
+            "not_flag": "has_rod"
+          },
+          "text": "ในลำธารมีปลาไหม",
+          "next": "rod"
+        },
+        {
+          "when": {
+            "affinity_below": {
+              "haruki": 2
+            }
+          },
+          "text": "เล่าเรื่องหมู่บ้านหน่อย",
+          "next": "village"
+        },
+        {
+          "when": {
+            "affinity": {
+              "haruki": 2
+            }
+          },
+          "text": "เล่าเรื่องของเธอบ้างสิ",
+          "next": "story"
+        },
+        {
+          "text": "อากาศวันนี้เป็นไงบ้าง",
+          "next": "weather",
+          "when": {
+            "not_can_gift": "haruki"
+          }
+        },
+        {
+          "when": {
+            "can_gift": "haruki"
+          },
+          "text": "ทำของกินมาฝาก",
+          "next": "gift"
+        },
+        {
+          "when": {
+            "can_do": "plan:haruki"
+          },
+          "text": "ไปทำอะไรด้วยกันไหม",
+          "next": "together"
+        },
+        {
+          "when": {
+            "quest": {
+              "haruki_supper": "done"
+            },
+            "not_flag": "two_told"
+          },
+          "text": "สองคนที่เพิ่งข้ามสะพานมาเป็นใครเหรอ",
+          "next": "two_back"
+        },
+        {
+          "when": {
+            "flag": "two_told",
+            "affinity": {
+              "haruki": 3
+            },
+            "not_flag": "two_gladly"
+          },
+          "text": "ดีใจไหมที่ลุง Gen กับ Mio กลับมา",
+          "next": "two_glad"
+        },
+        {
+          "when": {
+            "season": [
+              "summer"
+            ],
+            "not_flag": "haruki_summer"
+          },
+          "text": "เข้าหน้าร้อนแล้วนะ",
+          "next": "season_summer"
+        },
+        {
+          "when": {
+            "season": [
+              "autumn"
+            ],
+            "not_flag": "haruki_autumn"
+          },
+          "text": "ใบไม้แดงหมดแล้ว",
+          "next": "season_autumn"
+        },
+        {
+          "when": {
+            "season": [
+              "winter"
+            ],
+            "not_flag": "haruki_winter"
+          },
+          "text": "หิมะตกแล้ว",
+          "next": "season_winter"
+        },
+        {
+          "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
+          "next": "@live"
+        },
+        {
+          "text": "ไว้คุยกันใหม่",
+          "next": "bye"
+        }
+      ]
+    },
+    "village": {
+      "lines": [
+        "หมู่บ้านเล็กนิดเดียว เดินไม่นานก็ทั่ว มีลำธาร มีสะพานไม้ แล้วก็ต้นซากุระ",
+        "ทุกบ้านแบ่งกันกินแบ่งกันใช้ ของที่ตากไว้กับของในโรงเก็บของก็เป็นของส่วนรวม"
+      ],
+      "next": "hub_more"
+    },
+    "weather": {
+      "lines": [
+        [
+          {
+            "when": {
+              "weather": [
+                "SNOW"
+              ]
+            },
+            "text": "หิมะโปรยแบบนี้ รอยเท้าเมื่อกี้หายไปแล้ว เหมือนไม่มีใครเดินผ่านเลย"
+          },
+          {
+            "when": {
+              "weather": [
+                "LIGHT_RAIN"
+              ]
+            },
+            "text": "ฝนแบบนี้ลำธารคงเสียงดังขึ้น ฉันชอบฟังนะ"
+          },
+          {
+            "when": {
+              "weather": [
+                "MIST"
+              ]
+            },
+            "text": "หมอกแบบนี้มองไปทางไหนก็เงียบ เหมือนเหลือเราอยู่แค่สองคน"
+          },
+          {
+            "when": {
+              "weather": [
+                "OVERCAST"
+              ]
+            },
+            "text": "ฟ้าครึ้ม ๆ แบบนี้ฝนอาจจะมาก็ได้"
+          },
+          {
+            "text": "ฟ้าเปิดดี เหมาะจะตากของ"
+          }
+        ]
+      ],
+      "next": "hub_more"
+    },
+    "hub_more": {
+      "lines": [
+        "อยากรู้อะไรอีกไหม"
+      ],
+      "choices": [
+        {
+          "when": {
+            "flag": "last_asked",
+            "quest": {
+              "last_night": "none"
+            }
+          },
+          "text": "เรื่องคืนลอยกลีบซากุระ",
+          "next": "last_ask"
+        },
+        {
+          "when": {
+            "flag": "bag_asked",
+            "quest": {
+              "bag_stay": "none",
+              "bag_go": "none",
+              "bag_together": "none"
+            }
+          },
+          "text": "เรื่องกระเป๋าใบนั้น",
+          "next": "bag_ask"
+        },
+        {
+          "when": {
+            "flag": "dinner_asked",
+            "quest": {
+              "river_dinner": "none"
+            }
+          },
+          "text": "เรื่องมื้อเย็นที่ชวนไว้",
+          "next": "invite"
+        },
+        {
+          "when": {
+            "quest": {
+              "haruki_supper": "none"
+            }
+          },
+          "text": "มีอะไรให้ช่วยไหม",
+          "next": "offer"
+        },
+        {
+          "when": {
+            "quest": {
+              "haruki_supper": "done",
+              "daily": "none"
+            }
+          },
+          "text": "วันนี้มีอะไรให้ช่วยไหม",
+          "next": "daily_offer"
+        },
+        {
+          "when": {
+            "quest": {
+              "haruki_supper": "done"
+            },
+            "not_flag": "has_rod"
+          },
+          "text": "ในลำธารมีปลาไหม",
+          "next": "rod"
+        },
+        {
+          "when": {
+            "affinity_below": {
+              "haruki": 2
+            }
+          },
+          "text": "เล่าเรื่องหมู่บ้านหน่อย",
+          "next": "village"
+        },
+        {
+          "when": {
+            "affinity": {
+              "haruki": 2
+            }
+          },
+          "text": "เล่าเรื่องของเธอบ้างสิ",
+          "next": "story"
+        },
+        {
+          "text": "อากาศวันนี้เป็นไงบ้าง",
+          "next": "weather",
+          "when": {
+            "not_can_gift": "haruki"
+          }
+        },
+        {
+          "when": {
+            "can_gift": "haruki"
+          },
+          "text": "ทำของกินมาฝาก",
+          "next": "gift"
+        },
+        {
+          "when": {
+            "can_do": "plan:haruki"
+          },
+          "text": "ไปทำอะไรด้วยกันไหม",
+          "next": "together"
+        },
+        {
+          "when": {
+            "quest": {
+              "haruki_supper": "done"
+            },
+            "not_flag": "two_told"
+          },
+          "text": "สองคนที่เพิ่งข้ามสะพานมาเป็นใครเหรอ",
+          "next": "two_back"
+        },
+        {
+          "when": {
+            "flag": "two_told",
+            "affinity": {
+              "haruki": 3
+            },
+            "not_flag": "two_gladly"
+          },
+          "text": "ดีใจไหมที่ลุง Gen กับ Mio กลับมา",
+          "next": "two_glad"
+        },
+        {
+          "when": {
+            "season": [
+              "summer"
+            ],
+            "not_flag": "haruki_summer"
+          },
+          "text": "เข้าหน้าร้อนแล้วนะ",
+          "next": "season_summer"
+        },
+        {
+          "when": {
+            "season": [
+              "autumn"
+            ],
+            "not_flag": "haruki_autumn"
+          },
+          "text": "ใบไม้แดงหมดแล้ว",
+          "next": "season_autumn"
+        },
+        {
+          "when": {
+            "season": [
+              "winter"
+            ],
+            "not_flag": "haruki_winter"
+          },
+          "text": "หิมะตกแล้ว",
+          "next": "season_winter"
+        },
+        {
+          "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
+          "next": "@live"
+        },
+        {
+          "text": "ไว้คุยกันใหม่",
+          "next": "bye"
+        }
+      ]
+    },
+    "offer": {
+      "lines": [
+        "จริงเหรอ พอดีเลย ฉันกำลังจะทำมื้อเย็น แต่ยังขาดของอยู่",
+        "ช่วยหยิบปลาตากแห้งสองตัวจากราวตากของ กับข้าวสารหนึ่งถุงจากโรงเก็บของให้หน่อยได้ไหม"
+      ],
+      "choices": [
+        {
+          "text": "ได้เลย เดี๋ยวไปหยิบมาให้",
+          "next": "accept"
+        },
+        {
+          "text": "ตอนนี้ยังไม่สะดวก",
+          "next": "decline"
+        }
+      ]
+    },
+    "accept": {
+      "do": {
+        "start_quest": "haruki_supper"
+      },
+      "lines": [
+        "ขอบใจนะ ราวตากของเป็นโครงไม้ มีอยู่หลายจุดในหมู่บ้าน ส่วนโรงเก็บของเป็นหลังเล็กมุงกระเบื้อง",
+        "ถ้าหิว ใช้เตาดินหน้าบ้านกลางได้เลยนะ ฉันก็ใช้ประจำ"
+      ]
+    },
+    "decline": {
+      "lines": [
+        "ไม่เป็นไร ไว้ว่างเมื่อไหร่ค่อยมาบอกฉันก็ได้"
+      ]
+    },
+    "remind": {
+      "lines": [
+        "ปลาตากแห้งสองตัวจากราวตากของ กับข้าวสารหนึ่งถุงจากโรงเก็บของนะ ไม่ต้องรีบหรอก"
+      ],
+      "choices": [
+        {
+          "text": "กำลังหาอยู่",
+          "next": "bye"
+        },
+        {
+          "text": "เล่าเรื่องหมู่บ้านหน่อย",
+          "next": "village"
+        }
+      ]
+    },
+    "turn_in": {
+      "lines": [
+        "โอ้ ได้ของมาครบเลยนี่"
+      ],
+      "choices": [
+        {
+          "text": "เอาไปเลย",
+          "next": "thanks"
+        },
+        {
+          "text": "ขอเก็บไว้ก่อน",
+          "next": "bye"
+        }
+      ]
+    },
+    "thanks": {
+      "do": {
+        "complete_quest": "haruki_supper"
+      },
+      "lines": [
+        "ขอบใจมาก มื้อนี้ได้กินของดีแล้ว",
+        "เอาไข่สองฟองนี้ไปนะ ถือว่าตอบแทนกัน"
+      ]
+    },
+    "bye": {
+      "lines": [
+        [
+          {
+            "when": {
+              "block": [
+                "NIGHT_EARLY",
+                "NIGHT_LATE"
+              ]
+            },
+            "text": "อืม เดินกลับดี ๆ ล่ะ"
+          },
+          {
+            "text": "ได้เลย แล้วเจอกัน"
+          }
+        ]
+      ]
+    },
+    "daily_offer": {
+      "lines": [
+        [
+          {
+            "when": {
+              "daily_is": "daily_firewood"
+            },
+            "text": "ฟืนที่บ้านใกล้หมดแล้ว ช่วยหยิบมาให้สักสามท่อนได้ไหม ชั้นฟืนมีอยู่หลายจุด"
+          },
+          {
+            "when": {
+              "daily_is": "daily_onigiri"
+            },
+            "text": "วันนี้อยากปั้นข้าวไว้กินตอนเดินเล่น ช่วยหยิบข้าวสารสองถุงจากโรงเก็บของให้หน่อยได้ไหม"
+          },
+          {
+            "text": "ว่าจะรมควันปลาเก็บไว้ ขอปลาตากแห้งหนึ่งตัวกับฟืนสองท่อนได้ไหม"
+          }
+        ]
+      ],
+      "choices": [
+        {
+          "text": "ได้เลย",
+          "next": "daily_accept"
+        },
+        {
+          "text": "วันนี้ขอผ่านก่อน",
+          "next": "decline"
+        }
+      ]
+    },
+    "daily_accept": {
+      "do": {
+        "start_quest": "daily"
+      },
+      "lines": [
+        "ขอบใจนะ ฉันเดินอยู่แถวนี้แหละ ได้ครบแล้วค่อยมาหา"
+      ]
+    },
+    "daily_remind": {
+      "lines": [
+        [
+          {
+            "when": {
+              "daily_is": "daily_firewood"
+            },
+            "text": "ฟืนสามท่อนนะ ดูตามชั้นฟืนข้างบ้าน"
+          },
+          {
+            "when": {
+              "daily_is": "daily_onigiri"
+            },
+            "text": "ข้าวสารสองถุงจากโรงเก็บของนะ"
+          },
+          {
+            "text": "ปลาตากแห้งหนึ่งตัวกับฟืนสองท่อนนะ"
+          }
+        ]
+      ],
+      "choices": [
+        {
+          "text": "กำลังหาอยู่",
+          "next": "bye"
+        },
+        {
+          "text": "คุยเรื่องอื่นก่อน",
+          "next": "hub_more"
+        }
+      ]
+    },
+    "daily_turn_in": {
+      "lines": [
+        "ได้มาครบแล้วเหรอ ไวจัง"
+      ],
+      "choices": [
+        {
+          "text": "เอาไปเลย",
+          "next": "daily_thanks"
+        },
+        {
+          "text": "ขอเก็บไว้ก่อน",
+          "next": "bye"
+        }
+      ]
+    },
+    "daily_thanks": {
+      "do": {
+        "complete_quest": "daily"
+      },
+      "lines": [
+        "ขอบใจมาก รับไข่ไปด้วยนะ",
+        [
+          {
+            "when": {
+              "affinity": {
+                "haruki": 4
+              }
+            },
+            "text": "พรุ่งนี้มาอีกนะ ฉันจะรอ"
+          },
+          {
+            "text": "พรุ่งนี้ถ้าว่างก็แวะมาอีกสิ"
+          }
+        ]
+      ]
+    },
+    "story": {
+      "lines": [
+        [
+          {
+            "when": {
+              "flag": "story_done"
+            },
+            "text": "เมื่อก่อนฉันนับวันที่อยู่ที่นี่ว่าเป็นวันที่ยังไม่ได้ไปไหน"
+          },
+          {
+            "when": {
+              "flag": "bag_done",
+              "quest": {
+                "bag_stay": "done"
+              }
+            },
+            "text": "ฉันเขียนกระดาษแผ่นนั้นเสร็จแล้วนะ แต่ยังไม่ให้อ่านหรอก"
+          },
+          {
+            "when": {
+              "flag": "bag_done",
+              "quest": {
+                "bag_go": "done"
+              }
+            },
+            "text": "เมื่อคืนฉันฝันถึงตลาดนั่นอีกแล้ว ในฝันเธอหลงทางอยู่แถวร้านขายปลา"
+          },
+          {
+            "when": {
+              "flag": "bag_done",
+              "quest": {
+                "bag_together": "done"
+              }
+            },
+            "text": "ฉันลองนับดู จากหน้าบ้านถึงอีกฝั่งสะพานแค่ร้อยกว่าก้าวเอง"
+          },
+          {
+            "when": {
+              "flag": "dinner_done"
+            },
+            "text": "ตั้งแต่กินข้าวด้วยกันวันนั้น ฉันเริ่มทำกับข้าวเผื่ออีกคนโดยไม่รู้ตัว"
+          },
+          {
+            "when": {
+              "affinity": {
+                "haruki": 8
+              }
+            },
+            "text": "ช่วงนี้พอตกเย็นฉันจะมองไปทางสะพานก่อนเลย ว่าเธอกลับมาหรือยัง"
+          },
+          {
+            "when": {
+              "affinity": {
+                "haruki": 4
+              }
+            },
+            "text": "จริง ๆ แล้วฉันเคยคิดจะย้ายออกจากหมู่บ้านนะ เก็บของเสร็จแล้วด้วยซ้ำ"
+          },
+          {
+            "text": "ฉันเหรอ ก็ไม่มีอะไรมาก ตอนเด็กชอบนั่งบนสะพานดูปลาทั้งวัน"
+          }
+        ],
+        [
+          {
+            "when": {
+              "flag": "story_done"
+            },
+            "text": "เดี๋ยวนี้ไม่ได้นับแล้ว ก็แค่ตื่นมา แล้วดูว่าเธออยู่ตรงไหน"
+          },
+          {
+            "when": {
+              "flag": "bag_done",
+              "quest": {
+                "bag_stay": "done"
+              }
+            },
+            "text": "รอวันที่ฉันแก่กว่านี้อีกหน่อยก่อน ตอนนี้ยังเขินอยู่"
+          },
+          {
+            "when": {
+              "flag": "bag_done",
+              "quest": {
+                "bag_go": "done"
+              }
+            },
+            "text": "ตื่นมาเห็นหมู่บ้านเงียบ ๆ แล้วโล่งใจดี แต่ก็อยากไปอีกเหมือนกัน"
+          },
+          {
+            "when": {
+              "flag": "bag_done",
+              "quest": {
+                "bag_together": "done"
+              }
+            },
+            "text": "ร้อยกว่าก้าวที่ฉันใช้เวลาทั้งชีวิตกว่าจะเดิน แล้วเธอก็พาฉันเดินในเช้าเดียว"
+          },
+          {
+            "when": {
+              "flag": "dinner_done"
+            },
+            "text": "แล้วก็ต้องกินเองสองจานทุกที เพราะงั้นแวะมาบ่อย ๆ หน่อยแล้วกัน"
+          },
+          {
+            "when": {
+              "affinity": {
+                "haruki": 8
+              }
+            },
+            "text": "แปลกดีเหมือนกัน เมื่อก่อนไม่เคยรอใครเลย"
+          },
+          {
+            "when": {
+              "affinity": {
+                "haruki": 4
+              }
+            },
+            "text": "แต่เช้าวันนั้นซากุระข้างลำธารบานพอดี ฉันเลยวางกระเป๋าลง แล้วก็อยู่มาจนถึงวันนี้"
+          },
+          {
+            "text": "โตมาก็ยังเหมือนเดิม แค่ต้องแบ่งเวลาไปผ่าฟืนกับหุงข้าวด้วย"
+          }
+        ]
+      ],
+      "next": "hub_more"
+    },
+    "gift": {
+      "do": {
+        "gift_dish": "haruki"
+      },
+      "lines": [
+        [
+          {
+            "when": {
+              "gift_is": "namazu_rice"
+            },
+            "text": "ข้าวหน้าปลาดุก ฉันไม่ได้กินมาตั้งแต่ปู่ยังอยู่เลยนะ"
+          },
+          {
+            "when": {
+              "gift_is": "masu_soup"
+            },
+            "text": "ต้มปลามาสึ ซดแล้วอุ่นไปถึงท้องเลย"
+          },
+          {
+            "when": {
+              "gift_is": "salt_ayu"
+            },
+            "text": "ปลาอายุย่างเกลือ! จับเองย่างเองเลยเหรอ เบ็ดคันนั้นได้คนใช้ดีแล้วล่ะ"
+          },
+          {
+            "when": {
+              "gift_is": "rolled_omelette"
+            },
+            "text": "ไข่ม้วนเหรอ ของโปรดฉันเลย รู้ได้ยังไงเนี่ย"
+          },
+          {
+            "when": {
+              "gift_is": "grilled_fish"
+            },
+            "text": "ปลาย่างนี่ หอมมาแต่ไกลเลย"
+          },
+          {
+            "when": {
+              "gift_is": "onigiri"
+            },
+            "text": "ข้าวปั้นไส้ปลา เอาไว้กินตอนเดินเล่นได้พอดี"
+          },
+          {
+            "text": "ข้าวต้มไข่อุ่น ๆ แบบนี้แหละที่อยากกิน"
+          }
+        ],
+        [
+          {
+            "when": {
+              "gift_quality": 5
+            },
+            "text": "อร่อยจนพูดไม่ออก เธอทำอาหารเก่งกว่าฉันอีกนะ"
+          },
+          {
+            "when": {
+              "gift_quality": 3
+            },
+            "text": "อร่อยดี รสมือดีนะเธอ"
+          },
+          {
+            "text": "เอ่อ รสชาติแปลกนิดหน่อย แต่ฉันดีใจที่เธอทำมาให้นะ"
+          }
+        ]
+      ],
+      "next": "hub_more"
+    },
+    "invite": {
+      "do": {
+        "set_flag": "dinner_asked"
+      },
+      "lines": [
+        "นี่ ฉันคิดอยู่ว่าจะชวนเธอตั้งแต่เมื่อวานแล้ว",
+        "เย็นนี้มากินข้าวริมลำธารด้วยกันไหม ฉันกินคนเดียวมานานจนลืมไปแล้วว่ามันต่างกันยังไง"
+      ],
+      "choices": [
+        {
+          "text": "ไปสิ เดี๋ยวฉันทำอาหารไปเอง",
+          "next": "invite_yes"
+        },
+        {
+          "text": "วันนี้ยังไม่สะดวก",
+          "next": "invite_no"
+        }
+      ]
+    },
+    "invite_yes": {
+      "do": {
+        "start_quest": "river_dinner"
+      },
+      "lines": [
+        "จริงเหรอ งั้นฝากด้วยนะ เอามาสองจาน เมนูไหนก็ได้ที่เธออยากทำ",
+        "ฉันจะไปนั่งรอตั้งแต่ห้าโมงเย็น ถ้าฝนตกก็มาเจอกันใต้ชายคาบ้านกลางแทน"
+      ]
+    },
+    "invite_no": {
+      "lines": [
+        "ไม่เป็นไร ลำธารไม่หนีไปไหนหรอก ว่างวันไหนก็บอกฉันแล้วกัน"
+      ]
+    },
+    "dinner": {
+      "lines": [
+        [
+          {
+            "when": {
+              "doing": {
+                "haruki": "porch"
+              }
+            },
+            "text": "มาแล้ว ฝนดันตกพอดี แต่ฟังเสียงฝนไปกินไปก็ไม่เลวนะ"
+          },
+          {
+            "text": "มาแล้ว ฉันนึกว่าเธอจะลืมซะอีก นั่งก่อนสิ"
+          }
+        ],
+        "กลิ่นหอมมาถึงนี่เลย เธอทำเองหมดเลยเหรอ"
+      ],
+      "choices": [
+        {
+          "text": "กินกันเลย",
+          "next": "dinner_eat"
+        },
+        {
+          "text": "เดี๋ยวกลับมาใหม่นะ",
+          "next": "dinner_wait"
+        }
+      ]
+    },
+    "dinner_wait": {
+      "lines": [
+        "ได้ ฉันรออยู่ตรงนี้แหละ"
+      ]
+    },
+    "dinner_eat": {
+      "do": {
+        "complete_quest": "river_dinner"
+      },
+      "lines": [
+        [
+          {
+            "when": {
+              "gift_is": "namazu_rice"
+            },
+            "text": "ข้าวหน้าปลาดุก ฉันไม่ได้กินมาตั้งแต่ปู่ยังอยู่เลยนะ"
+          },
+          {
+            "when": {
+              "gift_is": "masu_soup"
+            },
+            "text": "ต้มปลามาสึ ซดแล้วอุ่นไปถึงท้องเลย"
+          },
+          {
+            "when": {
+              "gift_is": "salt_ayu"
+            },
+            "text": "ปลาอายุย่างเกลือ! จับเองย่างเองเลยเหรอ เบ็ดคันนั้นได้คนใช้ดีแล้วล่ะ"
+          },
+          {
+            "when": {
+              "gift_is": "rolled_omelette"
+            },
+            "text": "ไข่ม้วน... แม่ฉันเคยทำให้กินทุกเช้า ไม่ได้กินมานานแล้ว"
+          },
+          {
+            "when": {
+              "gift_is": "grilled_fish"
+            },
+            "text": "หนังกรอบเลย ปลาจากราวตากของเราเองนี่นา กินแล้วรู้สึกว่าที่ตากไว้ไม่เสียเปล่า"
+          },
+          {
+            "when": {
+              "gift_is": "onigiri"
+            },
+            "text": "ข้าวปั้นกินกับมือแบบนี้แหละ เข้ากับที่นี่ที่สุด"
+          },
+          {
+            "text": "ข้าวต้มร้อน ๆ ตอนลมเย็น ๆ เธอเลือกเก่งนะ"
+          }
+        ],
+        [
+          {
+            "when": {
+              "gift_quality": 4
+            },
+            "text": "อร่อยมาก พูดจริง ฉันไม่ได้พูดเอาใจ"
+          },
+          {
+            "when": {
+              "gift_quality": 2
+            },
+            "text": "อร่อยดี หรืออาจเพราะมีคนนั่งกินด้วยก็ไม่รู้"
+          },
+          {
+            "text": "ไหม้ไปหน่อย แต่ฉันกินหมดแน่ ดูไว้เลย"
+          }
+        ],
+        "ฉันถามอะไรหน่อยได้ไหม ทำไมเธอถึงข้ามสะพานมาวันนั้นล่ะ"
+      ],
+      "choices": [
+        {
+          "text": "หลงทางมาน่ะ",
+          "next": "ans_lost"
+        },
+        {
+          "text": "อยากอยู่ที่เงียบ ๆ สักพัก",
+          "next": "ans_quiet"
+        },
+        {
+          "text": "ฉันก็ไม่รู้เหมือนกัน",
+          "next": "ans_unsure"
+        }
+      ]
+    },
+    "ans_lost": {
+      "do": {
+        "set_flag": "came_lost"
+      },
+      "lines": [
+        "หลงทางแล้วยังอยู่มาจนถึงวันนี้เนี่ยนะ",
+        "งั้นฉันขอไม่บอกทางกลับก็แล้วกัน ล้อเล่นน่า"
+      ],
+      "next": "dinner_two"
+    },
+    "ans_quiet": {
+      "do": {
+        "set_flag": "came_quiet"
+      },
+      "lines": [
+        "อืม ฉันเข้าใจนะ ที่นี่เงียบพอจะได้ยินตัวเองคิด",
+        "บางวันมันก็เงียบเกินไปหน่อย แต่วันนี้กำลังดี"
+      ],
+      "next": "dinner_two"
+    },
+    "ans_unsure": {
+      "do": {
+        "set_flag": "came_unsure"
+      },
+      "lines": [
+        "ตอบแบบนี้ฉันชอบนะ ซื่อดี",
+        "บางทีเหตุผลมันก็มาทีหลัง ตอนเราอยู่ไปสักพักแล้ว"
+      ],
+      "next": "dinner_two"
+    },
+    "dinner_two": {
+      "lines": [
+        "ฉันยังเก็บกระเป๋าใบนั้นไว้อยู่เลย ใบที่เคยเก็บของจะย้ายออกไป",
+        "มันวางอยู่หลังประตู ฉันเห็นมันทุกเช้า แล้วก็เดินผ่านมันทุกเช้า",
+        "ถ้าวันหนึ่งฉันหยิบมันขึ้นมาจริง ๆ เธอจะว่ายังไง"
+      ],
+      "choices": [
+        {
+          "text": "ฉันคงเหงาน่าดู",
+          "next": "ans_stay"
+        },
+        {
+          "text": "ไปเถอะ แล้วกลับมาเล่าให้ฟัง",
+          "next": "ans_go"
+        },
+        {
+          "text": "ไปด้วยกันไหมล่ะ",
+          "next": "ans_together"
+        }
+      ]
+    },
+    "ans_stay": {
+      "do": {
+        "set_flag": "said_stay"
+      },
+      "lines": [
+        "...พูดตรง ๆ แบบนี้ฉันก็ไปไหนไม่ถูกเลยสิ",
+        "ขอบใจนะ ไม่เคยมีใครบอกฉันแบบนั้นมาก่อน"
+      ],
+      "next": "dinner_end"
+    },
+    "ans_go": {
+      "do": {
+        "set_flag": "said_go"
+      },
+      "lines": [
+        "เธอเป็นคนแรกเลยที่บอกให้ฉันไป คนอื่นมีแต่ถามว่าจะไปทำไม",
+        "ถ้าไปจริง ฉันจะจำทุกอย่างกลับมาเล่าให้ฟัง สัญญา"
+      ],
+      "next": "dinner_end"
+    },
+    "ans_together": {
+      "do": {
+        "set_flag": "said_together"
+      },
+      "lines": [
+        "หา... เดี๋ยวนะ ขอฉันคิดก่อน",
+        "กระเป๋ามันใบเล็กนิดเดียวเอง ไว้ฉันหาใบใหญ่กว่านี้ก่อนก็แล้วกัน"
+      ],
+      "next": "dinner_end"
+    },
+    "dinner_end": {
+      "do": {
+        "set_flag": "dinner_done",
+        "linger_until": "1215"
+      },
+      "lines": [
+        "มืดแล้วเหรอเนี่ย คุยเพลินจนลืมดูฟ้า",
+        "ขอบใจสำหรับมื้อนี้นะ ทีหลังไม่ต้องรอให้ชวนก็ได้ มานั่งด้วยกันเลย"
+      ]
+    },
+    "after_dinner": {
+      "do": {
+        "set_flag": "dinner_after"
+      },
+      "lines": [
+        [
+          {
+            "when": {
+              "flag": "came_lost"
+            },
+            "text": "ไง คนหลงทาง วันนี้หาทางกลับเจอหรือยัง"
+          },
+          {
+            "when": {
+              "flag": "came_quiet"
+            },
+            "text": "วันนี้เงียบพอสำหรับเธอไหม หรือจะให้ฉันเดินเบากว่านี้อีก"
+          },
+          {
+            "text": "คิดออกหรือยังว่าข้ามสะพานมาทำไม ไม่ต้องรีบก็ได้"
+          }
+        ],
+        [
+          {
+            "when": {
+              "flag": "said_stay"
+            },
+            "text": "เมื่อเช้าฉันเอากระเป๋าใบนั้นไปใส่ฟืนแล้วนะ ใช้ประโยชน์ได้ดีกว่าเยอะ"
+          },
+          {
+            "when": {
+              "flag": "said_go"
+            },
+            "text": "เมื่อคืนฉันลองกางแผนที่ดู ยังไม่ได้จะไปหรอก แค่อยากรู้ว่ามันไกลแค่ไหน"
+          },
+          {
+            "text": "ฉันลองวัดกระเป๋าดูแล้วนะ ใส่ของสองคนไม่พอจริง ๆ ด้วย"
+          }
+        ]
+      ],
+      "next": "hub"
+    },
+    "rod": {
+      "do": {
+        "set_flag": "has_rod"
+      },
+      "lines": [
+        "มีสิ ปลาที่ตากอยู่ก็มาจากลำธารนี่แหละ",
+        "อยากลองไหม ฉันมีเบ็ดเก่าอยู่คันหนึ่ง ใช้มาตั้งแต่เด็ก ตอนนี้ฝุ่นจับหมดแล้ว เอาไปใช้เถอะ",
+        "ไปยืนริมน้ำแล้วมองลงไปที่น้ำ หย่อนเบ็ด แล้วก็รอ อย่าใจร้อนล่ะ ปลาแต่ละตัวออกมาคนละเวลากัน"
+      ],
+      "next": "hub_more"
+    },
+    "koi": {
+      "do": {
+        "set_flag": "koi_told"
+      },
+      "lines": [
+        "มีอะไรหรือเปล่า ทำหน้าเหมือนเจอผีมา",
+        "...ลายขาวแดง ตัวเท่าแขน อยู่ใต้สะพานเหรอ",
+        "ตอนเด็กฉันนั่งดูปลาตัวนั้นทุกวันเลยนะ แล้ววันหนึ่งน้ำหลาก มันก็หายไป ฉันร้องไห้อยู่สองวัน"
+      ],
+      "choices": [
+        {
+          "text": "มันยังแข็งแรงดีอยู่เลย",
+          "next": "koi_end"
+        },
+        {
+          "text": "มันน่าจะรอเธออยู่นะ",
+          "next": "koi_wait"
+        }
+      ]
+    },
+    "koi_end": {
+      "lines": [
+        "ดีจัง... เธอปล่อยมันไปใช่ไหม ขอบใจนะ",
+        "พรุ่งนี้เช้าฉันจะลองไปนั่งบนสะพานดูบ้าง ไม่ได้ทำมาหลายปีแล้ว"
+      ]
+    },
+    "koi_wait": {
+      "lines": [
+        "พูดอะไรแบบนั้น เดี๋ยวฉันก็ร้องไห้อีกหรอก",
+        "แต่ถ้ามันรอได้นานขนาดนั้น ฉันก็ควรไปทักมันสักหน่อยสินะ"
+      ]
+    },
+    "decor_seen": {
+      "do": {
+        "set_flag": "decor_seen"
+      },
+      "lines": [
+        "เดี๋ยวนะ ของพวกนั้นเธอเอามาวางเองเหรอ",
+        "ดีสิ ที่นี่ไม่มีใครขยับอะไรมานานแล้ว อยากวางตรงไหนก็วางเลย"
+      ],
+      "next": "hub"
+    },
+    "decor_many": {
+      "do": {
+        "set_flag": "decor_many"
+      },
+      "lines": [
+        "เมื่อเช้าฉันเดินออกมาแล้วเกือบจำหมู่บ้านตัวเองไม่ได้",
+        "ไม่ใช่ไม่ดีนะ มันเหมือน... มีคนตั้งใจจะอยู่ที่นี่จริง ๆ"
+      ],
+      "next": "hub"
+    },
+    "bag": {
+      "do": {
+        "set_flag": "bag_asked"
+      },
+      "lines": [
+        [
+          {
+            "when": {
+              "flag": "said_stay"
+            },
+            "text": "เรื่องกระเป๋าใบนั้นน่ะ เมื่อเช้าฟืนหมด ฉันเลยเห็นว่าก้นกระเป๋ายังมีของค้างอยู่"
+          },
+          {
+            "when": {
+              "flag": "said_go"
+            },
+            "text": "เรื่องกระเป๋าใบนั้นน่ะ เมื่อเช้าฉันหยิบมันขึ้นมาแล้วนะ แล้วก็ไม่ได้วางลง"
+          },
+          {
+            "text": "เรื่องกระเป๋าใบนั้นน่ะ ฉันเลิกหาใบใหญ่แล้ว ใบเดิมก็พอ ถ้าไปแค่ใกล้ ๆ"
+          }
+        ]
+      ],
+      "next": "bag_ask"
+    },
+    "bag_ask": {
+      "lines": [
+        [
+          {
+            "when": {
+              "flag": "said_stay"
+            },
+            "text": "มีเสื้อตัวหนึ่งกับกระดาษเปล่าแผ่นหนึ่ง ฉันคงตั้งใจจะเขียนลาใครสักคน แต่คิดไม่ออกว่าใคร"
+          },
+          {
+            "when": {
+              "flag": "said_go"
+            },
+            "text": "พ้นเขาไปมีตลาด เดินเช้าถึงบ่ายก็กลับได้ ฉันอยู่นี่มาทั้งชีวิตแต่ไม่เคยไปถึงเลย"
+          },
+          {
+            "text": "ฉันอยู่นี่มาทั้งชีวิต แต่ไม่เคยยืนดูหมู่บ้านจากอีกฝั่งสะพานตอนเช้ามืดเลย"
+          }
+        ],
+        [
+          {
+            "when": {
+              "flag": "said_stay"
+            },
+            "text": "ฉันอยากใส่ของที่นี่ลงไปแทน เธอเลือกให้หน่อยได้ไหม กลีบซากุระ ลูกสน หินสักก้อน"
+          },
+          {
+            "when": {
+              "flag": "said_go"
+            },
+            "text": "ถ้ามีข้าวปั้นไปกินกลางทางสักสองก้อน กับหินจากที่นี่ติดกระเป๋าไว้ ฉันว่าฉันกล้าไป"
+          },
+          {
+            "text": "เธอชวนฉันไว้นี่นา เช้าตรู่มาเจอกันที่สะพานไหม เอาของกินมาสักสองจาน"
+          }
+        ]
+      ],
+      "choices": [
+        {
+          "when": {
+            "flag": "said_stay"
+          },
+          "text": "ได้ เดี๋ยวไปหามาให้",
+          "next": "stay_yes"
+        },
+        {
+          "when": {
+            "flag": "said_go"
+          },
+          "text": "ไปเลย ฉันทำเสบียงให้",
+          "next": "go_yes"
+        },
+        {
+          "when": {
+            "flag": "said_together"
+          },
+          "text": "ไปสิ เจอกันเช้าตรู่",
+          "next": "together_yes"
+        },
+        {
+          "text": "ขอคิดดูก่อนนะ",
+          "next": "bag_later"
+        }
+      ]
+    },
+    "bag_later": {
+      "lines": [
+        "ได้สิ กระเป๋ารอมาตั้งหลายปีแล้ว รออีกหน่อยไม่เป็นไรหรอก"
+      ]
+    },
+    "stay_yes": {
+      "do": {
+        "start_quest": "bag_stay"
+      },
+      "lines": [
+        "เอาที่เธอเห็นแล้วชอบนะ ไม่ต้องสวยที่สุดก็ได้"
+      ]
+    },
+    "go_yes": {
+      "do": {
+        "start_quest": "bag_go"
+      },
+      "lines": [
+        "พูดออกไปแล้วใจเต้นแปลก ๆ แฮะ",
+        "ได้ของครบเมื่อไรเอามาให้ฉัน แล้วเช้าวันถัดไปฉันจะออกเดินทาง"
+      ]
+    },
+    "together_yes": {
+      "do": {
+        "start_quest": "bag_together"
+      },
+      "lines": [
+        "งั้นฉันจะไปรอที่สะพานตั้งแต่ยังไม่สว่างดี เช้าวันไหนที่เธอพร้อมก็มา",
+        "ถ้าฝนตกก็รอใต้ชายคาบ้านกลางแทน แล้วอย่าลืมของกินล่ะ"
+      ]
+    },
+    "stay_give": {
+      "do": {
+        "complete_quest": "bag_stay"
+      },
+      "lines": [
+        "ขอดูหน่อย... กลีบยังไม่ช้ำเลย ลูกสนนี่จากต้นหลังบ้านใช่ไหม",
+        "หินก้อนนี้เย็นดีจัง ใส่กระเป๋าแล้วหนักกว่าตอนที่ฉันจะย้ายออกอีกนะ",
+        "เหลือกระดาษเปล่าแผ่นนั้นแหละ ตอนนี้ฉันรู้แล้วว่าจะเขียนถึงใคร เธอว่าฉันควรเขียนว่าอะไรดี"
+      ],
+      "choices": [
+        {
+          "text": "เขียนว่าไม่ไปแล้ว",
+          "next": "stay_a"
+        },
+        {
+          "text": "เขียนว่าขอบใจ",
+          "next": "stay_b"
+        },
+        {
+          "text": "ไม่ต้องเขียน บอกตรงนี้เลย",
+          "next": "stay_c"
+        }
+      ]
+    },
+    "stay_a": {
+      "lines": [
+        "สั้นดี ตรงดีด้วย ฉันจะเขียนตัวใหญ่ ๆ เลย"
+      ],
+      "next": "stay_end"
+    },
+    "stay_b": {
+      "lines": [
+        "เธอนี่... เดาถูกได้ยังไงว่าฉันอยากเขียนคำนั้น"
+      ],
+      "next": "stay_end"
+    },
+    "stay_c": {
+      "lines": [
+        "...ขอบใจนะ ที่บอกว่าจะเหงา",
+        "เห็นไหม พูดออกมาแล้วเขินกว่าเขียนตั้งเยอะ"
+      ],
+      "next": "stay_end"
+    },
+    "stay_end": {
+      "do": {
+        "set_flag": "bag_done",
+        "give_piece": "lantern"
+      },
+      "lines": [
+        "กระเป๋าใบนี้จะอยู่หลังประตูเหมือนเดิม แต่ไม่ใช่กระเป๋าของคนจะไปแล้ว",
+        "เอาโคมนี่ไปสิ ฉันเก็บไว้กะจะใช้ตอนเดินทาง จุดไว้หน้าที่ของเธอแล้วกัน ฉันจะได้มองเห็นจากบ้าน"
+      ]
+    },
+    "go_give": {
+      "do": {
+        "complete_quest": "bag_go",
+        "trip": "haruki"
+      },
+      "lines": [
+        "ข้าวปั้นสองก้อน กับหินหนึ่งก้อน หนักกำลังดีเลย",
+        "พรุ่งนี้เช้าฉันไปแต่เช้ามืดนะ กลับมาก่อนฟ้ามืด ถ้าเตาดินดับก็จุดไว้ให้หน่อย"
+      ],
+      "choices": [
+        {
+          "text": "เดินทางดี ๆ นะ",
+          "next": "go_a"
+        },
+        {
+          "text": "ห้ามลืมทางกลับล่ะ",
+          "next": "go_b"
+        }
+      ]
+    },
+    "go_a": {
+      "do": {
+        "set_flag": "bag_sent"
+      },
+      "lines": [
+        "อืม แปลกดีนะ มีคนมาส่งแบบนี้ ฉันยังไม่ทันไปเลยก็อยากกลับมาเล่าแล้ว"
+      ]
+    },
+    "go_b": {
+      "do": {
+        "set_flag": "bag_sent"
+      },
+      "lines": [
+        "ข้ามสะพานแล้วเลี้ยวเดียว ฉันไม่หลงหรอก ไม่เหมือนใครบางคน"
+      ]
+    },
+    "trip_back": {
+      "lines": [
+        "กลับมาแล้ว! เธออยู่นี่จริง ๆ ด้วย ฉันคิดมาตลอดทางว่าจะเล่าอะไรก่อนดี",
+        "ตลาดคนเยอะมาก เสียงดังจนฉันไม่ได้ยินเสียงเท้าตัวเอง ฉันนั่งกินข้าวปั้นของเธอริมทางแล้วก็กำหินก้อนนั้นไว้",
+        "มีคนถามว่ามาจากไหน ฉันตอบไปว่ามาจากหมู่บ้านที่มีลำธาร แล้วจู่ ๆ ก็อยากกลับบ้าน"
+      ],
+      "choices": [
+        {
+          "text": "แล้วจะไปอีกไหม",
+          "next": "back_a"
+        },
+        {
+          "text": "ดีใจที่กลับมานะ",
+          "next": "back_b"
+        }
+      ]
+    },
+    "back_a": {
+      "lines": [
+        "ไปสิ แต่ไปแบบคนที่มีที่ให้กลับ มันไม่เหมือนกับที่ฉันเคยคิดจะไปเลย"
+      ],
+      "next": "back_end"
+    },
+    "back_b": {
+      "lines": [
+        "...อืม ฉันก็ดีใจ เห็นโคมแถวสะพานแล้วเดินเร็วขึ้นเองเลย"
+      ],
+      "next": "back_end"
+    },
+    "back_end": {
+      "do": {
+        "set_flag": "bag_done",
+        "give_piece": "sakura_small"
+      },
+      "lines": [
+        "อันนี้ของฝาก กล้าซากุระ คนขายบอกว่าพันธุ์นี้ขึ้นได้ทุกที่ถ้ามีคนรดน้ำ",
+        "ปลูกตรงที่เธอชอบนะ เวลาฉันไปไกล ๆ จะได้มีอะไรให้นึกถึงเพิ่มอีกต้น"
+      ]
+    },
+    "dawn": {
+      "lines": [
+        [
+          {
+            "when": {
+              "doing": {
+                "haruki": "porch"
+              }
+            },
+            "text": "มาจริงด้วย ฝนตกแบบนี้ฉันยังนึกว่าต้องไปคนเดียว รอมันซาแล้ววิ่งไปกัน"
+          },
+          {
+            "text": "มาจริงด้วย ฉันมารอตั้งแต่ฟ้ายังมืดอยู่เลย"
+          }
+        ],
+        "กระเป๋าใบเล็ก แต่ใส่ของกินสองคนพอดี ลองดูสิ"
+      ],
+      "choices": [
+        {
+          "text": "ไปกันเถอะ",
+          "next": "dawn_go"
+        },
+        {
+          "text": "ขอเตรียมตัวอีกหน่อย",
+          "next": "dawn_wait"
+        }
+      ]
+    },
+    "dawn_wait": {
+      "lines": [
+        "ได้ แต่สายกว่านี้หมอกจะหมดนะ"
+      ]
+    },
+    "dawn_go": {
+      "do": {
+        "complete_quest": "bag_together",
+        "move_to": "far_bank"
+      },
+      "lines": [
+        "ข้ามมาแล้ว... หันกลับไปดูสิ หมู่บ้านเราเล็กแค่นี้เองเหรอ",
+        [
+          {
+            "when": {
+              "gift_quality": 4
+            },
+            "text": "แล้วของกินเธอก็อร่อยเกินไปสำหรับการนั่งกินกับพื้นแบบนี้ด้วย"
+          },
+          {
+            "text": "กินของเธอไปดูหมอกไป ฉันว่าไม่มีร้านไหนสู้ได้หรอก"
+          }
+        ],
+        "ฉันเคยคิดว่าการไปคือการไม่กลับมา แต่นี่เราเดินมาแค่นิดเดียวเอง ครั้งหน้าไปไกลแค่ไหนดี"
+      ],
+      "choices": [
+        {
+          "text": "ไกลจนกระเป๋าใส่ไม่พอ",
+          "next": "dawn_a"
+        },
+        {
+          "text": "แค่นี้ก็พอแล้ว",
+          "next": "dawn_b"
+        }
+      ]
+    },
+    "dawn_a": {
+      "lines": [
+        "งั้นฉันต้องหาใบใหญ่จริง ๆ แล้วสิ เธอนี่ชวนคนเก่งเกินไปแล้ว"
+      ],
+      "next": "dawn_end"
+    },
+    "dawn_b": {
+      "lines": [
+        "อืม ฉันก็ว่างั้น แค่มีคนเดินกลับด้วยก็ไม่เหมือนเดิมแล้ว"
+      ],
+      "next": "dawn_end"
+    },
+    "dawn_end": {
+      "do": {
+        "set_flag": "bag_done",
+        "linger_until": "660",
+        "give_piece": "bench"
+      },
+      "lines": [
+        "สายแล้ว กลับกันเถอะ กระเป๋าเบาลงเยอะเลย",
+        "ฉันมีม้านั่งอยู่ตัวหนึ่ง เธอเอาไปวางตรงไหนก็ได้ที่อยากนั่งดูวิว ไว้เราไปนั่งกันสองคน"
+      ]
+    },
+    "koi_bridge": {
+      "lines": [
+        "มานั่งตั้งแต่เช้าแล้ว เห็นแต่เงาตัวเอง",
+        "ตอนเด็กฉันโปรยข้าวให้มันทุกเช้าเลยนะ ปู่บ่นว่าข้าวหมดเร็วผิดปกติ แต่ก็ไม่เคยห้ามฉัน"
+      ],
+      "choices": [
+        {
+          "text": "เดี๋ยวฉันไปเอาข้าวมา",
+          "next": "koi_fetch"
+        },
+        {
+          "text": "ลองรออีกหน่อยไหม",
+          "next": "koi_later"
+        }
+      ]
+    },
+    "koi_fetch": {
+      "do": {
+        "start_quest": "koi_rice"
+      },
+      "lines": [
+        "เอามาสักสองกำก็พอ ฉันจะมานั่งตรงนี้ทุกเช้าจนกว่ามันจะขึ้นมา"
+      ]
+    },
+    "koi_later": {
+      "lines": [
+        "อืม ปลาแก่แล้ว มันคงไม่ชอบให้ใครเร่งเหมือนกัน"
+      ]
+    },
+    "koi_rise": {
+      "do": {
+        "complete_quest": "koi_rice"
+      },
+      "lines": [
+        "โปรยเบา ๆ นะ ใกล้ราวฝั่งนี้แหละ",
+        "ชู่ว... น้ำกระเพื่อมแล้ว"
+      ],
+      "next": "koi_up"
+    },
+    "koi_up": {
+      "do": {
+        "koi_rises": "1"
+      },
+      "lines": [
+        "เห็นไหม! ลายขาวแดงนั่น มันโตขึ้นตั้งเยอะ... หรือเพราะฉันเคยตัวเล็กกว่านี้ก็ไม่รู้",
+        "ฉันไม่เคยตั้งชื่อให้มันเลย กลัวว่าถ้ามีชื่อแล้วมันหายไปจะยิ่งเสียใจ",
+        "แต่ตอนนี้ไม่กลัวแล้วล่ะ เธอเป็นคนเจอมัน เธอตั้งให้หน่อยสิ"
+      ],
+      "ask": {
+        "name": "koi",
+        "hint": "ตั้งชื่อให้ปลาคาร์ป",
+        "next": "koi_name"
+      }
+    },
+    "koi_name": {
+      "do": {
+        "set_flag": "koi_named",
+        "koi_rises": "1"
+      },
+      "lines": [
+        "{koi}... {koi}! ดูสิ มันหันมาด้วย เหมือนรู้ว่าเรียก",
+        "ว่างวันไหนก็แวะมาโปรยข้าวให้มันบ้างนะ มันแก่แล้ว แต่ฉันว่ามันยังจำคนได้"
+      ]
+    },
+    "last": {
+      "do": {
+        "set_flag": "last_asked"
+      },
+      "lines": [
+        "นี่ ทุกปีตอนซากุระร่วง คนที่นี่จะเอากลีบไปลอยในลำธารกัน คนละกำ แล้วพูดเรื่องที่อยากเก็บไว้",
+        "หลายปีมานี้ฉันลอยอยู่คนเดียว ปีนี้ไม่อยากแล้ว"
+      ],
+      "next": "last_ask"
+    },
+    "last_ask": {
+      "lines": [
+        "เอากลีบซากุระกับดอกไม้มาสักหน่อย แล้วก็ของกินสองจาน เราจะได้อยู่กันจนโคมติด"
+      ],
+      "choices": [
+        {
+          "text": "ได้ คืนนี้หรือคืนไหนก็ได้",
+          "next": "last_yes"
+        },
+        {
+          "text": "ขอเวลาก่อนนะ",
+          "next": "last_no"
+        }
+      ]
+    },
+    "last_yes": {
+      "do": {
+        "start_quest": "last_night"
+      },
+      "lines": [
+        "ฉันจะรอริมลำธารตั้งแต่หกโมงครึ่งทุกเย็นเลย ฝนตกก็ใต้ชายคาเหมือนเดิม เธอรู้อยู่แล้วนี่"
+      ]
+    },
+    "last_no": {
+      "lines": [
+        "ได้สิ ซากุระที่นี่ร่วงช้า เหมือนรอคนอยู่"
+      ]
+    },
+    "last_scene": {
+      "lines": [
+        "มาแล้ว กลีบเต็มมือเลย เดินมายังไงไม่ให้ปลิวหมดเนี่ย"
+      ],
+      "choices": [
+        {
+          "text": "ลอยกันเลย",
+          "next": "last_float"
+        },
+        {
+          "text": "เดี๋ยวกลับมานะ",
+          "next": "dinner_wait"
+        }
+      ]
+    },
+    "last_float": {
+      "do": {
+        "complete_quest": "last_night",
+        "linger_until": "1230"
+      },
+      "lines": [
+        [
+          {
+            "when": {
+              "doing": {
+                "haruki": "porch"
+              }
+            },
+            "text": "ฝนพาไปเองก็ได้ วางไว้ตรงรางน้ำนี่แหละ เดี๋ยวมันก็ไปถึงลำธาร"
+          },
+          {
+            "text": "ค่อย ๆ ปล่อยนะ... ดูสิ มันลอยไปทางสะพานหมดเลย"
+          }
+        ],
+        [
+          {
+            "when": {
+              "flag": "came_lost"
+            },
+            "text": "เรื่องแรกที่ฉันจะเก็บไว้ คือวันที่มีคนหลงทางข้ามสะพานมา แล้วไม่ยอมถามทางกลับ"
+          },
+          {
+            "when": {
+              "flag": "came_quiet"
+            },
+            "text": "เรื่องแรกที่ฉันจะเก็บไว้ คือวันที่มีคนมาหาที่เงียบ ๆ แล้วทำให้ที่นี่เงียบน้อยลง"
+          },
+          {
+            "text": "เรื่องแรกที่ฉันจะเก็บไว้ คือวันที่มีคนข้ามสะพานมาโดยไม่รู้ว่ามาทำไม แล้วก็ไม่ได้รีบหาคำตอบ"
+          }
+        ],
+        [
+          {
+            "when": {
+              "quest": {
+                "bag_stay": "done"
+              }
+            },
+            "text": "เรื่องที่สอง กระเป๋าที่หนักกว่าเดิม เพราะข้างในเป็นของที่นี่ทั้งหมด"
+          },
+          {
+            "when": {
+              "quest": {
+                "bag_go": "done"
+              }
+            },
+            "text": "เรื่องที่สอง ข้าวปั้นสองก้อนกลางตลาดที่เสียงดังที่สุดในชีวิต"
+          },
+          {
+            "text": "เรื่องที่สอง หมู่บ้านที่เล็กนิดเดียว ตอนมองจากอีกฝั่งกับเธอ"
+          }
+        ],
+        [
+          {
+            "when": {
+              "flag": "koi_named"
+            },
+            "text": "แล้วก็{koi} ที่รอฉันอยู่ใต้สะพานมาตลอด โดยที่ฉันไม่เคยก้มดู"
+          },
+          {
+            "when": {
+              "placed": 12
+            },
+            "text": "แล้วก็ของที่เธอวางไว้ทั่วหมู่บ้าน เดินไปทางไหนก็รู้ว่าเธออยู่ที่นี่"
+          },
+          {
+            "text": "แล้วก็มื้อเย็นที่มีสองจาน ฉันจะไม่กลับไปนับหนึ่งจานอีกแล้ว"
+          }
+        ],
+        "ตาเธอแล้ว... หลังจากนี้เธอจะเอายังไงต่อ อยู่ที่นี่ หรือไปต่อ ฉันถามเฉย ๆ นะ ไม่ได้จะรั้ง"
+      ],
+      "choices": [
+        {
+          "text": "ฉันจะอยู่ที่นี่",
+          "next": "end_stay"
+        },
+        {
+          "text": "ฉันจะไป แต่จะกลับมา",
+          "next": "end_go"
+        },
+        {
+          "text": "ยังไม่รู้ แต่พรุ่งนี้ยังอยู่",
+          "next": "end_open"
+        }
+      ]
+    },
+    "end_stay": {
+      "do": {
+        "set_flag": "end_stay"
+      },
+      "lines": [
+        "...พูดแล้วนะ กลีบมันได้ยินไปแล้วด้วย เอาคืนไม่ได้",
+        "งั้นพรุ่งนี้ฉันหุงข้าวสองที่เลยนะ แล้วก็มะรืน แล้วก็วันต่อ ๆ ไป"
+      ],
+      "next": "last_end"
+    },
+    "end_go": {
+      "do": {
+        "set_flag": "end_go"
+      },
+      "lines": [
+        "อืม ฉันนึกไว้แล้วล่ะ คนที่ข้ามสะพานมาได้ ก็ข้ามกลับไปได้เหมือนกัน",
+        "แต่ฉันรู้แล้วว่าคนที่ไปก็กลับมาได้ เพราะงั้นฉันจะจุดโคมไว้ฝั่งนี้ทุกคืน"
+      ],
+      "next": "last_end"
+    },
+    "end_open": {
+      "do": {
+        "set_flag": "end_open"
+      },
+      "lines": [
+        "ฟังดูเหมือนฉันเลย ฉันก็ตอบแบบนั้นทุกเช้ามาหลายปี",
+        "พรุ่งนี้ยังอยู่ก็พอแล้วล่ะ ที่เหลือค่อยว่ากันพรุ่งนี้"
+      ],
+      "next": "last_end"
+    },
+    "last_end": {
+      "do": {
+        "set_flag": "story_done",
+        "give_piece": "sakura_large",
+        "ending": "1"
+      },
+      "lines": [
+        "โคมติดหมดแล้ว ดูสิ",
+        "ต้นนี้ให้เธอนะ ต้นใหญ่หน่อย ปีหน้ามันร่วงเมื่อไร เรามาลอยกันอีก"
+      ]
+    },
+    "last_after": {
+      "do": {
+        "set_flag": "last_after"
+      },
+      "lines": [
+        [
+          {
+            "when": {
+              "flag": "end_stay"
+            },
+            "text": "ข้าวเช้ายังอุ่นอยู่นะ ฉันหุงสองที่จริง ๆ อย่ามาบอกว่าลืม"
+          },
+          {
+            "when": {
+              "flag": "end_go"
+            },
+            "text": "ยังไม่ไปวันนี้ใช่ไหม ดีเลย ฉันยังคิดไม่ออกว่าจะฝากอะไรไปกับเธอ"
+          },
+          {
+            "text": "ไง คนที่ยังอยู่ วันนี้ก็ยังอยู่สินะ"
+          }
+        ],
+        "เมื่อคืนกลีบไปติดอยู่ใต้สะพานกองหนึ่ง ฉันเลยปล่อยไว้อย่างนั้น สวยดี"
+      ],
+      "next": "hub"
+    },
+    "together": {
+      "lines": [
+        "ตอนนี้น่ะเหรอ ได้สิ ฉันว่างพอดี อยากทำอะไรล่ะ"
+      ],
+      "choices": [
+        {
+          "when": {
+            "can_do": "fish"
+          },
+          "text": "ไปตกปลากัน",
+          "next": "plan_fish"
+        },
+        {
+          "when": {
+            "can_do": "cook"
+          },
+          "text": "ไปทำกับข้าวกัน",
+          "next": "plan_cook"
+        },
+        {
+          "when": {
+            "can_do": "bridge"
+          },
+          "text": "ไปดูวิวที่สะพานกัน",
+          "next": "plan_bridge"
+        },
+        {
+          "when": {
+            "can_do": "stroll"
+          },
+          "text": "ไปเดินเล่นกัน",
+          "next": "plan_stroll"
+        },
+        {
+          "when": {
+            "can_do": "haruki_visit"
+          },
+          "text": "ไปบ้านฉันไหม",
+          "next": "plan_haruki_visit"
+        },
+        {
+          "text": "ไว้ก่อนดีกว่า",
+          "next": "bye"
+        }
+      ]
+    },
+    "plan_fish": {
+      "do": {
+        "plan": "fish"
+      },
+      "lines": [
+        "งั้นฉันไปนั่งรอริมลำธารนะ เธอเอาเบ็ดมาด้วยล่ะ",
+        "มีคนนั่งเงียบ ๆ เป็นเพื่อน ปลามันกล้าขึ้นมาเยอะเลย"
+      ]
+    },
+    "plan_cook": {
+      "do": {
+        "plan": "cook"
+      },
+      "lines": [
+        "เดี๋ยวฉันไปดูไฟที่เตาดินให้ เธอหาของมาแล้วกัน",
+        "ทำอะไรก็ได้นะ ขอแค่ไม่ไหม้"
+      ]
+    },
+    "plan_bridge": {
+      "do": {
+        "plan": "bridge"
+      },
+      "lines": [
+        "ไปสิ เจอกันแถวสะพานนะ ฉันเดินไปก่อน",
+        "ไม่ต้องมีเรื่องคุยก็ได้ ยืนดูเฉย ๆ ก็พอ"
+      ]
+    },
+    "plan_stroll": {
+      "do": {
+        "plan": "stroll"
+      },
+      "lines": [
+        [
+          {
+            "when": {
+              "season": [
+                "summer"
+              ]
+            },
+            "text": "ไปทางเหนือกัน ใบเขียวจนทางเดินร่มไปหมดแล้ว"
+          },
+          {
+            "when": {
+              "season": [
+                "autumn"
+              ]
+            },
+            "text": "ไปทางเหนือกัน ใบไม้แดงกำลังเต็มทางเลย"
+          },
+          {
+            "when": {
+              "season": [
+                "winter"
+              ]
+            },
+            "text": "ไปทางเหนือกัน ยังไม่มีใครเหยียบหิมะตรงนั้นเลย"
+          },
+          {
+            "text": "ไปทางเหนือกัน กลีบซากุระกำลังเต็มทางเลย"
+          }
+        ],
+        "ฉันเดินช้านะ เธอไม่ต้องรีบตาม"
+      ]
+    },
+    "two_back": {
+      "do": {
+        "set_flag": "two_told"
+      },
+      "lines": [
+        "ลุง Gen กับ Mio หลานของเขา ลุงเป็นช่างไม้ สะพานที่เธอข้ามมาก็ฝีมือลุงกับปู่ฉัน",
+        "ไปอยู่ในเมืองกันหลายปี ฉันนึกว่าจะไม่กลับแล้ว บ้านเขาอยู่ฝั่งตะวันออก ข้างต้นซากุระ",
+        "ลุงดูดุ แต่ไม่ดุหรอก ส่วน Mio... เดี๋ยวเธอก็รู้เอง"
+      ],
+      "next": "hub_more"
+    },
+    "two_glad": {
+      "do": {
+        "set_flag": "two_gladly"
+      },
+      "lines": [
+        "ก็เสียงดังขึ้นเยอะนะ เมื่อก่อนฉันได้ยินน้ำจากหน้าบ้าน ตอนนี้ได้ยิน Mio",
+        "...ฉันยังเก็บถ้วยของสองคนนั้นไว้อยู่เลย ล้างทุกปีด้วย อย่าไปบอกเขานะ"
+      ],
+      "next": "hub_more"
+    },
+    "season_summer": {
+      "do": {
+        "set_flag": "haruki_summer"
+      },
+      "lines": [
+        "หน้าร้อนที่นี่เสียงดังนะ ทั้งแมลง ทั้งน้ำ ทั้ง Mio",
+        "ตอนค่ำลองเดินไปทางลำธารสิ มีหิ่งห้อย ฉันเคยนับได้ยี่สิบสามตัว แล้วก็ลืมว่านับตัวไหนไปแล้ว"
+      ],
+      "next": "hub_more"
+    },
+    "season_autumn": {
+      "do": {
+        "set_flag": "haruki_autumn"
+      },
+      "lines": [
+        "ฉันชอบหน้านี้ที่สุด ต้นไม้มันทิ้งของที่ไม่ต้องใช้แล้ว โดยไม่ดูเสียดายเลย",
+        "ใต้ต้นสนมีเกาลัดนะ ระวังหนามด้วย"
+      ],
+      "next": "hub_more"
+    },
+    "season_winter": {
+      "do": {
+        "set_flag": "haruki_winter"
+      },
+      "lines": [
+        "เงียบใช่ไหม หิมะมันเก็บเสียงไว้หมดเลย",
+        "เมื่อก่อนหน้านี้ฉันแทบไม่ออกจากบ้าน ปีนี้ยังไม่ได้อยู่บ้านสักวัน"
+      ],
+      "next": "hub_more"
+    },
+    "fest_spring": {
+      "lines": [
+        "มาแล้ว กลีบปีนี้เยอะกว่าทุกปีเลย"
+      ],
+      "choices": [
+        {
+          "text": "ลอยกันเลย",
+          "next": "fest_spring_go"
+        },
+        {
+          "text": "เดี๋ยวกลับมานะ",
+          "next": "fest_later"
+        }
+      ]
+    },
+    "fest_spring_go": {
+      "lines": [
+        {
+          "who": "haruki",
+          "text": "คนละกำนะ แล้วพูดเรื่องที่อยากเก็บไว้"
+        },
+        {
+          "who": "mio",
+          "text": "ฉันเก็บเรื่องที่ทุกคนแย่งกันพูดตอนกินข้าว"
+        },
+        {
+          "who": "gen",
+          "text": "ลุงเก็บเรื่องสะพานไม่พัง ...กับเรื่องข้าวถ้วยที่สาม"
+        },
+        {
+          "who": "mio",
+          "text": "ลุงยอมรับแล้ว!"
+        },
+        {
+          "who": "haruki",
+          "text": "ฉันเก็บปีนี้ไว้ทั้งปีเลยได้ไหม"
+        },
+        {
+          "who": "haruki",
+          "text": "เธอล่ะ"
+        }
+      ],
+      "choices": [
+        {
+          "text": "เก็บเสียงของที่นี่",
+          "next": "fest_spring_0"
+        },
+        {
+          "text": "เก็บคืนนี้",
+          "next": "fest_spring_1"
+        }
+      ]
+    },
+    "fest_spring_0": {
+      "lines": [
+        {
+          "who": "haruki",
+          "text": "งั้นต้องเก็บให้ดังหน่อย Mio เสียงดังมาก"
+        }
+      ],
+      "next": "fest_spring_end"
+    },
+    "fest_spring_1": {
+      "lines": [
+        {
+          "who": "gen",
+          "text": "ดี คืนนี้ไม่หนัก ถือกลับได้"
+        }
+      ],
+      "next": "fest_spring_end"
+    },
+    "fest_spring_end": {
+      "do": {
+        "celebrate": "spring"
+      },
+      "lines": [
+        {
+          "who": "haruki",
+          "text": "ดูสิ มันลอยไปพร้อมกันหมดเลย ไม่มีกลีบไหนไปคนเดียว"
+        }
+      ]
+    },
+    "fest_winter": {
+      "lines": [
+        "มาแล้วเหรอ เอาฟืนมาวางตรงนี้ ไฟกำลังดีเลย"
+      ],
+      "choices": [
+        {
+          "text": "ใส่ฟืนลงไฟ",
+          "next": "fest_winter_go"
+        },
+        {
+          "text": "เดี๋ยวกลับมานะ",
+          "next": "fest_later"
+        }
+      ]
+    },
+    "fest_winter_go": {
+      "lines": [
+        {
+          "who": "haruki",
+          "text": "คืนสุดท้ายของปี ใครมีอะไรไม่อยากหอบข้ามไป ก็ทิ้งลงไฟไว้ตรงนี้"
+        },
+        {
+          "who": "mio",
+          "text": "ฉันทิ้งเรื่องที่คิดว่ากลับมาแล้วจะไม่มีที่ให้อยู่"
+        },
+        {
+          "who": "gen",
+          "text": "ลุงทิ้งตะปู"
+        },
+        {
+          "who": "mio",
+          "text": "ลุง!"
+        },
+        {
+          "who": "gen",
+          "text": "พูดจริง สนิมทั้งนั้น"
+        },
+        {
+          "who": "haruki",
+          "text": "ฉันทิ้งเรื่องที่คอยนับว่ากินข้าวคนเดียวมากี่วัน"
+        },
+        {
+          "who": "haruki",
+          "text": "ของเธอล่ะ"
+        }
+      ],
+      "choices": [
+        {
+          "text": "ทิ้งเรื่องที่กลัวว่าจะหลงทาง",
+          "next": "fest_winter_0"
+        },
+        {
+          "text": "ปีนี้ไม่มีอะไรอยากทิ้ง",
+          "next": "fest_winter_1"
+        }
+      ]
+    },
+    "fest_winter_0": {
+      "lines": [
+        {
+          "who": "haruki",
+          "text": "ไม่ต้องกลัวแล้ว เธอมาถูกตั้งแต่วันแรก"
+        }
+      ],
+      "next": "fest_winter_end"
+    },
+    "fest_winter_1": {
+      "lines": [
+        {
+          "who": "mio",
+          "text": "โห งั้นปีหน้าก็เอาให้เหมือนเดิมเลย"
+        }
+      ],
+      "next": "fest_winter_end"
+    },
+    "fest_winter_end": {
+      "do": {
+        "celebrate": "winter"
+      },
+      "lines": [
+        {
+          "who": "haruki",
+          "text": "ไฟดับเมื่อไหร่ก็ปีใหม่เมื่อนั้น ไม่ต้องรีบเติม แล้วก็ไม่ต้องรีบดับ"
+        }
+      ]
+    },
+    "fest_wait": {
+      "lines": [
+        "รออีกแป๊บนะ คนอื่นกำลังเดินมา"
+      ]
+    },
+    "fest_later": {
+      "lines": [
+        "ได้ ยังไม่ดึกหรอก"
+      ]
+    },
+    "plan_haruki_visit": {
+      "do": {
+        "plan": "haruki_visit"
+      },
+      "lines": [
+        "บ้านเธอเหรอ ไปสิ ฉันยังไม่เคยเห็นข้างในเลย",
+        "เดี๋ยวฉันเดินตามไป เปิดประตูไว้ให้ด้วยล่ะ"
+      ]
+    },
+    "at_home": {
+      "lines": [
+        [
+          {
+            "when": {
+              "comfort": 24
+            },
+            "text": "โห... น่าอยู่กว่าบ้านฉันอีก เธอจัดเองหมดเลยเหรอ"
+          },
+          {
+            "when": {
+              "comfort": 14
+            },
+            "text": "อุ่นดีนะ เห็นแล้วรู้เลยว่ามีคนอยู่จริง ๆ"
+          },
+          {
+            "text": "ยังโล่งอยู่นะ แต่ฉันชอบ ห้องโล่ง ๆ นั่งแล้วหัวก็โล่งตาม"
+          }
+        ],
+        "บ้านหลังนี้ปิดไว้นานเลย ดีใจนะที่มีแสงออกมาจากหน้าต่างอีก"
+      ],
+      "next": "hub",
+      "do": {
+        "set_flag": "seen_room_haruki"
+      }
+    },
+    "at_home_again": {
+      "lines": [
+        "นั่งเพลินเลย ขออยู่อีกแป๊บนะ"
+      ],
+      "next": "hub"
+    }
+  }
+}

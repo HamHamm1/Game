@@ -1,0 +1,14 @@
+{
+  "id": "ayu",
+  "display_name": "Ayu",
+  "label": "ปลาอายุ",
+  "category": "ingredient",
+  "stack_size": 20,
+  "base_value": 14,
+  "tags": [
+    "ingredient",
+    "fish",
+    "perishable"
+  ],
+  "text": "ปลาตัวเรียวจากลำธาร เนื้อหวาน"
+}
