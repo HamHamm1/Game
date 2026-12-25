@@ -581,7 +581,9 @@ To keep Phase 0/1 honest about scope (master-prompt §41 MVP rule, §38
 - No multiplayer/networking (the old MMORPG had a WebSocket server; the
   new project is **single-player only** unless a future design doc
   explicitly revisits this — nothing in this architecture assumes or
-  blocks networking, but nothing is built for it either).
+  blocks networking, but nothing is built for it either). The one use of the
+  network is the live talk with a villager (`src/ai/`, `LiveTalk`, M2.14),
+  which is optional and falls back to authored lines.
 - No terrain/chunk streaming beyond synchronous region/location swapping
   until profiling justifies it (§3).
 - No GOAP/perception-FSM-grade NPC AI (§7).

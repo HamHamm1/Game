@@ -107,6 +107,10 @@ func _build() -> void:
 	UiKit.heading(inner, "เสียง", UiKit.HEAD, UiKit.PINK)
 	_add_slider(inner, "ระดับเสียง", 0.0, 1.0, 0.05, "sound_volume")
 
+	UiKit.heading(inner, "คุยสดกับ AI", UiKit.HEAD, UiKit.PINK)
+	var ai := _big_button(inner, "ใส่คีย์และเลือกโมเดล", "")
+	ai.pressed.connect(func(): WorldEvents.ai_settings_requested.emit())
+
 	UiKit.heading(inner, "การบังคับ", UiKit.HEAD, UiKit.PINK)
 	_add_slider(inner, "ความไวหันซ้ายขวา", 0.0005, 0.012, 0.0005, "look_sensitivity_x")
 	_add_slider(inner, "ความไวเงยก้ม", 0.0005, 0.012, 0.0005, "look_sensitivity_y")

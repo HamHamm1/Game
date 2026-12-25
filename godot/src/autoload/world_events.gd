@@ -55,6 +55,8 @@ signal sign_requested(uid: String)
 signal placed_changed(uid: String)
 ## Build mode started, stopped, or holds something else.
 signal building_changed()
+## The page for the live talk's key and model was asked for.
+signal ai_settings_requested()
 ## The player wants to fish; `spot` is where the line lands.
 signal fishing_requested(spot: Vector3)
 

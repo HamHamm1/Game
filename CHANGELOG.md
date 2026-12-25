@@ -13,6 +13,36 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.14 — Live talk with Haruki `NEEDS TESTING`
+
+DIALOGUE_DESIGN.md Level 3, first slice. Not ANDROID VERIFIED, and **not yet tried
+against the real API** (no key in the build container): tested against a mock provider
+and a local server that speaks the same streaming format.
+
+- "คุยอะไรก็ได้ (พิมพ์เอง)" in Haruki's menu opens `TalkPanel`: type anything, the
+  answer is written out as it arrives. It sits at the bottom, and at the top while
+  typing. Stop, leave, or go on at any time.
+- `src/ai/`: `LlmProvider` (the seam), `AnthropicProvider` (raw HTTPS + SSE, polled, one
+  retry), `MockProvider` (tests), `AiConfig`, `DialogueContext`, `PromptBuilder`,
+  `ReplyCheck`. `LiveTalk` (autoload) only coordinates. Settings and rules are in
+  `data/ai/config.json`, Haruki's character in `data/npc_profiles/haruki.json`, both
+  versioned.
+- Haruki knows the time, weather, where they are, how close you are, what happened
+  between you, open errands and what you placed; remembers short notes about the player
+  (16) and the recent talk (32 lines), both in the save.
+- The model picks words, one of 7 moods, whether a talk was meaningful, and a note.
+  Everything is checked. The game decides: at most +1 closeness a day, from the third
+  exchange. It cannot give items, start quests or move the story.
+- No net, bad key, no credit, busy, cut off or refused: an authored line and a short
+  reason. The authored story needs no key.
+- Key: entered by the phone's owner (pause menu, or the talk itself), kept in
+  `user://ai.cfg` in the app's private folder, never in the repo, APK, saves or logs. The
+  file is scrambled, not truly secure against someone holding the phone. **A public
+  release needs a server of our own** (`endpoint` in the config), never a shipped key.
+- Default model Claude Opus 5.6, Sonnet 5.6 and Haiku 5.5 selectable; refusal fallback on
+  for the first two. An estimate of the money spent is shown.
+- Android: `INTERNET` permission on.
+
 ### Phase 2 M2.13 — Do as you like: placing, planting, gathering, selling, mixing `NEEDS TESTING`
 
 Only the owner's models. **NOT** ANDROID VERIFIED.

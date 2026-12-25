@@ -86,6 +86,14 @@ func _ready() -> void:
 	sign_panel.name = "SignPanel"
 	add_child(sign_panel)
 
+	var talk := TalkPanel.new()
+	talk.name = "TalkPanel"
+	add_child(talk)
+
+	var ai := AiPanel.new()
+	ai.name = "AiPanel"
+	add_child(ai)
+
 	pause_menu = PauseMenu.new()
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)

@@ -31,6 +31,7 @@ var _last_talk: Dictionary = {}    # npc id -> day index
 var _doing: Dictionary = {}        # npc id -> {"place", "where"} right now (not saved)
 var _ration_day: Dictionary = {}   # item -> day its ration was taken
 var _gift_day: Dictionary = {}     # npc id -> day of the last gift
+var _good_talk_day: Dictionary = {}   # npc id -> day of the last live talk that counted
 var _gift := {"id": "", "quality": 0}   # the gift being talked about (not saved)
 var _daily_done_day: int = -1      # the last day an errand was finished
 
@@ -190,6 +191,18 @@ func set_doing(npc: String, place: String, where: String) -> void:
 func is_doing(npc: String, places: Array) -> bool:
 	return String(_doing.get(npc, {}).get("place", "")) in places
 
+func where_is(npc: String) -> String:
+	return String(_doing.get(npc, {}).get("where", ""))
+
+## A real talk, once a day at most. What it is worth is decided here, never by the model.
+func good_talk(npc: String) -> bool:
+	if int(_good_talk_day.get(npc, -1)) == TimeManager.day_index:
+		return false
+	_good_talk_day[npc] = TimeManager.day_index
+	_affinity[npc] = affinity(npc) + 1
+	_changed("good_talk")
+	return true
+
 func affinity(npc: String) -> int:
 	return int(_affinity.get(npc, 0))
 
@@ -288,7 +301,7 @@ func get_save_data() -> Dictionary:
 	return {"quests": _quest_state.duplicate(), "flags": _flags.keys(),
 		"affinity": _affinity.duplicate(), "last_talk": _last_talk.duplicate(),
 		"daily_done_day": _daily_done_day, "ration_day": _ration_day.duplicate(),
-		"gift_day": _gift_day.duplicate()}
+		"gift_day": _gift_day.duplicate(), "good_talk_day": _good_talk_day.duplicate()}
 
 func load_save_data(data: Dictionary) -> void:
 	_quest_state.clear()
@@ -299,6 +312,7 @@ func load_save_data(data: Dictionary) -> void:
 	_daily_done_day = int(data.get("daily_done_day", -1))
 	_ration_day = (data.get("ration_day", {}) as Dictionary).duplicate()
 	_gift_day = (data.get("gift_day", {}) as Dictionary).duplicate()
+	_good_talk_day = (data.get("good_talk_day", {}) as Dictionary).duplicate()
 	_flags.clear()
 	for f in data.get("flags", []):
 		_flags[String(f)] = true

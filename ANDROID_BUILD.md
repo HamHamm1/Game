@@ -175,9 +175,9 @@ Then run the verification checklist: **`godot/ANDROID_VERIFICATION.md`**
 - **Package:** `com.aletheia.phase1`, version `0.1.0-phase1` (code 1).
 - **Screen:** immersive mode on; all size buckets supported (mobile-first,
   MOBILE_FIRST.md §4).
-- **Permissions:** none requested (Phase 1 is fully offline — no `INTERNET`).
-  When the Phase 3 LLM dialogue lands (DIALOGUE_DESIGN.md), add the
-  `internet` permission then, not before.
+- **Permissions:** `INTERNET` only, for the live talk (M2.14,
+  DIALOGUE_DESIGN.md). Nothing else in the game uses the network, and without
+  a key in the settings nothing is ever sent.
 - **Renderer:** the project uses the **Mobile** renderer on Android
   (`project.godot` `rendering_method.mobile="mobile"`).
 

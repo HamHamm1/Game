@@ -1,8 +1,8 @@
 extends Node
-## DialogueManager — runs authored conversations (DIALOGUE_DESIGN.md §9, Level 1:
-## fully authored, no network, no AI). Holds only WHERE a conversation is; every
-## condition and state change goes through StoryState, the text lives in
-## data/dialogue/<id>.json, and DialogueBox draws it.
+## DialogueManager — runs authored conversations (DIALOGUE_DESIGN.md §9, Level 1). A
+## choice leading to LIVE hands over to LiveTalk (Level 3) until end(). Holds only
+## WHERE a conversation is; every condition and state change goes through StoryState,
+## the text lives in data/dialogue/<id>.json, and DialogueBox draws it.
 ##
 ## A file has ordered `entries` ({when, node}; the first that matches opens the
 ## conversation) and `nodes` ({do, lines, choices | next}). A line is a string, or
@@ -10,11 +10,14 @@ extends Node
 
 signal changed()   # new text / choices to show, or the conversation ended
 
+const LIVE := "@live"
 const DIR := "res://data/dialogue"
 
 var text: String = ""
 var choices: Array[Dictionary] = []   # the choices on offer (empty = tap to go on)
 var speaker: String = ""
+var npc_id: String = ""
+var live: bool = false   # free conversation: TalkPanel shows LiveTalk instead
 
 var _npc: NpcPrototype
 var _data: Dictionary = {}
@@ -49,6 +52,7 @@ func start(id: String, npc: NpcPrototype) -> bool:
 	for e: Dictionary in _data.get("entries", []):
 		if StoryState.matches(e.get("when", {})):
 			_npc = npc
+			npc_id = npc.dialogue_id if npc != null else id
 			speaker = npc.display_name if npc != null else String(_data.get("speaker", id))
 			_open = true
 			if npc != null:
@@ -61,7 +65,7 @@ func start(id: String, npc: NpcPrototype) -> bool:
 
 ## Tap: next line, next node, or the end. Ignored while a choice is awaited.
 func advance() -> void:
-	if not _open or not choices.is_empty():
+	if not _open or live or not choices.is_empty():
 		return
 	if _line + 1 < (_node["lines"] as Array).size():
 		_line += 1
@@ -79,6 +83,7 @@ func end() -> void:
 	if not _open:
 		return
 	_open = false
+	live = false
 	text = ""
 	choices = []
 	GameInput.set_gameplay_locked(false)
@@ -89,7 +94,18 @@ func end() -> void:
 	_npc = null
 	changed.emit()
 
+## Let the villager's hands go with words that LiveTalk brought.
+func gesture(words: String) -> void:
+	if is_instance_valid(_npc):
+		_npc.speak(words)
+
 func _enter(id: String) -> void:
+	if id == LIVE:
+		live = true
+		text = ""
+		choices = []
+		changed.emit()
+		return
 	_node = (_data["nodes"] as Dictionary).get(id, {})
 	if _node.is_empty():
 		push_error("DialogueManager: missing node '%s'" % id)

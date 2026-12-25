@@ -1,7 +1,7 @@
 class_name DialogueBox
 extends ModalPanel
 ## The conversation panel: speaker, one line of text, and large choice buttons.
-## Tapping anywhere finishes the line, then goes on; E / Space and 1-6 do the same on a
+## Tapping anywhere finishes the line, then goes on; E / Space and 1-9 do the same on a
 ## keyboard. Pure view of DialogueManager (which owns the gameplay lock).
 
 const LETTERS_PER_SECOND := 48.0
@@ -46,7 +46,10 @@ func _on_tap() -> void:
 		DialogueManager.advance()
 
 func _refresh() -> void:
-	set_open(DialogueManager.is_open())
+	if visible and DialogueManager.live:   # TalkPanel takes over, the lock stays
+		visible = false
+		return
+	set_open(DialogueManager.is_open() and not DialogueManager.live)
 	clear(_choices)
 	if not visible:
 		return
@@ -69,7 +72,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if k.physical_keycode in [KEY_E, KEY_SPACE, KEY_ENTER]:
 		_on_tap()
-	elif k.physical_keycode >= KEY_1 and k.physical_keycode <= KEY_6:
+	elif k.physical_keycode >= KEY_1 and k.physical_keycode <= KEY_9:
 		DialogueManager.choose(k.physical_keycode - KEY_1)
 	else:
 		return

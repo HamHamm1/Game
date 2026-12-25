@@ -496,6 +496,10 @@ design.
 
 ## 19. Development Priority (when this system's phase arrives)
 
+> **Built so far (M2.14):** DlgMVP 1, most of 2, and a small part of 3 (short memories,
+> mood, one relationship event). See `src/ai/`, `LiveTalk` and CHANGELOG.md. No quest,
+> gift or romance actions, no debug panel, no server of our own yet.
+
 Aligns with TECHNICAL_ROADMAP.md phases (this system spans Phase 3–6):
 
 - **DlgMVP 1:** Dialogue UI · DialogueManager · `ILLMProvider` ·
