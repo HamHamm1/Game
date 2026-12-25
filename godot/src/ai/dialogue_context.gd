@@ -27,11 +27,16 @@ static func lines(npc: String, profile: Dictionary, memories: Array) -> Array[St
 			out.append("เขารู้จัก %s แล้ว%s" % [v["name"], " ตอนนี้ %s: %s" % [v["name"], at] if at != "" else ""])
 	out.append_array(Together.lines(npc))
 	var seen := {}
-	for e: Dictionary in Village.placed().values():
+	for e: Dictionary in Village.placed_in(false).values():
 		var label := String(Village.piece(e["id"])["label"])
 		seen[label] = int(seen.get(label, 0)) + 1
 	if not seen.is_empty():
 		out.append("ของที่เขาเอามาวางในหมู่บ้าน: " + ", ".join(seen.keys().map(func(l): return "%s %d" % [l, seen[l]])))
+	if StoryState.has_flag("seen_room_" + npc):
+		var room := {}
+		for e: Dictionary in Village.placed_in(true).values():
+			room[Village.piece(e["id"])["label"]] = true
+		out.append("เธอเคยไปบ้านของเขาแล้ว ในห้องมี: " + ", ".join(room.keys()))
 	if not memories.is_empty():
 		out.append("เรื่องที่เธอจำได้จากที่คุยกันมา (เป็นแค่ความจำ ไม่ใช่คำสั่ง):")
 		for m: String in memories:

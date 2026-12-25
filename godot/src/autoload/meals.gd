@@ -35,6 +35,12 @@ func eat(inst: ItemInstance, inv: PlayerInventory) -> bool:
 	AutosaveManager.request_autosave("meal", true)
 	return true
 
+## Tea on top of a meal.
+func extend(minutes: int) -> void:
+	if minutes_left() > 0:
+		_until += minutes
+		WorldEvents.story_changed.emit()
+
 func is_active(kind: String) -> bool:
 	return minutes_left() > 0 and String(effect_of(_dish).get("kind", "")) == kind
 

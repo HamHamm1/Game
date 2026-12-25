@@ -30,9 +30,15 @@ func _ready() -> void:
 	_glow.albedo_color = Color(UiKit.PINK, 0.35)
 	WorldEvents.game_loaded.connect(stop)
 	WorldEvents.location_entered.connect(func(_p): stop())
+	WorldEvents.location_exited.connect(stop)
 
 func _pieces() -> PlacedPieces:
-	return get_tree().get_first_node_in_group(PlacedPieces.GROUP) as PlacedPieces
+	return PlacedPieces.current(get_tree())
+
+## The player, as the pieces count: from the middle of the room, or of the village.
+func _player_at() -> Vector2:
+	var p := player.global_position - _pieces().global_position
+	return Vector2(p.x, p.z)
 
 ## Take a piece in hand ("" = empty hands, to move and take back).
 func start(id: String) -> void:
@@ -123,13 +129,17 @@ func _piece_in_hand() -> void:
 	var yaw := _yaw
 	if bool(p.get("snap", false)):
 		_at = _joined(p, _at)
-	PlacedPieces.stand(_ghost, p, _at.x, _at.y, yaw)
+	var fit := _pieces().settle(p, _at, yaw, _size)
+	_at = fit[0]
+	yaw = fit[1]
+	_pieces().put(_ghost, p, _at.x, _at.y, yaw)
+	_ghost.position += _pieces().global_position
 	var was := problem
 	problem = _pieces().reason(p, _at.x, _at.y, yaw, _size, _moving)
 	if problem == "" and _moving == "":
 		problem = Village.refusal(piece_id)
 	if problem == "" and String(p.get("collide", "")) != "" and PlacedPieces.inside(
-			PlacedPieces.area(p, _at.x, _at.y, yaw, _size, 0.45), Vector2(player.global_position.x, player.global_position.z)):
+			PlacedPieces.area(p, _at.x, _at.y, yaw, _size, 0.45), _player_at()):
 		problem = "ถอยออกมาอีกนิด"
 	_tint.albedo_color = Color(UiKit.MOSS, 0.30) if problem == "" else Color(0.9, 0.25, 0.25, 0.45)
 	if problem != was:
@@ -160,7 +170,7 @@ func _joined(p: Dictionary, at: Vector2) -> Vector2:
 	var along := Vector2(cos(_yaw), -sin(_yaw)) * half
 	var best := at
 	var best_d := 0.8
-	for uid: String in Village.placed():
+	for uid: String in _pieces().entries():
 		var e: Dictionary = Village.placed()[uid]
 		if uid == _moving or e["id"] != piece_id:
 			continue
@@ -177,16 +187,20 @@ func _joined(p: Dictionary, at: Vector2) -> Vector2:
 ## Where the player looks, on the ground, at most REACH away.
 func _look_at() -> Vector2:
 	var cam := player.camera_rig.camera
-	var from := cam.global_position
+	var from := cam.global_position - _pieces().global_position
 	var dir := -cam.global_basis.z
+	var held := Village.piece(piece_id)
 	var d := 1.0
 	while d < REACH:
 		var q := from + dir * d
-		if q.y <= GroundSampler.height_at(q.x, q.z):
-			return Vector2(q.x, q.z)
-		d += 0.2
+		var at := Vector2(q.x, q.z)
+		if at != _pieces().clamp_look(at):   # a wall
+			return _pieces().clamp_look(at)
+		if q.y <= _pieces().look_height(at, held):
+			return at
+		d += 0.2 if held.is_empty() or not held.has("room") else 0.1
 	var flat := Vector2(dir.x, dir.z).normalized() * (REACH - 3.0)
-	return Vector2(from.x, from.z) + flat
+	return _pieces().clamp_look(Vector2(from.x, from.z) + flat)
 
 func _light(uid: String) -> void:
 	if is_instance_valid(_lit):

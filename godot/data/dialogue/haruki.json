@@ -281,6 +281,23 @@
     },
     {
       "when": {
+        "doing": {
+          "haruki": "visit"
+        },
+        "not_flag": "seen_room_haruki"
+      },
+      "node": "at_home"
+    },
+    {
+      "when": {
+        "doing": {
+          "haruki": "visit"
+        }
+      },
+      "node": "at_home_again"
+    },
+    {
+      "when": {
         "quest": {
           "daily": "active"
         },
@@ -2403,6 +2420,13 @@
           "next": "plan_stroll"
         },
         {
+          "when": {
+            "can_do": "haruki_visit"
+          },
+          "text": "ไปบ้านฉันไหม",
+          "next": "plan_haruki_visit"
+        },
+        {
           "text": "ไว้ก่อนดีกว่า",
           "next": "bye"
         }
@@ -2700,6 +2724,47 @@
       "lines": [
         "ได้ ยังไม่ดึกหรอก"
       ]
+    },
+    "plan_haruki_visit": {
+      "do": {
+        "plan": "haruki_visit"
+      },
+      "lines": [
+        "บ้านเธอเหรอ ไปสิ ฉันยังไม่เคยเห็นข้างในเลย",
+        "เดี๋ยวฉันเดินตามไป เปิดประตูไว้ให้ด้วยล่ะ"
+      ]
+    },
+    "at_home": {
+      "lines": [
+        [
+          {
+            "when": {
+              "comfort": 24
+            },
+            "text": "โห... น่าอยู่กว่าบ้านฉันอีก เธอจัดเองหมดเลยเหรอ"
+          },
+          {
+            "when": {
+              "comfort": 14
+            },
+            "text": "อุ่นดีนะ เห็นแล้วรู้เลยว่ามีคนอยู่จริง ๆ"
+          },
+          {
+            "text": "ยังโล่งอยู่นะ แต่ฉันชอบ ห้องโล่ง ๆ นั่งแล้วหัวก็โล่งตาม"
+          }
+        ],
+        "บ้านหลังนี้ปิดไว้นานเลย ดีใจนะที่มีแสงออกมาจากหน้าต่างอีก"
+      ],
+      "next": "hub",
+      "do": {
+        "set_flag": "seen_room_haruki"
+      }
+    },
+    "at_home_again": {
+      "lines": [
+        "นั่งเพลินเลย ขออยู่อีกแป๊บนะ"
+      ],
+      "next": "hub"
     }
   }
 }

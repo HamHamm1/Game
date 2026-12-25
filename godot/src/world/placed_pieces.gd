@@ -1,6 +1,6 @@
 class_name PlacedPieces
 extends Node3D
-## Draws what the player has put down (Village.placed) in this region, and answers
+## Draws what the player has put down (Village.placed_in) in this region, and answers
 ## whether a piece fits somewhere. Grass under a flat or solid piece is hidden while it
 ## stands there, and the villagers' navmesh follows.
 
@@ -35,14 +35,43 @@ func _ready() -> void:
 	WorldEvents.day_started.connect(func(_d): _regrow())
 	_on_changed("")
 
+## What stands here: uid -> as in Village.placed(). RoomPieces answers for a house.
+func entries() -> Dictionary:
+	return Village.placed_in(false)
+
+## Whether the player may rearrange it.
+func is_players() -> bool:
+	return true
+
+## The pieces around the player now, or null where nothing may be moved.
+static func current(tree: SceneTree) -> PlacedPieces:
+	for n: PlacedPieces in tree.get_nodes_in_group(GROUP):
+		if (n is RoomPieces) == (Homes.here != "") and n.is_players() and not n.is_queued_for_deletion():
+			return n
+	return null
+
+func put(n: Node3D, p: Dictionary, x: float, z: float, yaw: float) -> void:
+	stand(n, p, x, z, yaw)
+
+## Ground height for the look of someone holding `p` ({} = empty hands).
+func look_height(at: Vector2, _p: Dictionary) -> float:
+	return GroundSampler.height_at(at.x, at.y)
+
+func clamp_look(at: Vector2) -> Vector2:
+	return at
+
+## Where a piece aimed at `at` ends up: [place, yaw].
+func settle(_p: Dictionary, at: Vector2, yaw: float, _size: float) -> Array:
+	return [at, yaw]
+
 func _on_changed(uid: String) -> void:
-	for u: String in ([uid] if uid != "" else _nodes.keys() + Village.placed().keys()):
+	for u: String in ([uid] if uid != "" else _nodes.keys() + entries().keys()):
 		_redo(u)
 	_refresh_nav()
 
 func _regrow() -> void:
-	for uid: String in Village.placed():
-		if Village.piece(Village.placed()[uid]["id"]).has("grow_days"):
+	for uid: String in entries():
+		if Village.piece(entries()[uid]["id"]).has("grow_days"):
 			_redo(uid)
 
 func _redo(uid: String) -> void:
@@ -51,12 +80,12 @@ func _redo(uid: String) -> void:
 		_nodes.erase(uid)
 	GlbScatter.uncover(_covers.get(uid, []))
 	_covers.erase(uid)
-	if not Village.placed().has(uid):
+	if not entries().has(uid):
 		return
-	var e: Dictionary = Village.placed()[uid]
+	var e: Dictionary = entries()[uid]
 	var p := Village.piece(e["id"])
 	var n := build(p, float(e["size"]) * lerpf(0.3, 1.0, Village.grown(uid)), true)
-	stand(n, p, float(e["x"]), float(e["z"]), float(e["yaw"]))
+	put(n, p, float(e["x"]), float(e["z"]), float(e["yaw"]))
 	_give_use(n, p, uid, e)
 	add_child(n)
 	_nodes[uid] = n
@@ -92,10 +121,10 @@ func _give_use(n: Node3D, p: Dictionary, uid: String, e: Dictionary) -> void:
 	var tall := PropKit.height(path_of(p), scale_of(p, float(e["size"])))
 	var spot: Interactable = null
 	match String(p.get("use", "")):
-		"rest": spot = RestSpot.new()
+		"rest": spot = RestSpot.new("cushion" if p.has("room") else "bench")
 		"cook": spot = CookSpot.new()
 		"trade": spot = TradeSpot.new()
-		"dry", "crop", "sign": spot = PieceSpot.new(uid, p["use"])
+		"dry", "crop", "sign", "sleep", "tea", "read": spot = PieceSpot.new(uid, p["use"])
 		"lamp":
 			var lamp := Marker3D.new()
 			lamp.position.y = tall * 0.6
@@ -147,8 +176,8 @@ static func inside(a: Dictionary, at: Vector2) -> bool:
 
 func _solids(skip: String) -> Array:
 	var out: Array = []
-	for uid: String in Village.placed():
-		var e: Dictionary = Village.placed()[uid]
+	for uid: String in entries():
+		var e: Dictionary = entries()[uid]
 		var p := Village.piece(e["id"])
 		if uid != skip and String(p.get("collide", "")) != "":
 			out.append(area(p, e["x"], e["z"], e["yaw"], e["size"], PAD))
@@ -171,8 +200,8 @@ func reason(p: Dictionary, x: float, z: float, yaw: float, size: float, skip: St
 		if q.grow(minf(r, 0.6) - 0.4).has_point(at):
 			return "มีของอยู่แล้ว"
 	var mine := area(p, x, z, yaw, size, 0.0)
-	for uid: String in Village.placed():
-		var e: Dictionary = Village.placed()[uid]
+	for uid: String in entries():
+		var e: Dictionary = entries()[uid]
 		var other := Village.piece(e["id"])
 		if uid != skip and String(other.get("collide", "")) != "" \
 				and (inside(mine, Vector2(e["x"], e["z"])) or inside(area(other, e["x"], e["z"], e["yaw"], e["size"], 0.0), at)):
@@ -197,8 +226,8 @@ func _refresh_nav() -> void:
 func piece_at(at: Vector2) -> String:
 	var best := ""
 	var best_d := 1.0
-	for uid: String in Village.placed():
-		var e: Dictionary = Village.placed()[uid]
+	for uid: String in entries():
+		var e: Dictionary = entries()[uid]
 		var a := area(Village.piece(e["id"]), e["x"], e["z"], e["yaw"], e["size"], 0.0)
 		var l := ((a["to"] as Transform2D) * at).abs() - (a["half"] as Vector2)
 		var d := Vector2(maxf(l.x, 0.0), maxf(l.y, 0.0)).length()

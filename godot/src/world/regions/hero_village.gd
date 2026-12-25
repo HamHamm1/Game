@@ -95,14 +95,14 @@ static func _smooth(pts: Array) -> PackedVector2Array:
 
 ## The 8 approved houses (A–H), every one enterable. [path, pos, yaw, prompt].
 const HOUSE_LAYOUT := [
-	[HOUSE_A, Vector3(-7.5, 0.0, -3.0), 22.0, "Enter house"],
-	[HOUSE_B, Vector3(8.0, 0.0, -13.0), -38.0, "Enter house"],
-	[HOUSE_4, Vector3(-6.5, 0.0, -42.0), 5.0, "Enter hall"],
-	[HOUSE_3, Vector3(-28.0, 0.0, -16.0), 32.0, "Enter house"],
-	[HOUSE_3, Vector3(18.0, 0.0, -6.0), -40.0, "Enter house"],
-	[HOUSE_3, Vector3(-26.0, 0.0, 6.0), 10.0, "Enter house"],
-	[HOUSE_7, Vector3(15.0, 0.0, -28.0), -28.0, "Enter house"],
-	[HOUSE_7, Vector3(-30.0, 0.0, -34.0), 48.0, "Enter house"],
+	[HOUSE_A, Vector3(-7.5, 0.0, -3.0), 22.0, "haruki"],
+	[HOUSE_B, Vector3(8.0, 0.0, -13.0), -38.0, "gen_mio"],
+	[HOUSE_4, Vector3(-6.5, 0.0, -42.0), 5.0, "hall"],
+	[HOUSE_3, Vector3(-28.0, 0.0, -16.0), 32.0, "store"],
+	[HOUSE_3, Vector3(18.0, 0.0, -6.0), -40.0, "mine"],
+	[HOUSE_3, Vector3(-26.0, 0.0, 6.0), 10.0, "spare"],
+	[HOUSE_7, Vector3(15.0, 0.0, -28.0), -28.0, "guest"],
+	[HOUSE_7, Vector3(-30.0, 0.0, -34.0), 48.0, "books"],
 ]
 
 var _excl: Array[Rect2] = []
@@ -317,7 +317,7 @@ const GLB_PROFILES := {
 ## with mesh-derived compound collision + an invisible entry trigger at the real
 ## doorway (the EXISTING entry system) when `interior` is given.
 func _glb_house(path: String, pos: Vector3, yaw_deg: float,
-		interior: String, prompt: String = "Enter house") -> void:
+		interior: String, home: String) -> void:
 	var p: Dictionary = GLB_PROFILES[path]
 	var width: float = p["width"]
 	# collide=false: we build our own mesh-derived collider, never the AABB box.
@@ -368,8 +368,20 @@ func _glb_house(path: String, pos: Vector3, yaw_deg: float,
 		var entry := LocationEntryPoint.new()
 		entry.location_scene = interior
 		entry.spawn_name = "PlayerSpawn"
-		entry.prompt = prompt
+		entry.home = home
+		entry.prompt = "เข้า" + String(Homes.get_one(home)["label"])
 		trigger.add_child(entry)
+		var plate := Label3D.new()   # whose house, read from close by
+		plate.text = String(Homes.get_one(home)["label"])
+		plate.font = load("res://assets/fonts/anuphan_medium.ttf")
+		plate.font_size = 48
+		plate.outline_size = 12
+		plate.pixel_size = 0.004
+		plate.outline_modulate = UiKit.CLOTH
+		plate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		plate.visibility_range_end = 9.0
+		plate.position = Vector3(doorx, lo.y + minf(wall_h * 0.68, 2.6), hi.z + 1.0)
+		h.add_child(plate)
 
 	# The model's porch and its steps, solid enough to stand on (the drawn ones are
 	# only a picture): a deck, and a ramp over the steps.

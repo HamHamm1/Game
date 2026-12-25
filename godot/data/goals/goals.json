@@ -108,6 +108,27 @@
     "coins": 250
   },
   {
+    "id": "home8",
+    "label": "บ้านเริ่มน่าอยู่ (ความน่าอยู่ 8)",
+    "stat": "comfort",
+    "target": 8,
+    "coins": 50
+  },
+  {
+    "id": "home16",
+    "label": "บ้านอบอุ่น (ความน่าอยู่ 16)",
+    "stat": "comfort",
+    "target": 16,
+    "coins": 120
+  },
+  {
+    "id": "home24",
+    "label": "บ้านที่ใครก็อยากมา (ความน่าอยู่ 24)",
+    "stat": "comfort",
+    "target": 24,
+    "coins": 250
+  },
+  {
     "id": "earn200",
     "label": "ขายของได้ 200 เหรียญ",
     "stat": "earned",

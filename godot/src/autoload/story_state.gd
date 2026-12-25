@@ -10,9 +10,9 @@ const QUESTS_DIR := "res://data/quests"
 const CONDITIONS: Array[String] = ["quest", "quest_ready", "daily_is", "flag", "not_flag",
 	"affinity", "affinity_below", "talked_today", "block", "not_block", "weather",
 	"can_gift", "not_can_gift", "gift_is", "gift_quality", "doing", "minute_between", "placed", "trip", "can_do",
-	"season", "festival", "festival_open", "festival_ready"]
+	"season", "festival", "festival_open", "festival_ready", "comfort"]
 const EFFECTS: Array[String] = ["set_flag", "start_quest", "complete_quest", "rest_until", "linger_until", "gift_dish",
-	"trip", "give_piece", "move_to", "koi_rises", "ending", "plan", "celebrate"]
+	"trip", "give_piece", "move_to", "koi_rises", "ending", "plan", "celebrate", "sleep_home"]
 ## What {word} stands for in any text until the player gives it a name.
 const UNNAMED := {"koi": "ปลาคาร์ป"}
 const NAME_LIMIT := 14
@@ -335,6 +335,7 @@ func matches(when: Dictionary) -> bool:
 					ok = ok and trip(npc) == String(v[npc])
 			"can_do": ok = Together.can(String(v))
 			"placed": ok = Village.count_placed() >= int(v)
+			"comfort": ok = Village.comfort() >= int(v)
 			"flag": ok = has_flag(String(v))
 			"not_flag": ok = not has_flag(String(v))
 			"talked_today": ok = int(_last_talk.get(String(v), -1)) == TimeManager.day_index
@@ -371,6 +372,9 @@ func apply(effects: Dictionary) -> bool:
 			"ending": WorldEvents.ending_reached.emit()
 			"move_to": WorldEvents.scene_moved.emit(v)
 			"rest_until": TimeManager.skip_to(int(REST_MINUTE[v]))
+			"sleep_home":
+				TimeManager.skip_to(int(REST_MINUTE[v]))
+				Village.woke_at_home()
 			_:
 				push_error("StoryState: unknown effect '%s'" % key)
 				ok = false

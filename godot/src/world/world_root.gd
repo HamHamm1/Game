@@ -23,6 +23,7 @@ var _lighting: RegionLightingController
 var _weather_fx: WeatherFX
 var _in_location: bool = false
 var _return_position: Vector3 = Vector3.ZERO
+var _return_yaw: float = 0.0
 
 func _ready() -> void:
 	# Input actions are registered by the GameInput autoload, so they exist
@@ -178,16 +179,22 @@ func _on_enter_location(scene_path: String, spawn_name: String) -> void:
 	if _in_location:
 		return
 	_return_position = player.global_position
+	_return_yaw = player.camera_rig.rotation.y
 	_in_location = true
 	var loc := location_loader.load_location(scene_path)
 	_place_player_at_spawn(loc, spawn_name)
+	player.camera_rig.set_look(0.0, -0.12)   # into the room, whichever way the door faced
+	if Homes.is_mine(Homes.here) and Village.move_in():
+		WorldEvents.notice_posted.emit("บ้านของเธอเอง กดปุ่มจัดวางเพื่อแต่งห้องได้เลย")
 
 func _on_exit_location() -> void:
 	if not _in_location:
 		return
+	Homes.here = ""
 	location_loader.unload()
 	_in_location = false
 	player.teleport_to(_return_position)
+	player.camera_rig.set_look(_return_yaw + PI, -0.05)   # back to the door
 
 func _place_player_at_spawn(root: Node3D, spawn_name: String) -> void:
 	if root == null:

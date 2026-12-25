@@ -6,9 +6,16 @@ extends Node
 const FILE := "res://data/village/pieces.json"
 const FIRST_COINS := 60
 const MAX_PLACED := 60
+const MAX_ROOM := 40            # inside the player's house
+## How pleasant the house has to be for each step up: a morning's reward grows with it.
+const COMFORT_STEPS: Array[int] = [8, 16, 24]
+const COMFORT_NAMES: Array[String] = ["ยังโล่งอยู่", "เริ่มน่าอยู่", "อบอุ่น", "ใครมาก็ไม่อยากกลับ"]
+## Already there the first time the player opens the door: [piece, x, z, yaw].
+const MOVE_IN := [["futon", -1.6, -1.8, 0.0], ["low_table", 0.6, -0.5, 0.0], ["cushion", 0.6, 0.35, 0.0], ["andon", -0.4, -2.6, 0.0]]
 const SIZE_MIN := 0.7
 const SIZE_MAX := 1.4
 const DRY_MINUTES := 480
+const TEA_MINUTES := 120
 const RAW_FISH: Array[StringName] = [&"ayu", &"masu", &"namazu"]
 
 var coins: int = FIRST_COINS
@@ -19,6 +26,8 @@ var _by_id: Dictionary = {}
 var _owned: Dictionary = {}     # id -> how many in store
 var _placed: Dictionary = {}    # uid -> {id, x, z, yaw, size, day, ...}
 var _next: int = 1
+var _moved_in: bool = false
+var _slept: int = -1            # the last day begun in the own bed
 var _foraged: Dictionary = {}   # place -> day last picked
 
 func _ready() -> void:
@@ -45,15 +54,28 @@ func give(id: String) -> void:
 func placed() -> Dictionary:
 	return _placed
 
+## The pieces inside the player's house, or those out in the village.
+func placed_in(room: bool) -> Dictionary:
+	var out := {}
+	for uid: String in _placed:
+		if is_indoor(_placed[uid]["id"]) == room:
+			out[uid] = _placed[uid]
+	return out
+
+func is_indoor(id: String) -> bool:
+	return bool(piece(id).get("room", false))
+
+## How many of `id` stand somewhere; without one, how many things are out in the village.
 func count_placed(id: String = "") -> int:
 	if id == "":
-		return _placed.size()
+		return placed_in(false).size()
 	return _placed.values().filter(func(e): return e["id"] == id).size()
 
 ## Why another `id` cannot be put down, or "".
 func refusal(id: String) -> String:
-	if _placed.size() >= MAX_PLACED:
-		return "วางครบ %d ชิ้นแล้ว เก็บบางชิ้นก่อน" % MAX_PLACED
+	var most := MAX_ROOM if is_indoor(id) else MAX_PLACED
+	if placed_in(is_indoor(id)).size() >= most:
+		return "วางครบ %d ชิ้นแล้ว เก็บบางชิ้นก่อน" % most
 	if count_placed(id) >= int(piece(id).get("max", MAX_PLACED)):
 		return "%sวางได้แค่ %d ชิ้น" % [piece(id)["label"], int(piece(id)["max"])]
 	if owned(id) == 0 and coins < int(piece(id)["price"]):
@@ -95,6 +117,64 @@ func _touched(uid: String) -> void:
 	WorldEvents.placed_changed.emit(uid)
 	WorldEvents.story_changed.emit()
 	AutosaveManager.request_autosave("village", true)
+
+# --- the player's house -----------------------------------------------------
+
+## The first time in: a bed, a table and a lamp are waiting.
+func move_in() -> bool:
+	if _moved_in:
+		return false
+	_moved_in = true
+	for m: Array in MOVE_IN:
+		_placed[str(_next)] = {"id": m[0], "x": m[1], "z": m[2], "yaw": m[3], "size": 1.0, "day": TimeManager.day_index}
+		_next += 1
+	_touched("")
+	return true
+
+## Each kind of furniture counts once: a varied room is a pleasant one.
+func comfort() -> int:
+	var kinds := {}
+	for e: Dictionary in placed_in(true).values():
+		kinds[e["id"]] = int(piece(e["id"]).get("comfort", 0))
+	return kinds.values().reduce(func(a, b): return a + b, 0)
+
+func comfort_level() -> int:
+	return COMFORT_STEPS.filter(func(s): return comfort() >= s).size()
+
+func comfort_text() -> String:
+	var l := comfort_level()
+	return "ความน่าอยู่ %d  %s" % [comfort(), COMFORT_NAMES[l]] \
+		+ ("  (อีก %d ถึงขั้นต่อไป)" % (COMFORT_STEPS[l] - comfort()) if l < COMFORT_STEPS.size() else "")
+
+## A night in the own bed: a pleasant room makes for a good morning, once a day.
+func woke_at_home() -> void:
+	if _slept == TimeManager.day_index or comfort_level() == 0:
+		return
+	_slept = TimeManager.day_index
+	for id: String in Skills.ids():
+		Skills.gain(id, 2 * comfort_level())
+	WorldEvents.notice_posted.emit("หลับสบาย: ประสบการณ์ทุกอย่าง +%d" % (2 * comfort_level()))
+
+func used_today(uid: String) -> bool:
+	return int(_placed.get(uid, {}).get("used", -1)) == TimeManager.day_index
+
+## Tea keeps a meal going; a book teaches a little. Once a day each. Returns what to say.
+func use(uid: String) -> String:
+	if not _placed.has(uid):
+		return ""
+	var kind := String(piece(_placed[uid]["id"]).get("use", ""))
+	if used_today(uid):
+		return "วันนี้ชงไปแล้ว ไว้พรุ่งนี้" if kind == "tea" else "วันนี้อ่านไปแล้ว ไว้พรุ่งนี้"
+	if kind == "tea" and Meals.minutes_left() == 0:
+		return "ยังไม่ได้กินอะไรเลย กินข้าวก่อนแล้วค่อยชงชา"
+	_placed[uid]["used"] = TimeManager.day_index
+	AutosaveManager.request_autosave("home", true)
+	if kind == "tea":
+		Meals.extend(TEA_MINUTES)
+		return "จิบชาอุ่น ๆ: %s นานขึ้น 2 ชั่วโมง" % Meals.active_text()
+	var id: String = Skills.ids()[TimeManager.day_index % Skills.ids().size()]
+	Skills.gain(id, 4)
+	return "อ่านเรื่อง%s: ประสบการณ์ +4" % Skills.label_of(id)
 
 # --- what placed pieces do --------------------------------------------------
 
@@ -207,7 +287,8 @@ func add_coins(n: int) -> void:
 
 func get_save_data() -> Dictionary:
 	return {"coins": coins, "earned": earned, "owned": _owned.duplicate(), "next": _next,
-		"placed": _placed.duplicate(true), "foraged": _foraged.duplicate()}
+		"placed": _placed.duplicate(true), "foraged": _foraged.duplicate(),
+		"moved_in": _moved_in, "slept": _slept}
 
 func load_save_data(data: Dictionary) -> void:
 	coins = int(data.get("coins", FIRST_COINS))
@@ -215,6 +296,8 @@ func load_save_data(data: Dictionary) -> void:
 	_owned = (data.get("owned", {}) as Dictionary).duplicate()
 	_foraged = (data.get("foraged", {}) as Dictionary).duplicate()
 	_next = int(data.get("next", 1))
+	_moved_in = bool(data.get("moved_in", false))
+	_slept = int(data.get("slept", -1))
 	_placed.clear()
 	var saved: Dictionary = data.get("placed", {})
 	for uid: String in saved:

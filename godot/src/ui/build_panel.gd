@@ -8,12 +8,12 @@ var _list: VBoxContainer
 var _detail: BoxContainer
 var _purse: Label
 var _chosen: String = ""
-var _indoors: bool = false
+var _title: Label
 
 func _ready() -> void:
 	build_frame(true)
 	var top := UiKit.stack(_col, 16, true)
-	UiKit.heading(top, "จัดหมู่บ้าน", UiKit.TITLE)
+	_title = UiKit.heading(top, "จัดหมู่บ้าน", UiKit.TITLE)
 	_purse = UiKit.label(top, "", UiKit.BODY, UiKit.PINK)
 	_purse.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_purse.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -27,27 +27,32 @@ func _ready() -> void:
 	_detail = UiKit.card(halves)
 	(_detail.get_parent() as Control).custom_minimum_size = Vector2(340, 0)
 	(_detail.get_parent() as Control).size_flags_horizontal = Control.SIZE_FILL
-	WorldEvents.location_entered.connect(func(_p): _indoors = true)
-	WorldEvents.location_exited.connect(func(): _indoors = false)
 	WorldEvents.game_loaded.connect(func(): set_open(false))
 
 func _process(_delta: float) -> void:
 	if not GameInput.consume_action("build"):
 		return
-	if _indoors:
-		WorldEvents.notice_posted.emit("จัดของได้เฉพาะข้างนอก")
+	if PlacedPieces.current(get_tree()) == null:
+		WorldEvents.notice_posted.emit("นี่บ้านคนอื่น จัดได้แค่บ้านตัวเอง")
 		return
 	builder.stop()
 	_show()
 	set_open(true)
 
 func _show() -> void:
-	if _chosen == "":
-		_chosen = String(Village.pieces()[0]["id"])
-	_purse.text = "มี %d เหรียญ   วางแล้ว %d/%d ชิ้น" % [Village.coins, Village.count_placed(), Village.MAX_PLACED]
+	var home := Homes.here != ""
+	var choice := Village.pieces().filter(func(p): return Village.is_indoor(p["id"]) == home)
+	if _chosen == "" or Village.is_indoor(_chosen) != home:
+		_chosen = String(choice[0]["id"])
+	_title.text = "จัดบ้าน" if home else "จัดหมู่บ้าน"
+	_purse.text = "มี %d เหรียญ   วางแล้ว %d/%d ชิ้น" % [Village.coins, Village.placed_in(home).size(),
+		Village.MAX_ROOM if home else Village.MAX_PLACED]
 	clear(_list)
 	var grid := make_grid(_list)
-	for p: Dictionary in Village.pieces():
+	if home:
+		UiKit.label(_list, Village.comfort_text(), 21, UiKit.PINK, true)
+		_list.move_child(_list.get_child(-1), 0)
+	for p: Dictionary in choice:
 		var id := String(p["id"])
 		var b := make_button(grid, "", _choose.bind(id), "Card")
 		b.toggle_mode = true
@@ -67,6 +72,9 @@ func _show() -> void:
 	UiKit.label(_detail, String(p["text"]), 21, UiKit.MIST, true)
 	UiKit.label(_detail, "มีในคลัง %d ชิ้น" % Village.owned(_chosen) if Village.owned(_chosen) > 0
 		else "ชิ้นละ %d เหรียญ จ่ายตอนวาง" % int(p["price"]), 21, UiKit.PINK, true)
+	if home:
+		UiKit.label(_detail, "ความน่าอยู่ +%d%s" % [int(p["comfort"]),
+			" (มีในห้องแล้ว)" if Village.count_placed(_chosen) > 0 else ""], 21, UiKit.MOSS, true)
 	if p.has("max"):
 		UiKit.label(_detail, "วางแล้ว %d จาก %d" % [Village.count_placed(_chosen), int(p["max"])], 21, UiKit.MIST)
 	var why := Village.refusal(_chosen)

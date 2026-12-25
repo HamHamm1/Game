@@ -1,7 +1,7 @@
 class_name PieceSpot
 extends Interactable
 ## Something the player put down that does something: a drying rack, a plant or a
-## woodpile to take from, a sign to write on. The rules are in Village.
+## woodpile to take from, a sign to write on, a bed, tea, books. The rules are in Village.
 
 var _uid: String
 var _use: String
@@ -21,6 +21,9 @@ func get_interaction_verb(_player: Player) -> String:
 	match _use:
 		"crop": return "เก็บ"
 		"sign": return "เขียน"
+		"sleep": return "นอน"
+		"tea": return "ชงชา"
+		"read": return "อ่าน"
 	var left := Village.drying_left(_uid)
 	return "ตากปลา" if left < 0 else ("เก็บปลา" if left == 0 else "ดูปลา")
 
@@ -33,6 +36,10 @@ func interact(player: Player) -> void:
 			if Village.take_crop(_uid, player.inventory):
 				Sound.play("pickup")
 		"sign": WorldEvents.sign_requested.emit(_uid)
+		"sleep": DialogueManager.start("bed", null)
+		"tea", "read":
+			Sound.play("pickup")
+			WorldEvents.notice_posted.emit(Village.use(_uid))
 		"dry":
 			var left := Village.drying_left(_uid)
 			if left > 0:

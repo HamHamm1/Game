@@ -74,6 +74,7 @@ func _run() -> void:
 	_test_together()
 	_test_villagers()
 	_test_seasons()
+	_test_home()
 	_test_growth()
 
 ## Every conversation file: nodes exist, conditions/effects are known, and every
@@ -709,6 +710,116 @@ func _test_together() -> void:
 	StoryState.load_save_data(story)
 
 ## Gen and Mio: arrival, their days, their own talks and plans, and the village meal.
+func _test_home() -> void:
+	print("[home]")
+	var keep := {}
+	for sys: Object in [StoryState, Goals, Together, Village, Meals, Skills]:
+		keep[sys] = sys.get_save_data()
+		sys.load_save_data({})
+	var minute := TimeManager.minutes_into_day
+	var day := TimeManager.day_index
+	TimeManager.minutes_into_day = 600
+	_check(Homes.all().size() == 8 and Homes.all().filter(func(h): return h.get("mine", false)).size() == 1, "eight houses, one of them the player's")
+	# Every furnished house obeys the same rules as the player.
+	for h: Dictionary in Homes.all():
+		var room := RoomPieces.new()
+		room.size = Homes.room(h["id"])["size"]
+		room.things = h.get("things", [])
+		add_child(room)
+		for uid: String in room.entries():
+			var e: Dictionary = room.entries()[uid]
+			var why := room.reason(Village.piece(e["id"]), e["x"], e["z"], e["yaw"], 1.0, uid)
+			_check(Village.is_indoor(e["id"]) and why == "", "%s: %s %s stands well %s" % [h["id"], e["id"], uid, why])
+		_check(PlacedPieces.current(get_tree()) != room, "%s: not the player's to move" % h["id"])
+		room.free()
+	# The own house.
+	Homes.here = "mine"
+	_check(Village.move_in() and not Village.move_in() and Village.placed_in(true).size() == Village.MOVE_IN.size() and Village.count_placed() == 0, "a few things are there from the start, once")
+	var inside := (load("res://src/world/locations/house_interior_wood.tscn") as PackedScene).instantiate() as HouseInterior
+	add_child(inside)
+	var room := inside.pieces
+	_check(PlacedPieces.current(get_tree()) == room, "the room is what gets arranged")
+	for uid: String in room.entries():
+		var e: Dictionary = room.entries()[uid]
+		_check(room.reason(Village.piece(e["id"]), e["x"], e["z"], e["yaw"], 1.0, uid) == "", "%s stands well" % e["id"])
+	Village.coins = 5000
+	var tea := Village.piece("tea")
+	var chest := Village.piece("chest")
+	_check(room.reason(chest, 0.0, 2.6, 0.0, 1.0) != "" and room.reason(chest, 9.0, 0.0, 0.0, 1.0) != "", "the door stays free, the walls hold")
+	_check(room.reason(chest, 0.6, -0.5, 0.0, 1.0) != "" and room.reason(tea, 0.6, -0.5, 0.0, 1.0) == "", "tea goes on a table, a chest does not")
+	_check(room.reason(tea, 1.2, -0.5, 0.0, 1.0) != "", "not over the edge")
+	var edge: Vector2 = room.settle(tea, Vector2(1.2, -0.5), 0.0, 1.0)[0]
+	_check(edge.x < 1.0 and room.reason(tea, edge.x, edge.y, 0.0, 1.0) == "", "aimed at the edge it is drawn onto the table")
+	var cup := Village.place("tea", 0.6, -0.5, 0.0, 1.0)
+	_check(cup != "" and absf(room.node_of(cup).position.y - 0.367) < 0.03, "and stands on top of it")
+	var table: String = Village.placed().keys().filter(func(u): return Village.placed()[u]["id"] == "low_table")[0]
+	Village.lift(table, null)
+	_check(room.node_of(cup).position.y < 0.05, "take the table away and it is on the floor")
+	_check(room.piece_at(Vector2(0.6, -0.5)) == cup, "found by looking")
+	var hang := room.settle(Village.piece("scroll"), Vector2(0.4, -2.9), 1.0, 1.0)
+	_check(hang[1] == 0.0 and room.reason(Village.piece("scroll"), hang[0].x, hang[0].y, hang[1], 1.0) == "", "a picture finds the wall")
+	hang = room.settle(Village.piece("scroll"), Vector2(2.6, -0.5), 0.0, 1.0)
+	_check(room.reason(Village.piece("scroll"), hang[0].x, hang[0].y, hang[1], 1.0) != "", "but not the window")
+	# What it is good for.
+	var before := Village.comfort()
+	Village.place("vase", -0.3, 0.9, 0.0, 1.0)
+	var once := Village.comfort()
+	Village.place("vase", -0.8, 0.9, 0.0, 1.0)
+	_check(once == before + 2 and Village.comfort() == once, "each kind counts once")
+	Village.place("chest", 1.8, -2.8, 0.0, 1.0)
+	_check(Village.comfort() >= 8 and Village.comfort_level() >= 1 and Goals.value({"stat": "comfort"}) == Village.comfort(), "the house gets pleasant")
+	_check("กิน" in Village.use(cup) and not Village.used_today(cup), "no tea on an empty stomach")
+	Meals.load_save_data({"dish": "onigiri", "until": Meals._now() + 30})
+	Village.use(cup)
+	_check(Meals.minutes_left() == 150 and Village.used_today(cup), "tea keeps a meal going")
+	Village.use(cup)
+	_check(Meals.minutes_left() == 150, "once a day")
+	TimeManager.minutes_into_day = 1300
+	var xp := Skills.points("cooking")
+	_check(DialogueManager.start("bed", null) and _pick_choice("sleep"), "the bed asks")
+	_check(TimeManager.day_index == day + 1 and TimeManager.minutes_into_day == 420 and Skills.points("cooking") > xp, "sleeping till morning pays")
+	DialogueManager.end()
+	xp = Skills.points("cooking")
+	StoryState.apply({"sleep_home": "MORNING"})
+	Village._slept = TimeManager.day_index
+	xp = Skills.points("cooking")
+	Village.woke_at_home()
+	_check(Skills.points("cooking") == xp, "once a day")
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(Village.get_save_data()))
+	Village.load_save_data({})
+	Village.load_save_data(saved)
+	_check(Village.placed_in(true).size() == 7 and not Village.move_in() and room.node_of(cup) != null, "the room is saved %d" % Village.placed_in(true).size())
+	# A visit.
+	TimeManager.minutes_into_day = 600
+	StoryState.load_save_data({"flags": ["met_haruki", "met_mio", "dinner_done", "dinner_after"], "affinity": {"haruki": 5, "mio": 3}, "quests": {"haruki_supper": "done", "river_dinner": "done"}})
+	_check(Together.can("haruki_visit") and Together.can("mio_visit"), "they can be asked over")
+	_check(StoryState.apply({"plan": "haruki_visit"}) and NpcSchedule.load_for("haruki").place_id(600, true) == "visit", "Haruki comes, rain or not")
+	_check(Homes.guests("mine").is_empty() and not Together.is_on("haruki_visit"), "not there yet")
+	StoryState.set_doing("haruki", "visit", "x")
+	inside._update()
+	var guest: NpcPrototype = inside._guests.get("haruki")
+	_check(guest != null and Villagers.body("haruki") != guest and guest.dialogue_id == "haruki" and not guest.is_away(), "someone sits in the room")
+	DialogueManager.start("haruki", guest)
+	_check(StoryState.has_flag("seen_room_haruki"), "and has something to say about it")
+	DialogueManager.end()
+	var player := Player.new()
+	add_child(player)
+	Homes.here = "mine"
+	_check(Together.is_on("haruki_visit"), "being there together counts")
+	Homes.here = ""
+	_check(not Together.is_on("haruki_visit"), "outdoors it does not")
+	player.free()
+	# Doors at night.
+	StoryState.set_doing("haruki", "home", "x")
+	_check(Homes.asleep("haruki") == "haruki" and Homes.asleep("mine") == "" and Homes.asleep("") == "", "nobody walks in on a sleeper")
+	inside._update()
+	_check(not inside._guests.has("haruki"), "a guest goes home")
+	inside.free()
+	for sys: Object in keep:
+		sys.load_save_data(keep[sys])
+	TimeManager.minutes_into_day = minute
+	TimeManager.day_index = day
+
 func _test_seasons() -> void:
 	print("[seasons]")
 	var keep := {}
@@ -1307,7 +1418,7 @@ func _test_interactable_verbs() -> void:
 	dr.is_open = true
 	_check(dr.get_interaction_verb(null) == "CLOSE", "door verb (open)")
 	var entry := LocationEntryPoint.new()
-	_check(entry.get_interaction_verb(null) == "ENTER", "entry verb")
+	_check(entry.get_interaction_verb(null) == "เข้า", "entry verb")
 	pk.free()
 	dr.free()
 	entry.free()

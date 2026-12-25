@@ -86,6 +86,8 @@ func _both_there() -> bool:
 	var s := NpcSchedule.load_for(npc)
 	if who == null or at == "" or s == null:
 		return false
+	if s.place(at).has("inside"):
+		return Homes.here == String(s.place(at)["inside"])
 	var there := s.path_to(at)[-1]
 	return there.distance_to(Vector2(who.global_position.x, who.global_position.z)) \
 		< NEAR + float(s.place(at).get("wander", 0.0))

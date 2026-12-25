@@ -133,7 +133,7 @@ static func interior_at(minute: int) -> LightingProfile:
 	p.sun_energy = lerpf(0.15, 0.35, day)          # soft fill; ceiling occludes
 	p.sun_color = Color(1.0, 0.90, 0.78)           # warm window light
 	p.ambient_color = Color(0.66, 0.58, 0.50).lerp(Color(0.66, 0.63, 0.58), day)
-	p.ambient_energy = lerpf(0.60, 0.78, day)      # >= INTERIOR_MIN_AMBIENT
+	p.ambient_energy = lerpf(0.60, 1.05, day)      # >= INTERIOR_MIN_AMBIENT
 	p.bg_color = Color(0.14, 0.12, 0.10).lerp(Color(0.30, 0.30, 0.30), day)
 	p.fog_color = Color(0.30, 0.26, 0.22)
 	return p

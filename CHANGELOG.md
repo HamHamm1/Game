@@ -13,6 +13,27 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.20 — Houses you can enter, and one to furnish `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. The furniture and room models are new and made for this game at
+the owner's request ("ปั้นโมเดลเองเลย"): `tools/furniture/` (Blender as a module, `run.sh`)
+-> `assets/meshes/home/`. 14 pieces of 160-5,600 triangles and two rooms.
+
+- `Homes` (`data/village/homes.json`): the eight houses have names (a plate by the door),
+  people and furniture of their own. Nobody walks in on a sleeper, and a visitor is sent
+  out when the owner comes home to bed.
+- The eastern house is the player's. A bed, table, cushion and lamp are there from the
+  first visit; the build button now furnishes the room indoors (`RoomPieces`, up to 40):
+  flat floor, walls, a free doorway, small things on tables and chests, pictures on walls,
+  mats under everything. Outdoor limits and goals count outdoor pieces only.
+- Uses: sleep till morning, sit, cook at the irori, tea (once a day, a meal lasts 2 h
+  longer), books (once a day, +4 to a skill), a lamp that lights at night.
+- Comfort: each kind of furniture counts once; at 8, 16 and 24 a night in the own bed gives
+  +2/+4/+6 to every skill. Three goals.
+- Haruki and Mio can be asked over (comfort 8): they sit in the room, can be talked to,
+  and say something about how it looks.
+- Condition `comfort`, effect `sleep_home`, goal stat `comfort`. Interiors are brighter by day.
+
 ### Phase 2 M2.19 — Seasons and four small festivals `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. No new models, no new ground.

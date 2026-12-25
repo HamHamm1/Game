@@ -11,15 +11,22 @@ extends Interactable
 ## Name of the Marker3D inside that scene to place the player at.
 @export var spawn_name: String = "PlayerSpawn"
 @export var prompt: String = "Enter"
+## Which house this is the door of (Homes), "" for other places.
+@export var home: String = ""
 
 func get_interaction_prompt(_player: Player) -> String:
 	return prompt
 
 func get_interaction_verb(_player: Player) -> String:
-	return "ENTER"
+	return "เข้า"
 
 func can_interact(_player: Player) -> bool:
 	return not location_scene.is_empty()
 
 func interact(_player: Player) -> void:
+	var who := Homes.asleep(home)
+	if who != "":
+		WorldEvents.notice_posted.emit("%s นอนแล้ว ไว้พรุ่งนี้ค่อยมา" % Villagers.name_of(who))
+		return
+	Homes.here = home
 	WorldEvents.location_transition_requested.emit(location_scene, spawn_name)

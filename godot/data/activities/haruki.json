@@ -168,5 +168,35 @@
     "text": "ชิมอาหารที่เขาทำมาและถืออยู่",
     "button": "ชิมที่ฉันทำหน่อย",
     "node": "gift"
+  },
+  {
+    "id": "haruki_visit",
+    "when": {
+      "flag": "met_haruki",
+      "affinity": {
+        "haruki": 3
+      },
+      "comfort": 8,
+      "quest": {
+        "haruki_supper": "done"
+      },
+      "minute_between": [
+        360,
+        1240
+      ]
+    },
+    "text": "ชวนเธอไปนั่งเล่นที่บ้านของเขาตอนนี้",
+    "button": "ไปบ้านฉันไหม",
+    "node": "plan_haruki_visit",
+    "plan": {
+      "place": "visit",
+      "where": "บ้านของฉันทางตะวันออก",
+      "minutes": 110,
+      "goal": "near",
+      "need": 20,
+      "title": "รับ Haruki ที่บ้าน",
+      "goal_text": "อยู่ด้วยกันในบ้าน (นาที)",
+      "done": "Haruki: ขอบใจที่ชวนนะ คราวหน้าฉันหิ้วของกินมาด้วย"
+    }
   }
 ]

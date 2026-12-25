@@ -30,6 +30,9 @@ static func points_for(level_wanted: int) -> int:
 	var n := level_wanted - 1
 	return 30 * n + 15 * n * (n - 1) / 2
 
+func ids() -> Array:
+	return _skills.keys()
+
 func level(id: String) -> int:
 	var out := 1
 	while out < MAX_LEVEL and points(id) >= points_for(out + 1):
