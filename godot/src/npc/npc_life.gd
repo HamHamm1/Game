@@ -1,8 +1,8 @@
 class_name NpcLife
 extends SkeletonModifier3D
-## Life for a model that ships only a walk: breathing, shifting weight, looking at
-## whoever is near, gestures while speaking, and sitting. It poses the owner's own
-## skeleton in code; the model itself is unchanged.
+## Everything a villager's body does: walking, sitting down, waving (NpcMotion), and in
+## between breathing, shifting weight, looking at whoever is near and gestures while
+## speaking. It poses the owner's own skeleton in code; the model itself is unchanged.
 ##
 ## Everything is a turn of a bone in MODEL space (+Z forward, +X the body's left, +Y
 ## up) on top of its rest pose, so no knowledge of the rig's local axes is needed.
@@ -18,9 +18,9 @@ const POSES := {
 		"LeftLeg": Vector3(0, 0, 3), "RightLeg": Vector3(0, 0, -3),
 		"LeftFoot": Vector3.ZERO, "RightFoot": Vector3.ZERO,
 		"Spine02": Vector3(4, 0, 0), "Spine01": Vector3(6, 0, 0), "Spine": Vector3(7, 0, 0),
-		"LeftArm": Vector3(4, 0, 5), "RightArm": Vector3(-24, 0, -4),
-		"LeftForeArm": Vector3(-6, 0, 2), "RightForeArm": Vector3(-54, 0, 8),
-		"LeftHand": Vector3(-6, 0, 2), "RightHand": Vector3(-66, 0, 8)},
+		"LeftArm": Vector3(-14, 0, 5), "RightArm": Vector3(-24, 0, -4),
+		"LeftForeArm": Vector3(-46, 0, -6), "RightForeArm": Vector3(-54, 0, 8),
+		"LeftHand": Vector3(-46, 0, -6), "RightHand": Vector3(-66, 0, 8)},
 	Pose.GROUND: {"hips": Vector3(0, -77, -30),
 		"LeftUpLeg": Vector3(-153, 0, 7), "RightUpLeg": Vector3(-150, 0, -7),
 		"LeftLeg": Vector3(-44, 0, 3), "RightLeg": Vector3(-42, 0, -3),
@@ -33,6 +33,7 @@ const POSES := {
 
 var pose: Pose = Pose.STAND
 var walking: bool = false
+var pace: float = 1.0         # metres a second, while walking
 var look_at_point: Vector3 = Vector3.INF   # world; INF = nothing to look at
 
 var _t: float = 0.0
@@ -44,6 +45,14 @@ var _talk: float = 0.0       # seconds of gesturing left
 var _hand: float = 0.0
 var _look := Vector2.ZERO    # yaw, pitch
 var _names := PackedStringArray()
+var _step: float = randf()   # 0-1 through the walk's two steps
+var _wave_at: float = INF    # seconds into the wave
+
+## Seconds to sit down on an edge, or to get up from it.
+const SIT_TIME := 1.8
+const GROUND_TIME := 2.4
+## From here on a sitter settles into POSES: hands clear of the coat, or on down to the ground.
+const SETTLE := {Pose.STAND: 1.0, Pose.SIT: 0.62, Pose.GROUND: 0.5}
 
 ## Take a pose at once (when nobody saw the sitting down).
 func settle(p: Pose) -> void:
@@ -53,6 +62,18 @@ func settle(p: Pose) -> void:
 
 func is_seated() -> bool:
 	return _pose_w > 0.0
+
+## Seconds until a seated villager stands.
+func rise_time() -> float:
+	return _pose_w * (SIT_TIME if _shown == Pose.SIT else GROUND_TIME)
+
+## Wave, standing or sitting; a walker has other things to do.
+func wave() -> void:
+	if not walking and _wave_at == INF:
+		_wave_at = 0.0
+
+func is_waving() -> bool:
+	return _wave_at != INF
 
 func gesture(seconds: float) -> void:
 	_talk = seconds
@@ -70,13 +91,24 @@ func _process_modification() -> void:
 	# Change seat only after standing up.
 	if _shown != pose and _pose_w <= 0.0:
 		_shown = pose
-	_pose_w = move_toward(_pose_w, 1.0 if _shown == pose and pose != Pose.STAND and not walking else 0.0, delta * 1.1)
+	_pose_w = move_toward(_pose_w, 1.0 if _shown == pose and pose != Pose.STAND and not walking else 0.0, delta / (SIT_TIME if _shown == Pose.SIT else GROUND_TIME))
 	_talk = maxf(_talk - delta, 0.0)
 	_hand = move_toward(_hand, 1.0 if _talk > 0.0 else 0.0, delta * 2.5)
 	_turn_head(sk, delta)
+	var walk := NpcMotion.get_one("walk")
+	var sitting := NpcMotion.get_one("sit")
+	var waving := NpcMotion.get_one("wave")
+	_step = fposmod(_step + delta * pace / (walk.speed * walk.seconds), 1.0) if walking else _step
+	var wave_w := 0.0
+	if _wave_at != INF:
+		_wave_at += delta
+		wave_w = smoothstep(0.0, 0.3, _wave_at) * (1.0 - smoothstep(waving.seconds - 0.4, waving.seconds, _wave_at)) * (1.0 - _walk)
+		if _wave_at >= waving.seconds:
+			_wave_at = INF
 
-	var still := 1.0 - _walk
-	var sit := smoothstep(0.0, 1.0, _pose_w)
+	var seated := _shown != Pose.STAND and _pose_w > 0.0
+	var sit := smoothstep(SETTLE[_shown], 1.0, _pose_w) if seated else 0.0
+	var down := _pose_w if _shown == Pose.SIT else minf(_pose_w / 0.7, 1.0)
 	var p: Dictionary = POSES[_shown]
 	var turns := _breathing()
 	var turned: Array[Basis] = []    # each bone's turn, inherited where it has none
@@ -86,30 +118,31 @@ func _process_modification() -> void:
 		var parent := sk.get_bone_parent(i)
 		var up := turned[parent] if parent >= 0 else Basis.IDENTITY
 		var own := up
+		if seated and sitting.has(id):
+			own = Basis(sitting.turn(id, down))
 		if p.has(id):   # a seat fixes the bone's direction outright
-			own = Basis(up.get_rotation_quaternion().slerp(_basis(p[id]).get_rotation_quaternion(), sit))
+			own = Basis(own.get_rotation_quaternion().slerp(_basis(p[id]).get_rotation_quaternion(), sit))
 		if turns.has(id):
 			own = _basis(turns[id]) * own
+		if wave_w > 0.0 and waving.has(id) and (_pose_w <= 0.0 or id.begins_with("Left")):
+			own = Basis(own.get_rotation_quaternion().slerp(waving.turn(id, _wave_at / waving.seconds), wave_w))
+		if _walk > 0.0 and walk.has(id):
+			var stride := walk.turn(id, _step)
+			if id == "Head":
+				stride = _basis(Vector3(-_look.y, _look.x, 0) * 0.6).get_rotation_quaternion() * stride
+			own = Basis(own.get_rotation_quaternion().slerp(stride, smoothstep(0.0, 1.0, _walk)))
 		turned.append(own)
 		var rest_global := sk.get_bone_global_rest(i).basis.orthonormalized()
 		var g := own * rest_global
 		var local := g if parent < 0 else globals[parent].inverse() * g
 		globals.append(g)
-		var walk_rot := sk.get_bone_pose_rotation(i)
-		sk.set_bone_pose_rotation(i, walk_rot.slerp(local.get_rotation_quaternion(), still)
-			if still < 1.0 else local.get_rotation_quaternion())
+		sk.set_bone_pose_rotation(i, local.get_rotation_quaternion())
 		if parent < 0:
 			var rest := sk.get_bone_rest(i).origin
-			var sway := Vector3(sin(_t * 0.55) * 0.9, sin(_t * 1.5) * 0.12, 0.0) * (1.0 - sit)
-			var hips: Vector3 = rest + (p["hips"] as Vector3) * sit + sway
-			sk.set_bone_pose_position(i, sk.get_bone_pose_position(i).lerp(hips, still))
-	# While walking only the head is ours.
-	if _walk > 0.0:
-		var h := sk.find_bone("Head")
-		var g := sk.get_bone_global_pose(sk.get_bone_parent(h)).basis.orthonormalized()
-		var want := _basis(Vector3(-_look.y, _look.x, 0) * 0.6) * g * Basis(sk.get_bone_pose_rotation(h))
-		sk.set_bone_pose_rotation(h, sk.get_bone_pose_rotation(h).slerp(
-			(g.inverse() * want).get_rotation_quaternion(), _walk))
+			var sway := Vector3(sin(_t * 0.55) * 0.9, sin(_t * 1.5) * 0.12, 0.0) * (1.0 - smoothstep(0.0, 1.0, _pose_w))
+			var low := sitting.hips(down) if seated else Vector3.ZERO
+			var hips := low.lerp(p["hips"], sit) + sway
+			sk.set_bone_pose_position(i, rest + hips.lerp(walk.hips(_step), smoothstep(0.0, 1.0, _walk)))
 	head_at = sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Head")).origin
 
 func _basis(degrees: Vector3) -> Basis:

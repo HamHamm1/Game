@@ -1179,6 +1179,31 @@ func _test_growth() -> void:
 	for sys: Object in keep:
 		sys.load_save_data(keep[sys])
 
+## Nothing at hand height beside the hips may hang on a thigh by more than a little cloth.
+func _hands_follow(npc: NpcPrototype) -> bool:
+	var sk := npc.life.get_skeleton()
+	var mi := _first_of(npc, "MeshInstance3D") as MeshInstance3D
+	var a := mi.mesh.surface_get_arrays(0)
+	var at: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = a[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+	var per := bones.size() / at.size()
+	for side in ["Left", "Right"]:
+		var hand := 0
+		var held := 0
+		for i in at.size():
+			var top := i * per
+			for k in per:
+				if weights[i * per + k] > weights[top]:
+					top = i * per + k
+			var bind := mi.skin.get_bind_name(bones[top]) if mi.skin.get_bind_name(bones[top]) != &"" else StringName(sk.get_bone_name(mi.skin.get_bind_bone(bones[top])))
+			if bind == StringName(side + "Hand"):
+				hand += 1
+				held += 1 if at[i].y > 0.6 and at[i].y < 0.9 else 0
+		if hand < 300 or held < hand * 0.95:
+			return false
+	return true
+
 func _test_life() -> void:
 	var box := AABB(Vector3(-1, -0.5, -1), Vector3(2, 1, 2))
 	var grass := Foliage.material_for("res://assets/meshes/veg/lite/grass_clump.glb", box)
@@ -1191,6 +1216,23 @@ func _test_life() -> void:
 	_check(npc.is_seated(), "can sit")
 	npc.take_pose(NpcLife.Pose.STAND, true)
 	_check(not npc.is_seated(), "and stand")
+	var walk := NpcMotion.get_one("walk")
+	_check(walk.speed > 0.8 and walk.speed < 1.5, "the walk has a walking pace")
+	for bone: String in walk.bones():
+		_check(walk.turn(bone, 0.0).angle_to(walk.turn(bone, 1.0)) < 0.05, "the walk of %s closes" % bone)
+	npc.wave()
+	_check(npc.life.is_waving(), "waves standing")
+	npc.life.walking = true
+	npc.life._wave_at = INF
+	npc.wave()
+	_check(not npc.life.is_waving(), "not while walking")
+	for v: Dictionary in Villagers.all():
+		var other := NpcPrototype.new()
+		other.model = v["model"]
+		add_child(other)
+		_check(other.has_animation(), "every movement fits %s" % v["id"])
+		_check(_hands_follow(other), "the hands of %s go with the arms" % v["id"])
+		other.free()
 	var sk := npc.life.get_skeleton()
 	for p: int in NpcLife.POSES:
 		for bone: String in NpcLife.POSES[p]:

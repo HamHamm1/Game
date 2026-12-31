@@ -13,6 +13,22 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.22 — Everybody walks, waves and sits `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. Three recorded movements from Ajian Motion (motion data, MIT; none
+of its characters) on Haruki, Gen and Mio, at the owner's request.
+
+- `tools/motions/bake_motions.py` puts the clips on the villagers' skeleton ->
+  `data/motions.json` (55 KB); `NpcMotion` reads it, `NpcLife` blends it with the breathing,
+  looking and talking that were there. The walk clip inside the models is no longer played.
+- Walk: the steps go as fast as the body moves. Sit: down onto an edge or the ground and up
+  again, feet where they stood. Wave: once when the player comes within 7 m of a villager who
+  stands or sits and has met them. Gen now sits by the hearth in the evening.
+- `tools/fix_villager_skin.py`: the auto-rig had tied the left hand and sleeve, and half of
+  the right hand, to the thighs, so they stayed behind when an arm rose. Bone weights only;
+  shape and texture are the same and `villager_walk.glb` is untouched. The other two bodies
+  are rebuilt from the repaired one.
+
 ### Phase 2 M2.21 — 29 more models, and fish you can see `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. Made for this game at the owner's request ("ปั้นมากกว่านี้"):

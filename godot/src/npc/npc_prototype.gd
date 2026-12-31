@@ -2,10 +2,11 @@ class_name NpcPrototype
 extends CharacterBody3D
 ## First high-fidelity NPC — the owner's rigged Meshy villager (`villager_walk.glb`,
 ## through a copy whose only change is repaired bone weights: trousers no longer tied
-## to the hands, tools/fix_villager_skin.py). One skinned mesh, 24-bone skeleton, a Casual Walk clip).
+## to the hands, tools/fix_villager_skin.py). One skinned mesh, 24-bone skeleton; NpcLife
+## moves it).
 ## This node is the NPC BODY + movement: it wraps the model with a capsule
 ## collider, drives it along a NavigationAgent3D path (grounded on the terrain via
-## physics, never floating/sinking), animates IDLE↔WALK, smoothly faces its
+## physics, never floating/sinking), walks and stands, smoothly faces its
 ## heading or the player, and exposes the state API the roaming brain
 ## (`NpcRoaming`) and the future schedule / relationship / dialogue systems drive.
 ## No dialogue logic lives here — TALKING only holds the NPC in place and faces the
@@ -26,7 +27,7 @@ signal reached_destination(npc: NpcPrototype)
 enum State { IDLE, ROAMING, RESTING, TALKING, WORKING, EATING, SHOPPING, GOING_HOME, SLEEPING, SPECIAL_EVENT }
 
 @export var display_name: String = "Villager"
-## The body: any GLB with the same 24-bone skeleton and a walk clip.
+## The body: any GLB with the same 24-bone skeleton.
 @export_file("*.glb") var model: String = MODEL
 ## Conversation in data/dialogue/<id>.json ("" = nothing to say yet).
 @export var dialogue_id: String = ""
@@ -52,14 +53,11 @@ const SLOW_RADIUS := 2.2      # start easing speed within this distance of the t
 var _model_root: Node3D
 var _model: Node3D
 var _skeleton: Skeleton3D
-var _anim: AnimationPlayer
 var life: NpcLife            # breathing, looking, sitting (null without a skeleton)
-var _walk_anim: String = ""
 var _agent: NavigationAgent3D
 var _state: State = State.IDLE
 var _face_target: Vector3 = Vector3.INF
 var _desired_yaw: float = 0.0
-var _walk_playing: bool = false
 var _talk_timer: float = 0.0
 ## Someone else to look at for now (Chatter); INF = the player when near.
 var attention: Vector3 = Vector3.INF
@@ -97,17 +95,13 @@ func _build_model() -> void:
 	_model = packed.instantiate() as Node3D
 	_model_root.add_child(_model)
 	_skeleton = _find_type(_model, "Skeleton3D") as Skeleton3D
-	_anim = _find_type(_model, "AnimationPlayer") as AnimationPlayer
+	var own := _find_type(_model, "AnimationPlayer")
+	if own != null:   # the walk it came with is not used
+		own.free()
 	if _skeleton != null:
 		life = NpcLife.new()
 		life.name = "NpcLife"
 		_skeleton.add_child(life)
-	if _anim != null:
-		for a in _anim.get_animation_list():
-			_walk_anim = a
-			var res := _anim.get_animation(a)
-			if res != null:
-				res.loop_mode = Animation.LOOP_LINEAR
 
 func _build_agent() -> void:
 	_agent = NavigationAgent3D.new()
@@ -139,9 +133,10 @@ func _build_interaction() -> void:
 
 # --- public API (roaming brain + future systems drive these) ----------------
 
-## Honest capability check: usable skeleton + at least one animation clip.
+## Honest capability check: a skeleton that every recorded movement fits.
 func has_animation() -> bool:
-	return _skeleton != null and _anim != null and _walk_anim != ""
+	return _skeleton != null and ["walk", "sit", "wave"].all(func(id): return NpcMotion.get_one(id).bones().all(
+		func(bone): return _skeleton.find_bone(bone) >= 0))
 
 func set_agent_navigation_map(map: RID) -> void:
 	if _agent != null:
@@ -199,6 +194,10 @@ func is_seated() -> bool:
 func speak(line: String) -> void:
 	if life != null:
 		life.gesture(clampf(line.length() * 0.045, 0.8, 3.0))
+
+func wave() -> void:
+	if life != null:
+		life.wave()
 
 func is_away() -> bool:
 	return _state == State.SLEEPING
@@ -318,7 +317,9 @@ func _physics_process(delta: float) -> void:
 			_desired_yaw = heading_yaw(f)
 	rotation.y = lerp_angle(rotation.y, _desired_yaw, clampf(delta * TURN_RATE, 0.0, 1.0))
 
-	_apply_anim(moving)
+	if life != null:
+		life.walking = moving
+		life.pace = Vector2(velocity.x, velocity.z).length()
 
 	# Auto-end a held conversation when no dialogue system is driving it.
 	if _state == State.TALKING and talk_hold_seconds > 0.0:
@@ -332,20 +333,6 @@ func _arrive() -> void:
 	if _state == State.ROAMING:
 		_state = State.IDLE
 		reached_destination.emit(self)
-
-## IDLE stands in the model's natural bind pose (no idle clip shipped); WALK plays
-## the Casual Walk. Only toggles on change (no per-frame restart).
-func _apply_anim(moving: bool) -> void:
-	if life != null:
-		life.walking = moving
-	if _anim == null or _walk_anim == "":
-		return
-	if moving and not _walk_playing:
-		_anim.play(_walk_anim)
-		_walk_playing = true
-	elif not moving and _walk_playing:
-		_anim.pause()   # NpcLife eases out of the last step
-		_walk_playing = false
 
 # --- helpers ----------------------------------------------------------------
 

@@ -168,3 +168,9 @@ firewood, lanterns, pots) — all code-built primitives.
 `godot/assets/meshes/{veg/lite,veg/mid,houses/shadow,props/shadow}` are decimated
 copies of the owner-supplied GLBs above, produced by `tools/make_lite_veg.py`; same
 ownership and terms as their originals.
+
+## Motion data (M2.22)
+
+| Asset | Path | Source | License |
+|---|---|---|---|
+| Walk, wave, sit | `godot/data/motions.json` | made with **Ajian Motion 6.3.1** (motion data only, no Ajian character), baked by `tools/motions/bake_motions.py` | MIT, Copyright (c) 2026 Ajian Motion contributors; text in `tools/motions/LICENSE-ajian-motion.txt` |

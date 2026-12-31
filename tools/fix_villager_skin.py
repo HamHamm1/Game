@@ -2,9 +2,10 @@
 """Copy the OWNER'S rigged villager with the skin weights repaired.
 
 The auto-rig tied parts of the trousers and coat to the hands and forearms, so any arm
-movement dragged the cloth along. Shape, texture and animation are untouched: only the
-bone weights of cloth that is NOT part of an arm change, to the bones of the body
-nearest to it. The original file is left alone.
+movement dragged the cloth along; and it tied the left hand with its sleeve, and half
+of the right hand, to the thighs, so they stayed behind when an arm rose. Shape, texture and animation are untouched: only the
+bone weights change: cloth that is NOT part of an arm goes to the bones of the body
+nearest to it, hands and the left sleeve to their own arm. The original file is left alone.
 
   python3 tools/fix_villager_skin.py      (needs numpy, scipy, pillow)
 """
@@ -75,6 +76,24 @@ skinny = (c[:, 0] > 0.35) & (c[:, 0] > c[:, 1] * 1.17) & (c[:, 0] > c[:, 2] * 1.
 # 1 = cloth of the body: below the elbows and not the skin of a hand.
 cloth = np.where(skinny, 0.0, 1.0) * (1 - ramp(pos[:, 1], 0.96, 1.04))
 
+# Where the arms of the model really are below the elbow (its bones run a little beside them).
+way = {"Left": [(.19, 1.06, .055), (.196, .98, .08), (.178, .93, .1), (.172, .87, .1), (.195, .75, .12), (.195, .65, .12)],
+       "Right": [(-.194, 1.06, -.13), (-.193, .95, -.12), (-.193, .87, -.12), (-.21, .76, -.09), (-.21, .63, -.075)]}
+WRIST = 0.84
+limb = {}
+for s, line in way.items():
+    line = np.array(line)
+    off = np.min([dist(line[i], line[i + 1]) for i in range(len(line) - 1)], axis=0)
+    limb[s] = (c[:, 0] > 0.3) & (c[:, 0] > c[:, 1] * 1.25) & (c[:, 0] > c[:, 2] * 1.6) & (off < 0.07) & (pos[:, 1] < 1.0)
+# The left sleeve hangs clear of the coat: everything outside this line is sleeve.
+edge = np.interp(pos[:, 1], [.90, .93, .96, .99, 1.03, 1.08], [.158, .152, .143, .133, .133, .133])
+limb["Left"] |= (pos[:, 0] > edge) & (pos[:, 1] > .895) & (pos[:, 1] < 1.08) & (pos[:, 2] > -.03)
+real = limb["Left"] | limb["Right"]
+low = pos[:, 1] < 0.96   # down here nothing else is arm (the ends of the belt are skin-coloured)
+skinny = np.where(low, real, skinny | real)
+cloth[low] = 1.0
+cloth[real] = 0.0
+
 # The body bones such cloth should follow, by distance.
 bones = {"Hips": (at[ix["Hips"]], at[ix["Spine02"]])}
 for s in ("Left", "Right"):
@@ -88,6 +107,13 @@ new = full.copy()
 tied = full[:, arms].sum(1)
 new[:, arms] *= (1 - cloth)[:, None]
 new += (tied * cloth)[:, None] * body
+
+for s, m in limb.items():
+    whole = np.zeros_like(full)
+    hand = 1 - ramp(pos[:, 1], WRIST - .02, WRIST + .02)
+    whole[:, ix[s + "Hand"]], whole[:, ix[s + "ForeArm"]] = hand, 1 - hand
+    k = (1 - ramp(pos[:, 1], 1.02, 1.08))[:, None]
+    new[m] = (new * (1 - k) + whole * k)[m]
 
 # Blend over neighbouring cloth so nothing creases (seam copies move as one vertex).
 _, weld = np.unique(np.round(pos, 5), axis=0, return_inverse=True)

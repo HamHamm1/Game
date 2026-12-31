@@ -24,6 +24,7 @@ var _seen_at: Vector3 = Vector3.INF
 
 var _place: String = ""          # where this hour belongs
 var _greeted: bool = true         # nothing until the player has been away once
+var _waved: bool = true          # likewise
 var _settled: bool = false       # standing where the place says
 var _route: Array[Dictionary] = []   # legs still to walk: {to, direct, at}
 var _greet_in: float = 0.5
@@ -107,7 +108,7 @@ func _head_for(id: String) -> void:
 		_settle()
 		return
 	_npc.halt(false)
-	_wait = 1.4 if _npc.is_seated() else _rng.randf_range(0.3, 1.0)   # get up first
+	_wait = _npc.life.rise_time() + 0.3 if _npc.is_seated() else _rng.randf_range(0.3, 1.0)   # get up first
 	_npc.take_pose(NpcLife.Pose.STAND)
 
 ## Be at the right place at once (nobody saw the time in between).
@@ -184,7 +185,14 @@ func _greet_passer_by() -> void:
 	var far := who.global_position.distance_to(_npc.global_position)
 	if far > 9.0:
 		_greeted = false
-	elif far < 4.5 and not _greeted and _settled and _spot().has("say"):
+		_waved = false
+	elif far < 7.0 and not _waved and _npc.state() != NpcPrototype.State.ROAMING:
+		_waved = true
+		_npc.wave()
+		if not _npc.is_seated():   # face who is waved at, then back to what they were doing
+			_npc.look_at_player(who.global_position)
+			_rest_turn = 3.5
+	if far < 4.5 and not _greeted and _settled and _spot().has("say"):
 		_greeted = true
 		var words: Array = _spot()["say"]
 		var line := String(words[_rng.randi() % words.size()])
