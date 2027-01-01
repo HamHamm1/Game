@@ -144,6 +144,9 @@ func _ready() -> void:
 	add_child(TerrainBuilder.build(_terrain, TERR_MIN.x, TERR_MIN.y, TERR_MAX.x, TERR_MAX.y,
 		TERR_RES, _zone_weights))
 
+	var mountains := Backdrop.new()
+	mountains.name = "Backdrop"
+	add_child(mountains)
 	# Player starts to the south, looking north across the stream to the village.
 	BlockoutUtil.add_spawn(self, "PlayerSpawn", Vector3(0.0, _g(0.0, 18.8) + 0.2, 18.8))
 	_place_glb_houses()

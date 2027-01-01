@@ -99,9 +99,9 @@ static func make(path: String, s: float, collide: String = "", col_cap: float = 
 	HeroAsset.add_shadow_stand_in(root, path, inst)
 	Sway.dress(path, inst)
 	Crafted.dress(path, inst)
-	var moving := Foliage.material_for(path, aabb)
-	if moving != null:
-		for mi in _all_meshes(inst):
+	for mi: MeshInstance3D in _all_meshes(inst):
+		var moving := Foliage.material_for(path, aabb, String(mi.name) if String(mi.name) in ["body", "sprays"] else "")
+		if moving != null:
 			mi.material_override = moving
 	if "sakura" in path:
 		root.add_to_group(Petals.GROUP)

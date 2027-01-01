@@ -13,6 +13,13 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.31 — Trees with real blossom and needles, mountains all round `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card; cut-out leaves cost a phone more per pixel than smooth crowns did, how much is unknown. The user said the trees lack detail and asked for mountains around the village so that it does not feel empty.
+
+- **Trees** (`tools/trees/dress.py`, `sprays.py`): trunks, branches and crown shapes are still the owner's models. Over the smooth crowns lie small pictures turned to the eye: blossom is the owner's flower model, needles are blades of the owner's grass model. Bark has cracks and lichen. New shaders `tree_wood`, `tree_sprays` (`tree.gdshaderinc`). Near trees went from 14-28 thousand triangles to 6-12 thousand, far ones to less than half. `make_lite_veg.py` must be followed by `dress.py`; the undressed copies are in `originals/veg_bare`.
+- **Mountains** (`Backdrop`, `tools/trees/mountains.py`): wooded hills, rock and a few snowy tops on every side, and the stream runs on down its valley. **Scenery only**: no bodies, and the ground to walk on is exactly as small as before. About 3400 trees on the near slopes are pictures of the owner's own trees (`portraits.gd`); LOW shows 1500. Follows season, snow, haze and time of day, at any view distance. The two nearer painted ranges and the painted fields of M2.30 are gone from the sky shader.
+
 ### Phase 2 M2.30 — Things stand on the ground, calmer colours `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card; the cost on a phone is unknown. The user said single pieces were fine, but together they seemed to float and the colours were odd and unrealistic.

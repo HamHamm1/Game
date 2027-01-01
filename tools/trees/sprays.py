@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Pictures of a spray of blossom and a tuft of needles, for the crowns of the owner's
+trees. Nothing is modelled: the blossom is the OWNER'S flower GLB seen from all sides,
+the needles are blades of the OWNER'S grass GLB.
+
+  python3 tools/trees/sprays.py blossom|needles out.png     (needs bpy)
+"""
+import bpy, bmesh, math, random, sys
+from mathutils import Matrix, Vector, Euler
+
+kind, out = sys.argv[1:3]
+random.seed(4)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+s = bpy.context.scene
+src = "originals/veg/" + ("flowers.glb" if kind == "blossom" else "grass_clump.glb")
+bpy.ops.import_scene.gltf(filepath=src)
+o = next(x for x in bpy.data.objects if x.type == "MESH")
+me = o.data
+me.transform(o.matrix_world)
+mid = sum((Vector(v) for v in o.bound_box), Vector()) / 8
+m = bpy.data.materials.new("m"); m.use_nodes = True
+n, l = m.node_tree.nodes, m.node_tree.links
+tex = n.new("ShaderNodeTexImage"); tex.image = next(i for i in bpy.data.images if i.size[0] > 0)
+b = n["Principled BSDF"]; b.inputs["Roughness"].default_value = 1
+l.new(tex.outputs[0], b.inputs[0])
+me.materials.clear(); me.materials.append(m)
+for x in list(bpy.data.objects): bpy.data.objects.remove(x)
+
+def put(mat, mesh=me):
+    c = bpy.data.objects.new("c", mesh); c.matrix_world = mat; s.collection.objects.link(c); return c
+
+if kind == "blossom":
+    me.transform(Matrix.Translation(-mid))
+    wide = max(v.co.length for v in me.vertices)
+    me.transform(Matrix.Scale(1 / wide, 4))
+    for half in (0, 1):
+        for i in range(15):
+            a = random.random() * math.tau; r = math.sqrt(random.random()) * .56
+            at = Vector((half * 2 - 1 + r * math.cos(a), r * math.sin(a), random.uniform(-.5, .2)))
+            # the flowers grow towards +Z of the clump: lean it outwards, never away from the eye
+            e = Euler((-at.y * .9 + random.uniform(-.3, .3), (at.x - half * 2 + 1) * .9 + random.uniform(-.3, .3), random.random() * 6.3))
+            put(Matrix.Translation(at) @ e.to_matrix().to_4x4() @ Matrix.Scale(random.uniform(.34, .46), 4))
+else:
+    bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table()
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    lo = min(v.co.z for v in bm.verts); hi = max(v.co.z for v in bm.verts)     # its stone foot goes
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < lo + (hi - lo) * .22], context="VERTS")
+    seen, blades = set(), []
+    for v in bm.verts:
+        if v in seen: continue
+        isle, st = [], [v]; seen.add(v)
+        while st:
+            q = st.pop(); isle.append(q)
+            for ed in q.link_edges:
+                w = ed.other_vert(q)
+                if w not in seen: seen.add(w); st.append(w)
+        zs = [q.co.z for q in isle]
+        if max(zs) - min(zs) > (hi - lo) * .25 and len(isle) > 8: blades.append(isle)
+    print(len(blades), "blades")
+    uv = bm.loops.layers.uv.active; kinds = []
+    for isle in blades[:14]:
+        keep = {q: i for i, q in enumerate(isle)}
+        low = min(isle, key=lambda q: q.co.z).co; high = max(isle, key=lambda q: q.co.z).co
+        turn = (high - low).rotation_difference(Vector((0, 1, 0))).to_matrix(); k = 1 / (high - low).length
+        fs = {f for q in isle for f in q.link_faces}
+        nm = bpy.data.meshes.new("b")
+        nm.from_pydata([(turn @ (q.co - low)) * k for q in isle], [], [[keep[q] for q in f.verts] for f in fs])
+        u = nm.uv_layers.new(); i = 0
+        for f in fs:
+            for lp in f.loops: u.data[i].uv = lp[uv].uv; i += 1
+        nm.materials.append(m); kinds.append(nm)
+    for half in (0, 1):
+        for j in range(7):                              # seven little fans on a twig
+            root = Vector((half * 2 - 1 + (j - 3) * .13, -.66 + .10 * math.sin(j * 2.1 + half) + .05 * (3 - abs(j - 3)), (j % 3) * .1))
+            for i in range(85):
+                a = max(-1.45, min(1.45, random.gauss(0, .55))) - (j - 3) * .17
+                size = random.uniform(.5, .98) * (1.0 - .06 * abs(j - 3))
+                mat = Matrix.Translation(root + Vector((0, 0, random.uniform(-.2, .2)))) @ Matrix.Rotation(a, 4, "Z") @ Matrix.Rotation(random.uniform(-.5, .5), 4, "X") @ Matrix.Rotation(random.random() * 6.3, 4, "Y")
+                put(mat @ Matrix.Diagonal((size * .27, size, size * .27, 1)), random.choice(kinds))
+
+w = bpy.data.worlds.new("w"); s.world = w; w.use_nodes = True
+w.node_tree.nodes["Background"].inputs[0].default_value = (1, 1, 1, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .75
+ld = bpy.data.lights.new("k", "SUN"); ld.energy = 1.4; ld.angle = .5; lo = bpy.data.objects.new("k", ld); s.collection.objects.link(lo); lo.rotation_euler = (-.75, 0, 0)
+c = bpy.data.cameras.new("c"); c.type = "ORTHO"; c.ortho_scale = 4; co = bpy.data.objects.new("c", c); s.collection.objects.link(co); co.location = (0, 0, 5); s.camera = co
+s.render.engine = "CYCLES"; s.cycles.samples = 24; s.cycles.use_denoising = True; s.render.film_transparent = True
+s.view_settings.view_transform = "Standard"; s.render.resolution_x = 1024; s.render.resolution_y = 512
+s.render.filepath = out; bpy.ops.render.render(write_still=True)

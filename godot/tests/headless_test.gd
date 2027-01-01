@@ -507,6 +507,15 @@ func _test_village() -> void:
 	add_child(inv)
 	var day := TimeManager.day_index
 	Village.coins = 1000
+	for path: String in [PropKit.PINE_MID, PropKit.PINE_LITE, PropKit.SAKURA_LARGE_MID, PropKit.SAKURA_SMALL_LITE]:
+		var dressed := PropKit.make(path, 1.0)
+		var skins := dressed.find_children("*", "MeshInstance3D", true, false).map(func(m): return [String(m.name), (m.material_override as ShaderMaterial).shader.resource_path.get_file()])
+		_check(skins == [["body", "tree_wood.gdshader"], ["sprays", "tree_sprays.gdshader"]], "tree %s has wood and sprays" % path.get_file())
+		dressed.free()
+	var far_hills := Backdrop.new()
+	add_child(far_hills)
+	_check(far_hills.find_children("*", "MeshInstance3D", true, false).size() == 3 and far_hills.find_children("*", "CollisionObject3D", true, false).is_empty(), "the mountains are scenery without bodies")
+	far_hills.free()
 	var tree := Village.place("sakura_small", free.x + 4.0, free.y, 0.0, 1.0)
 	_check(Village.grown(tree) == 0.0 and not Village.take_crop(tree, inv), "a sapling starts small, with nothing to take")
 	TimeManager.day_index = day + 3

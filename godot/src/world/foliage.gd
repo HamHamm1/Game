@@ -13,6 +13,9 @@ const MOTION := {
 	"pine": [0.07, 0.010, 0.0],
 }
 
+const BLOSSOM := "res://assets/meshes/veg/spray_blossom.png"
+const NEEDLES := "res://assets/meshes/veg/spray_needles.png"
+
 ## The season's colours (SeasonFx): leaf, bloom, green, snow ...
 static var season: Dictionary = {}:
 	set(v):
@@ -37,7 +40,8 @@ static var wet: float = 0.0:
 				_materials[path].set_shader_parameter("wet", v)
 
 ## The material for a plant or stone GLB with this mesh box, or null (props).
-static func material_for(path: String, aabb: AABB) -> ShaderMaterial:
+## Trees have two: `part` is "body" or "sprays", the names in their GLB.
+static func material_for(path: String, aabb: AABB, part: String = "") -> ShaderMaterial:
 	var species := path.get_file().get_basename()
 	# Only the vertex-coloured copies: the originals carry photo textures.
 	if not (MOTION.has(species) or species == STONES) or not ("/lite/" in path or "/mid/" in path):
@@ -51,9 +55,19 @@ static func material_for(path: String, aabb: AABB) -> ShaderMaterial:
 		s.set_shader_parameter("wet", wet)
 		_materials[path] = s
 		_colour(path)
+	if "sakura" in species or species == "pine":
+		path += "#" + part
 	if not _materials.has(path):
 		var m := ShaderMaterial.new()
-		m.shader = load("res://src/world/shaders/foliage.gdshader")
+		if part == "sprays":
+			m.shader = load("res://src/world/shaders/tree_sprays.gdshader")
+			m.set_shader_parameter("spray", load(NEEDLES if species == "pine" else BLOSSOM))
+		elif part == "body":
+			m.shader = load("res://src/world/shaders/tree_wood.gdshader")
+			m.set_shader_parameter("grain", SoftShade.grain())
+		else:
+			m.shader = load("res://src/world/shaders/foliage.gdshader")
+		m.set_shader_parameter("needles", 1.0 if species == "pine" else 0.0)
 		m.set_shader_parameter("base_y", aabb.position.y)
 		m.set_shader_parameter("tall", aabb.size.y)
 		m.set_shader_parameter("wide", maxf(aabb.size.x, aabb.size.z) * 0.5)

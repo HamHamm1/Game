@@ -113,6 +113,7 @@ static func _near(a: Variant, b: Variant) -> bool:
 
 func _apply() -> void:
 	Foliage.season = _look
+	Backdrop.season(_look)
 	var ground := TerrainBuilder.material()
 	ground.set_shader_parameter("snow", _look["snow"])
 	ground.set_shader_parameter("ground_tint", _look["ground"])
