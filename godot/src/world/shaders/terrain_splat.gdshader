@@ -10,7 +10,7 @@ shader_type spatial;
 // that it never crosses the photo's edge. No seam is ever sampled and no patch
 // layout repeats. Cost control for mobile: zones and hex patches whose weight is
 // negligible are skipped, so a typical pixel takes ~2-6 taps, not 24.
-render_mode diffuse_burley, specular_disabled;
+render_mode diffuse_burley;
 
 uniform sampler2D tex_grass : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D tex_dry : source_color, filter_linear_mipmap, repeat_disable;
@@ -24,6 +24,11 @@ uniform sampler2D tex_path : source_color, filter_linear_mipmap, repeat_disable;
 // The season (SeasonFx).
 uniform float snow = 0.0;
 uniform vec3 ground_tint = vec3(1.0);
+uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
+uniform float wet = 0.0;         // rain soaked in
+// What stands on the ground (GroundShade): r = shade at its foot, g = how thick the grass is.
+uniform sampler2D stood : hint_default_black, filter_linear, repeat_disable;
+uniform vec4 stood_area = vec4(0.0, 0.0, 1.0, 1.0);   // x, z, width, depth in metres
 
 // Hex cell edge (m). Must stay below half the smallest photo height (photo width
 // * ASPECT) or patches would reach the photo edge.
@@ -59,7 +64,8 @@ vec3 patch_tap(sampler2D t, vec2 local, vec2 dx, vec2 dy, vec3 h, float width) {
 	vec2 size = vec2(width, width * ASPECT);
 	vec2 margin = min(vec2(CELL) / size, vec2(0.5));
 	vec2 centre = mix(margin, 1.0 - margin, h.xy);
-	return textureGrad(t, centre + local / size, dx / size, dy / size).rgb;
+	// A little sharper than the exact mip: the phone draws below full resolution.
+	return textureGrad(t, centre + local / size, dx * 0.6 / size, dy * 0.6 / size).rgb;
 }
 
 void fragment() {
@@ -113,13 +119,25 @@ void fragment() {
 	// Broad, soft light/dark drift so large areas don't read as one flat tone.
 	float macro = vnoise(world_uv * 0.13) * 0.65 + vnoise(world_uv * 0.41 + 17.0) * 0.35;
 	c *= mix(vec3(1.0), ground_tint, clamp(wl.r + wh.g, 0.0, 1.0)) * mix(0.86, 1.12, macro);
+	// Uneven ground at the player's feet: small lumps and hollows, gone further off.
+	float near = 1.0 - smoothstep(4.0, 11.0, -VERTEX.z);
+	if (near > 0.0) {
+		float lump = texture(grain, world_uv * 0.37).r * 0.45 + texture(grain, world_uv * 1.3).r * 0.55;
+		c *= mix(1.0, 0.72 + 0.56 * lump, near);
+	}
+	vec2 foot = texture(stood, (world_uv - stood_area.xy) / stood_area.zw).rg;
+	c = mix(c, c * vec3(0.58, 0.74, 0.34), foot.g * (1.0 - snow));
+	float soaked = wet * (1.0 - snow);
+	float pool = smoothstep(0.60, 0.72, macro + foot.r * 0.1) * clamp(wl.b + wh.a + wl.g + wl.a, 0.0, 1.0) * soaked;
+	c *= mix(1.0, 0.55, soaked);
 	if (snow > 0.0) {   // deep on the meadow, trodden thin on paths and yards
 		float worn = clamp(wl.b + wh.a + wh.b * 0.6 + wl.g * 0.5, 0.0, 1.0);
 		float fine = vnoise(world_uv * 2.1) * 0.6 + vnoise(world_uv * 6.3) * 0.4;
 		float s = snow * smoothstep(worn * 0.62 - 0.12, worn * 0.62 + 0.18, fine + macro * 0.25);
 		c = mix(c, vec3(0.48, 0.52, 0.59) * mix(0.82, 1.08, fine), s * 0.96);
 	}
-	ALBEDO = c;
-	ROUGHNESS = 1.0;
+	ALBEDO = c * (1.0 - foot.r * 0.72);
+	ROUGHNESS = mix(mix(1.0, 0.62, soaked), 0.06, pool);
+	SPECULAR = mix(0.5 * soaked, 0.6, pool);
 	METALLIC = 0.0;
 }

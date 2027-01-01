@@ -235,7 +235,16 @@ func _setup_environment() -> void:
 	# The supplied textures are muted; a little more colour and depth for everything.
 	_environment.adjustment_enabled = true
 	_environment.adjustment_saturation = 1.18
-	_environment.adjustment_contrast = 1.06
+	_environment.adjustment_contrast = 1.10
+	_environment.adjustment_color_correction = _grade()
+	_environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	_environment.tonemap_exposure = 1.06
+	_environment.tonemap_white = 2.0      # the phone's buffer holds no more
+	_environment.fog_aerial_perspective = 0.35
+	_environment.fog_sun_scatter = 0.18
+	_environment.glow_intensity = 0.7
+	_environment.glow_bloom = 0.03
+	_environment.glow_hdr_threshold = 0.95
 	world_env.environment = _environment
 	add_child(world_env)
 
@@ -244,6 +253,17 @@ func _setup_environment() -> void:
 	_sun.rotation_degrees = Vector3(-50.0, -35.0, 0.0)
 	_sun.light_energy = 1.2
 	add_child(_sun)
+
+## The colours of the whole picture: shadows lean a little blue, lights a little warm.
+static func _grade() -> GradientTexture1D:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.25, 0.5, 0.75, 1.0])
+	g.colors = PackedColorArray([Color(0.010, 0.014, 0.030), Color(0.240, 0.246, 0.262),
+		Color(0.506, 0.500, 0.492), Color(0.772, 0.755, 0.728), Color(1.0, 0.988, 0.955)])
+	var t := GradientTexture1D.new()
+	t.gradient = g
+	t.width = 256
+	return t
 
 ## Apply the resolved graphics preset (GraphicsManager) to the scene's sun,
 ## environment, camera view distance, and 3D resolution scale (MOBILE_FIRST.md
@@ -258,6 +278,9 @@ func _apply_graphics() -> void:
 	# Each extra split redraws the whole scene once more; phones get one.
 	_sun.directional_shadow_mode = int(p["shadow_splits"]) as DirectionalLight3D.ShadowMode
 	_sun.directional_shadow_max_distance = float(p["shadow_max_distance"])
+	_sun.directional_shadow_fade_start = 0.75
+	_sun.shadow_blur = 1.3
+	_sun.shadow_normal_bias = 1.2
 	_environment.fog_enabled = bool(p["fog"])
 	_environment.fog_density = float(p["fog_density"])
 	_environment.glow_enabled = bool(p["glow"])

@@ -38,3 +38,4 @@ func apply(p: LightingProfile, cover: float) -> void:
 	_mat.set_shader_parameter("cloud_lit", p.fog_color.lerp(p.sun_color, 0.55 * (1.0 - night)))
 	_mat.set_shader_parameter("cloud_cover", cover)
 	_mat.set_shader_parameter("night", night)
+	_mat.set_shader_parameter("ground", Color(0.42, 0.36, 0.25) * clampf(p.sun_energy, 0.15, 1.0) * p.sun_color)

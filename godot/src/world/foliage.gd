@@ -25,17 +25,39 @@ static var _materials: Dictionary = {}
 var _player: Node3D
 var _wind: float = 0.3
 
-## The moving material for a plant GLB with this mesh box, or null (rocks, props).
+## The stones of the same owner set share the season and the rain (stone.gdshader).
+const STONES := "river_rocks"
+
+## Rain soaked in, 0..1 (SeasonFx).
+static var wet: float = 0.0:
+	set(v):
+		wet = v
+		for path: String in _materials:
+			if STONES in path:
+				_materials[path].set_shader_parameter("wet", v)
+
+## The material for a plant or stone GLB with this mesh box, or null (props).
 static func material_for(path: String, aabb: AABB) -> ShaderMaterial:
 	var species := path.get_file().get_basename()
 	# Only the vertex-coloured copies: the originals carry photo textures.
-	if not MOTION.has(species) or not ("/lite/" in path or "/mid/" in path):
+	if not (MOTION.has(species) or species == STONES) or not ("/lite/" in path or "/mid/" in path):
 		return null
+	if species == STONES and not _materials.has(path):
+		var s := ShaderMaterial.new()
+		s.shader = load("res://src/world/shaders/stone.gdshader")
+		s.set_shader_parameter("grain", SoftShade.grain())
+		s.set_shader_parameter("bumps", SoftShade.bumps())
+		s.set_shader_parameter("water_y", TerrainField.WATER_Y)
+		s.set_shader_parameter("wet", wet)
+		_materials[path] = s
+		_colour(path)
 	if not _materials.has(path):
 		var m := ShaderMaterial.new()
 		m.shader = load("res://src/world/shaders/foliage.gdshader")
 		m.set_shader_parameter("base_y", aabb.position.y)
 		m.set_shader_parameter("tall", aabb.size.y)
+		m.set_shader_parameter("wide", maxf(aabb.size.x, aabb.size.z) * 0.5)
+		m.set_shader_parameter("low", 1.0 if species in ["grass_clump", "flowers"] else 0.0)
 		m.set_shader_parameter("sway", MOTION[species][0])
 		m.set_shader_parameter("flutter", MOTION[species][1])
 		m.set_shader_parameter("part", MOTION[species][2])
@@ -47,12 +69,13 @@ static func _colour(path: String) -> void:
 	if season.is_empty():
 		return
 	var m: ShaderMaterial = _materials[path]
+	m.set_shader_parameter("snow", season["snow"])
+	if STONES in path:
+		return
 	var kind := "bloom" if "flowers" in path else "leaf"
 	m.set_shader_parameter("petal", season[kind])
 	m.set_shader_parameter("petal_mix", season[kind + "_mix"] if "sakura" in path or "flowers" in path else 0.0)
 	m.set_shader_parameter("green", season["green"] if not "pine" in path else Color(1, 1, 1))
-	m.set_shader_parameter("snow", season["snow"])
-	m.set_shader_parameter("low", 1.0 if "grass" in path or "flowers" in path else 0.0)
 
 func setup(player: Node3D) -> void:
 	_player = player

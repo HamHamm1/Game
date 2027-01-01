@@ -24,6 +24,7 @@ var _category: StringName = &""
 var _mystery: float = 0.0
 
 # Weather (M2.3): a crossfade between the previous and current weather look.
+const SKY_FILL := 0.5
 const WEATHER_FADE_SECONDS := 3.0
 var _wmod_from: WeatherTypes.LightMod = WeatherTypes.LightMod.new()
 var _wmod_to: WeatherTypes.LightMod = WeatherTypes.LightMod.new()
@@ -168,7 +169,11 @@ func apply_for_minute(minute: int) -> void:
 	_sun.light_color = p.sun_color
 	_environment.ambient_light_color = p.ambient_color
 	_environment.ambient_light_energy = p.ambient_energy
-	_environment.background_color = p.bg_color
+	# Outdoors half the fill comes from the sky itself: blue from above, warm from the ground.
+	_environment.ambient_light_sky_contribution = 0.0 if _interior else SKY_FILL
+	# Indoors there is no sky: it would sparkle through the hairlines between floor boards.
+	_environment.background_mode = Environment.BG_COLOR if _interior else Environment.BG_SKY
+	_environment.background_color = p.bg_color.darkened(0.75) if _interior else p.bg_color
 	_environment.fog_light_color = p.fog_color
 	_sky.apply(p, _cover)
 	_sky.set_moon(float(Seasons.season()["festival"].get("moon", 1.0)) if Seasons.is_festival() else 1.0)

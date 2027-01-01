@@ -49,6 +49,7 @@ const INTERIOR := "res://src/world/locations/house_interior_wood.tscn"
 ## Props the player can take a quest item from (SearchSpot).
 const SEARCHABLE := {PropKit.DRYING_RACK: &"fish", PropKit.STORAGE_SHED: &"rice",
 	PropKit.FIREWOOD_RACK: &"firewood"}
+var _shade: GroundShade
 var _lamp_posts: Array[Vector2] = []   # solid too: the NPC must walk around them
 var _house_boxes: Array[Transform2D] = []   # each house from above, eaves included (unit square -> world XZ)
 const NPC_PROTO := "res://src/npc/npc_prototype.tscn"   # M2.5 first NPC prototype
@@ -133,6 +134,7 @@ func _ready() -> void:
 	# each house (so every approved house stays grounded) + the carved stream,
 	# then register it as the ground provider so the chunked vegetation follows.
 	_terrain = TerrainField.new()
+	_shade = GroundShade.new(TERR_MIN, TERR_MAX)
 	var pads := _house_pads()
 	for p in pads:
 		_house_centers.append(p["center"])
@@ -151,6 +153,9 @@ func _ready() -> void:
 	# rects (the cover tests the true stream distance instead).
 	_open_ground = _excl.filter(func(q: Rect2) -> bool: return not _stream_excl.has(q))
 	_place_vegetation() # M2.4-D: ONLY owner-supplied vegetation + rock GLBs
+	for q in _house_boxes:
+		_shade.box(q, GroundShade.WALL, 0.75)
+	_shade.hand_to(TerrainBuilder.material())
 	_play_boundary()    # M2.4-D.3: invisible edge wall at the small ground's rim
 	_build_navigation() # M2.5.1: village navmesh from terrain + collider footprints
 	_build_placed()     # M2.13: what the player has put down
@@ -453,6 +458,8 @@ func _build_stream() -> void:
 func _water_material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://src/world/shaders/stream_water.gdshader")
+	m.set_shader_parameter("bumps", SoftShade.bumps())
+	m.set_shader_parameter("grain", SoftShade.grain())
 	return m
 
 func _stream_tangent(i: int) -> Vector2:
@@ -491,22 +498,24 @@ func _build_water_ribbon() -> void:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()
+	var depths := PackedColorArray()
+	const ACROSS := 14
 	var idx := PackedInt32Array()
 	var run := 0.0
 	for i in STREAM.size():
 		var c := STREAM[i]
 		var nrm := Vector2(-_stream_tangent(i).y, _stream_tangent(i).x)
-		var lp := c + nrm * half
-		var rp := c - nrm * half
-		verts.append(Vector3(lp.x, TerrainField.WATER_Y, lp.y))
-		verts.append(Vector3(rp.x, TerrainField.WATER_Y, rp.y))
-		normals.append(Vector3.UP)
-		normals.append(Vector3.UP)
-		uvs.append(Vector2(0.0, run * 0.12))
-		uvs.append(Vector2(1.0, run * 0.12))
+		for k in ACROSS + 1:
+			var at := c + nrm * half * (1.0 - 2.0 * k / ACROSS)
+			verts.append(Vector3(at.x, TerrainField.WATER_Y, at.y))
+			normals.append(Vector3.UP)
+			uvs.append(Vector2(float(k) / ACROSS, run * 0.12))
+			depths.append(Color(clampf(TerrainField.WATER_Y - _g(at.x, at.y), 0.0, 1.0), 0.0, 0.0))
 		if i > 0:
-			var b := (i - 1) * 2
-			idx.append_array([b, b + 2, b + 1, b + 1, b + 2, b + 3])
+			for k in ACROSS:
+				var b := (i - 1) * (ACROSS + 1) + k
+				var e := b + ACROSS + 1
+				idx.append_array([b, e, b + 1, b + 1, e, e + 1])
 		if i < STREAM.size() - 1:
 			run += c.distance_to(STREAM[i + 1])
 	var arr := []
@@ -514,6 +523,7 @@ func _build_water_ribbon() -> void:
 	arr[Mesh.ARRAY_VERTEX] = verts
 	arr[Mesh.ARRAY_NORMAL] = normals
 	arr[Mesh.ARRAY_TEX_UV] = uvs
+	arr[Mesh.ARRAY_COLOR] = depths
 	arr[Mesh.ARRAY_INDEX] = idx
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
@@ -650,6 +660,17 @@ func _stand(n: Node3D, path: String, x: float, z: float, yaw: float, s: float,
 	n.position = Vector3(x, y - float(base["sink"]) * s + y_off, z)
 	n.basis = PropKit.ground_basis(path, deg_to_rad(yaw), GroundSampler.normal_at(x, z))
 	add_child(n)
+	var tree := "sakura" in path or "pine" in path
+	var f := PropKit.footprint(path, s)
+	if tree:
+		_shade.spot(Vector2(x, z), maxf(f.x, f.y) * 0.42, 0.34)
+		_shade.spot(Vector2(x, z), float(base["r"]) * s + 0.5, 0.75)
+	elif y_off == 0.0 and minf(f.x, f.y) > 0.0:   # hanging things shade nothing
+		var t := Transform2D(-deg_to_rad(yaw), Vector2(x, z))
+		t.x *= f.x * 0.8
+		t.y *= f.y * 0.8
+		t.origin -= (t.x + t.y) * 0.5
+		_shade.box(t, 0.4, 0.6)
 
 ## The footbridge, spanning the stream along Z at (x, z): its stone abutments sit
 ## in the two banks and the ends of its deck meet the path level. (It used to be
@@ -724,6 +745,8 @@ func _lamp(x: float, z: float) -> void:
 	light.position = Vector3(x + 0.3, y + 2.1, z)
 	light.add_to_group(NightLamps.GROUP)
 	add_child(light)
+	light.add_child(HouseGlow.halo(1.7))
+	_shade.spot(Vector2(x, z), 0.45, 0.6)
 
 ## The point of the stream nearest to `at`, on the water.
 func nearest_stream(at: Vector3) -> Vector3:
@@ -1107,6 +1130,10 @@ func _cover(path: String, blocked: PackedByteArray, w: int, d: int, per_m2: floa
 		var up := Vector3(heights[q] - heights[q + 1], TERR_RES,
 			heights[q] - heights[q + gw]).normalized()
 		var b := PropKit.ground_basis(path, yaw, up)
+		if kind == 0:
+			_shade.grass(x, z)
+		elif kind == 2:
+			_shade.spot(Vector2(x, z), s * 1.1, 0.5)
 		xf.append(Transform3D(b.scaled(Vector3(s, s, s)), Vector3(x, lerpf(h0, h1, fz), z)))
 		# Settle the model's bright green into the ground photo's olive tones.
 		tints.append(Color(0.86, 0.72, 0.62).lerp(Color(0.62, 0.62, 0.60), tone) if kind == 0

@@ -150,6 +150,7 @@ static func light_up(n: Node3D, high: float) -> void:
 	lamp.position.y = high
 	lamp.add_to_group(NightLamps.GROUP)
 	n.add_child(lamp)
+	lamp.add_child(HouseGlow.halo(clampf(high * 1.7, 0.5, 1.9)))
 	for mi: MeshInstance3D in n.find_children("glow*", "MeshInstance3D", true, false):
 		mi.material_override = HouseGlow.lamp()
 

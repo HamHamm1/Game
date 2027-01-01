@@ -20,6 +20,7 @@ var solids: Array[Rect2] = []      # inner walls and posts
 var ways: Array[Rect2] = []        # kept free: in front of the door, through the openings
 var gaps: Array[Vector2] = []      # middles of the openings
 var faces: Array[Dictionary] = []  # where things hang: {room, axis, at, from, to, yaw, cuts}
+var windows: Array[Dictionary] = []  # {at, yaw: looking in, width, kind}
 var lights: Array[Dictionary] = [] # {at, reach}: daylight, one for each room with a window
 
 static func of(plan_name: String) -> HousePlan:
@@ -97,6 +98,10 @@ func _init(plan_name: String, d: Dictionary) -> void:
 					"from": a, "to": b, "yaw": [0.0, PI, PI * 0.5, -PI * 0.5][side], "cuts": l["cuts"]})
 		room["inner"] = inner
 		rooms.append(room)
+	for w: Array in d["windows"]:
+		var side: int = ["back", "front", "left", "right"].find(w[0])
+		windows.append({"at": [Vector2(w[1], -h.y), Vector2(w[1], h.y), Vector2(-h.x, w[1]), Vector2(h.x, w[1])][side],
+			"yaw": [0.0, PI, PI * 0.5, -PI * 0.5][side], "width": float(w[2]), "kind": w[3]})
 	var lit := {}
 	for w: Array in d["windows"]:
 		var at := Vector2(-h.x if w[0] == "left" else h.x, w[1]) if w[0] in ["left", "right"] else Vector2(w[1], -h.y if w[0] == "back" else h.y)

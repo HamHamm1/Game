@@ -12,6 +12,7 @@ var people: HousePeople
 
 var _home: Dictionary
 var _daylight: Array[OmniLight3D] = []
+var _sunlight: WindowLight
 var _tick: float = 0.0
 var _leaving: bool = false
 
@@ -33,9 +34,19 @@ func _ready() -> void:
 		l.light_color = Color(1.0, 0.95, 0.86)
 		l.omni_range = d["reach"]
 		l.shadow_enabled = false
+		l.omni_attenuation = 1.2
 		l.position = Vector3(d["at"].x, 1.5, d["at"].y)
 		add_child(l)
 		_daylight.append(l)
+	# The furniture throws real shadows from the brightest window only.
+	if not _daylight.is_empty() and GraphicsManager.get_params()["shadows"]:
+		var main: OmniLight3D = _daylight.reduce(func(a, b): return a if a.omni_range >= b.omni_range else b)
+		main.shadow_enabled = true
+		main.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
+		main.shadow_blur = 2.0
+		main.shadow_bias = 0.25
+		main.shadow_normal_bias = 3.0
+		main.shadow_opacity = 0.8
 
 	const T := 0.5
 	var tall := plan.height
@@ -64,6 +75,10 @@ func _ready() -> void:
 	people.plan = plan
 	people.pieces = pieces
 	add_child(people)
+	_sunlight = WindowLight.new()
+	_sunlight.name = "WindowLight"
+	_sunlight.plan = plan
+	add_child(_sunlight)
 	_update()
 
 func _wall(size: Vector3, at: Vector3) -> StaticBody3D:
@@ -88,7 +103,8 @@ func _update() -> void:
 	var day := 1.0 - NightLamps.strength(TimeManager.minutes_into_day)
 	for l in _daylight:
 		l.visible = day > 0.0
-		l.light_energy = 0.9 * day
+		l.light_energy = 1.5 * day
+	_sunlight.update(TimeManager.minutes_into_day)
 	people.update()
 	var who := Homes.asleep(Homes.here)
 	if who != "" and not _leaving and not GameInput.is_panel_open():

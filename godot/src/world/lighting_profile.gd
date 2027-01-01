@@ -112,8 +112,25 @@ static func exterior_at(minute: int) -> LightingProfile:
 			rel += 1440
 		if rel <= span:
 			var t := 0.0 if span == 0 else float(rel) / float(span)
-			return blend(_ext_prof[i], _ext_prof[(i + 1) % n], t)
+			var p := blend(_ext_prof[i], _ext_prof[(i + 1) % n], t)
+			p.sun_yaw_deg = _yaw_at(m)
+			return p
 	return (_ext_prof[0] as LightingProfile).copy()
+
+## Where the light comes from: the sun rises in the east, stands a little west of south at
+## noon and sets in the west, so shadows turn through the day; the moon is in the east.
+const _YAWS := [[150, -30.0], [330, 78.0], [420, 62.0], [720, -20.0], [1020, -58.0], [1110, -66.0], [1215, -72.0], [1350, 35.0]]
+
+static func _yaw_at(minute: float) -> float:
+	var n := _YAWS.size()
+	for i in n:
+		var a: Array = _YAWS[i]
+		var b: Array = _YAWS[(i + 1) % n]
+		var span := fposmod(b[0] - a[0], 1440.0)
+		var rel := fposmod(minute - a[0], 1440.0)
+		if rel <= span:
+			return lerpf(a[1], b[1], rel / span)
+	return -35.0
 
 ## 0.0 at deep night -> 1.0 around midday. Used to modulate interiors subtly
 ## so they feel connected to the outside without ever going dark.
@@ -133,7 +150,7 @@ static func interior_at(minute: int) -> LightingProfile:
 	p.sun_energy = lerpf(0.15, 0.35, day)          # soft fill; ceiling occludes
 	p.sun_color = Color(1.0, 0.90, 0.78)           # warm window light
 	p.ambient_color = Color(0.66, 0.58, 0.50).lerp(Color(0.66, 0.63, 0.58), day)
-	p.ambient_energy = lerpf(0.60, 1.05, day)      # >= INTERIOR_MIN_AMBIENT
+	p.ambient_energy = lerpf(0.56, 0.70, day)      # >= INTERIOR_MIN_AMBIENT
 	p.bg_color = Color(0.14, 0.12, 0.10).lerp(Color(0.30, 0.30, 0.30), day)
 	p.fog_color = Color(0.30, 0.26, 0.22)
 	return p

@@ -10,6 +10,8 @@ const POOL := 4
 var _lights: Array[OmniLight3D] = []
 var _player: Node3D
 var _tick: float = 0.0
+var _time: float = 0.0
+var _power: float = 0.0
 
 func setup(player: Node3D) -> void:
 	_player = player
@@ -32,6 +34,10 @@ static func strength(minute: int) -> float:
 
 func _process(delta: float) -> void:
 	_tick -= delta
+	_time += delta
+	for i in POOL:   # a flame is never quite still
+		if _lights[i].visible:
+			_lights[i].light_energy = _power * (1.0 + 0.05 * sin(_time * 7.0 + i * 2.1) + 0.04 * sin(_time * 12.7 + i))
 	if _tick > 0.0 or _player == null:
 		return
 	_tick = 0.4
@@ -50,4 +56,4 @@ func _process(delta: float) -> void:
 		_lights[i].visible = on
 		if on:
 			_lights[i].global_position = (spots[i] as Node3D).global_position
-			_lights[i].light_energy = 1.6 * k
+			_power = 1.9 * k

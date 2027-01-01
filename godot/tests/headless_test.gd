@@ -1968,6 +1968,26 @@ func _test_lighting_controller() -> void:
 		"controller interior night warm/readable")
 	_check(env.ambient_light_energy > ext_energy, "interior brighter than exterior night")
 
+	_check(env.background_mode == Environment.BG_COLOR and env.ambient_light_sky_contribution == 0.0, "no sky indoors")
+	ctrl._interior = false
+	ctrl.apply_for_minute(720)
+	_check(env.background_mode == Environment.BG_SKY and env.ambient_light_sky_contribution > 0.0, "outdoors the sky fills the shadows")
+	var east := LightingProfile.exterior_at(400).sun_yaw_deg
+	var west := LightingProfile.exterior_at(1100).sun_yaw_deg
+	_check(east > 45.0 and west < -45.0, "the sun goes from east to west")
+	for m in 1440:
+		if absf(LightingProfile.exterior_at(m).sun_yaw_deg - LightingProfile.exterior_at((m + 1) % 1440).sun_yaw_deg) > 1.0:
+			_check(false, "the sun never jumps (minute %d)" % m)
+	_check(WindowLight.sun_through(-PI * 0.5, 400) > WindowLight.sun_through(PI * 0.5, 400), "morning sun comes through the east windows")
+	_check(WindowLight.sun_through(PI * 0.5, 1100) > WindowLight.sun_through(-PI * 0.5, 1100), "evening sun through the west ones")
+	var spots := GroundShade.new(Vector2(-10, -10), Vector2(10, 10))
+	spots.spot(Vector2(2, 3), 1.0, 0.8)
+	spots.box(Transform2D(Vector2(4, 0), Vector2(0, 2), Vector2(-8, -8)), 1.0, 0.6)
+	_check(spots.shade_at(2, 3) > 0.6 and spots.shade_at(5, 5) == 0.0, "shade lies at a foot and nowhere else")
+	_check(spots.shade_at(-6, -7) > 0.5 and spots.shade_at(-3.5, -7) < 0.3, "a house's shade fades out from its walls")
+	for n: String in HousePlan.names():
+		_check(not HousePlan.of(n).windows.is_empty(), "%s: daylight has a window to come through" % n)
+
 	# Graphics-owned properties were NOT touched by the controller.
 	_check(sun.shadow_enabled == true, "controller leaves shadow_enabled alone")
 	_check(absf(sun.directional_shadow_max_distance - 42.0) < 0.01, "controller leaves shadow distance alone")

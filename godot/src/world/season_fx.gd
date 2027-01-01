@@ -17,6 +17,7 @@ var _snowed: Dictionary = {}               # original material -> its snowed twi
 var _dressed: Array = []                   # [mesh, surface]
 var _cover: float = -1.0
 var _indoors: bool = false
+var _wet: float = -1.0                     # how soaked the ground is, 0..1
 
 func setup(player: Node3D) -> void:
 	_player = player
@@ -66,6 +67,7 @@ func _specks(color: Color, amount: int, box: Vector3, pull: Vector3, life: float
 
 ## Be in the right season at once.
 func snap() -> void:
+	_wet = -1.0
 	_look = _target()
 	_apply()
 
@@ -81,6 +83,7 @@ func _process(delta: float) -> void:
 	if _tick > 0.0:
 		return
 	_tick = 0.25
+	_soak(0.25)
 	var want := _target()
 	if want != _look:
 		for k: String in want:
@@ -90,6 +93,18 @@ func _process(delta: float) -> void:
 	elif _look["snow"] > 0.0 and _dressed.is_empty():
 		_dress()
 	_particles()
+
+## Rain darkens the ground within half a minute; the sun needs a few to dry it.
+func _soak(delta: float) -> void:
+	var rain := 0.0 if Seasons.is_snowing() else WeatherManager.fx_spec().rain
+	var want := 1.0 if rain > 0.0 else 0.0
+	var next := want if _wet < 0.0 else move_toward(_wet, want, delta * (0.035 if want > _wet else 0.006))
+	if not is_equal_approx(next, _wet):
+		_wet = next
+		TerrainBuilder.material().set_shader_parameter("wet", next)
+		Foliage.wet = next
+	for m: MeshInstance3D in get_tree().get_nodes_in_group(&"stream_water"):
+		(m.material_override as ShaderMaterial).set_shader_parameter("rain", clampf(rain, 0.0, 1.0))
 
 static func _near(a: Variant, b: Variant) -> bool:
 	if a is Color:

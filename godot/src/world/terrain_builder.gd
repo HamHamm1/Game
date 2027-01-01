@@ -103,6 +103,7 @@ static func material() -> ShaderMaterial:
 		"tex_farming", "tex_leaves", "tex_river", "tex_path"]
 	for k in TEX.size():
 		m.set_shader_parameter(names[k], load(TEXROOT + TEX[k]) as Texture2D)
+	m.set_shader_parameter("grain", SoftShade.grain())
 	_terrain_mat = m
 	return m
 

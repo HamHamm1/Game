@@ -20,7 +20,7 @@ const PRESETS: Dictionary = {
 	"MEDIUM": {
 		"shadows": true, "shadow_max_distance": 40.0, "shadow_splits": 0, "view_distance": 160.0,
 		"fog": true, "fog_density": 0.006, "glow": false, "ssao": false,
-		"scale_3d": 0.85, "msaa": 0,
+		"scale_3d": 0.85, "msaa": 1,
 		"reflections": false, "vegetation": 0.7, "lod_px": 4.0, "effects": 0.7,
 	},
 	"HIGH": {

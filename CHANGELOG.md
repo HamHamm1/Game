@@ -13,6 +13,20 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.28 — Light, shade and small details `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card: what it costs a phone, and how the softer edges (MSAA 2x on MEDIUM) look there, is unknown. In the same renders a frame took about 12-20 % longer than before.
+
+- **Sun and sky.** The sun now rises in the east and sets in the west, so shadows turn through the day. Outdoors half of the fill light comes from the sky and the ground instead of one flat colour. Haze lights up under a low sun, clouds have bright edges near it. Filmic tone curve and a light colour grade (shadows a little blue, lights a little warm).
+- **Contact shade.** `GroundShade`: houses, props, trees and stones leave a soft dark patch where they stand, and thick grass colours the soil under it; one small picture read by the ground shader. `SoftShade`: the same under furniture and villagers.
+- **Ground.** Sharper up close, with small lumps; darkens and gets puddles in rain, dries slowly.
+- **Plants.** Dark at the roots and inside the crowns, leaves let light through, gusts run over the grass. Less neon green.
+- **Stones.** The owner's river stones get grain, moss, dark undersides and a wet line at the water (`stone.gdshader`); their shape is unchanged.
+- **Water.** Clear at the edge, green where deep, foam along the banks, sun glitter, rings when it rains.
+- **Houses.** `WindowLight`: daylight through every window with the lattice's shadow on the floor, a faint beam and dust; east windows are bright in the morning, west ones in the evening. Furniture throws shadows from the main window (not on LOW). Fixed: white dashes between floor boards (the sky showed through).
+- **Lamps** have a glow in the air after dark and flicker slightly.
+- **Villagers** are lit softly, with a thin rim of light.
+
 ### Phase 2 M2.27 — Ren comes by, and the big hall opens `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. The last of five new villagers; eight people live here now.

@@ -103,6 +103,12 @@ func _build_model() -> void:
 	_model = packed.instantiate() as Node3D
 	_model_root.add_child(_model)
 	_skeleton = _find_type(_model, "Skeleton3D") as Skeleton3D
+	for mi: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			mi.set_surface_override_material(i, _lit(mi.get_active_material(i)))
+	var shade := SoftShade.under(Vector2(0.85, 0.85) * size, 0.7, true)
+	shade.position.y = 0.025
+	_model_root.add_child(shade)
 	var own := _find_type(_model, "AnimationPlayer")
 	if own != null:   # the walk it came with is not used
 		own.free()
@@ -112,6 +118,25 @@ func _build_model() -> void:
 		life.size = size
 		life.stoop = stoop
 		_skeleton.add_child(life)
+
+static var _skins: Dictionary = {}
+
+## Cloth and skin in the light: soft where it turns away, a thin bright edge against it.
+static func _lit(m: Material) -> Material:
+	if not m is StandardMaterial3D:
+		return m
+	if not _skins.has(m):
+		var s := m.duplicate() as StandardMaterial3D
+		s.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+		s.roughness = 0.35     # how far the light wraps around
+		s.albedo_color = Color(0.80, 0.79, 0.79)   # faces keep their features in the noon sun
+		s.metallic = 0.0
+		s.metallic_specular = 0.08
+		s.rim_enabled = true
+		s.rim = 0.2
+		s.rim_tint = 0.6
+		_skins[m] = s
+	return _skins[m]
 
 func _build_agent() -> void:
 	_agent = NavigationAgent3D.new()
