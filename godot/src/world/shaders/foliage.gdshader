@@ -4,6 +4,7 @@ shader_type spatial;
 // part around the player's feet. Shade is painted in: dark at the roots and deep inside
 // a crown, light where leaves are thin and the sun is behind them.
 render_mode cull_disabled, world_vertex_coords;
+#include "res://src/world/shaders/clouds.gdshaderinc"
 
 uniform float base_y = -0.95;    // the model's lowest point and height (mesh units)
 uniform float tall = 1.9;
@@ -21,6 +22,7 @@ uniform float low = 0.0;         // 1 = grass and flowers: snow gathers on the t
 uniform vec3 walker = vec3(0.0, -100.0, 0.0);
 
 varying float lie;   // how much snow lies here
+varying vec3 cloud;
 varying float open;  // how much sky this part of the plant sees
 
 void vertex() {
@@ -32,6 +34,7 @@ void vertex() {
 	open = mix(0.50 + 0.48 * smoothstep(0.1, 0.9, out_ * 0.7 + k * 0.45), 0.28 + 0.56 * smoothstep(0.0, 0.8, k), low);
 	// Blades are lit like the meadow they make, not each by its own facing.
 	NORMAL = normalize(mix(NORMAL, vec3(0.0, 1.0, 0.0), low * 0.65));
+	cloud = under_clouds(root.xz, TIME);
 	k *= k;
 	float gust = 0.5 + 0.5 * sin(TIME * 0.8 - root.x * 0.19 - root.z * 0.13);
 	float own = sin(TIME * 2.0 + root.x * 1.7 + root.z * 2.3);
@@ -50,11 +53,15 @@ void fragment() {
 	// Blossom is the bright red-leaning part of the model's own colours.
 	float b = smoothstep(0.30, 0.50, COLOR.r) * step(COLOR.g, COLOR.r) * petal_mix;
 	vec3 c = mix(COLOR.rgb * mix(green, vec3(1.0), step(COLOR.g, COLOR.r)), petal * COLOR.r * 1.18, b);
+	// Bark is nearly black in the models: let some of its brown show.
+	float bark = (1.0 - low) * step(COLOR.g, COLOR.r) * (1.0 - smoothstep(0.10, 0.28, COLOR.r));
+	c = mix(c, c * 1.9 + vec3(0.030, 0.022, 0.016), bark);
 	c *= mix(vec3(0.86, 0.95, 1.06), vec3(1.05, 1.02, 0.90), clamp(open, 0.0, 1.0)) * open;
 	// Sunlit blades are yellow-green, not neon: take the edge off the model's green.
 	float leafy = low * step(COLOR.r, COLOR.g);
 	c = mix(c, vec3(dot(c, vec3(0.35, 0.55, 0.1))) * vec3(0.84, 0.92, 0.42), leafy * 0.36);
 	c = mix(c, vec3(0.50, 0.54, 0.61), lie * 0.85);
+	c *= cloud;
 	ALBEDO = c;
 	if (low > 0.5 && !FRONT_FACING) { NORMAL = -NORMAL; }
 	BACKLIGHT = c * mix(0.28, 0.20, low) * (1.0 - lie);

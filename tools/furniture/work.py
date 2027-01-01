@@ -2,11 +2,6 @@
 from pieces import *
 
 
-def basket(x, y, z, r, h, m="straw"):
-    lathe([(0, 0), (r * .8, 0), (r, h), (r * 1.04, h), (r * 1.04, h + .015), (r * .95, h + .012), (r * .74, .02), (0, .02)], (x, y, z), m, 20)
-    for i in range(1, 5): k = r * (.8 + .2 * i / 5) + .003; lathe([(k - .006, h * i / 5 - .006), (k + .002, h * i / 5), (k - .006, h * i / 5 + .006)], (x, y, z), m, 20)
-
-
 def kamado():
     """Two fires in one clay stove, a rice pot and a stew pot on top."""
     W, D, H = 1.50, .72, .62
@@ -37,7 +32,7 @@ def water_tub():
         a = i * math.tau / 22; n = len(parts); box((.095, .024, .62), (0, 0, 0), "pale", grain=2, bevel=.003)
         parts[n].matrix_world = Matrix.Translation((math.cos(a) * .32, math.sin(a) * .32, .31)) @ Matrix.Rotation(a + math.pi / 2, 4, "Z")
     for z in (.10, .48): lathe([(.33, z), (.342, z), (.342, z + .03), (.33, z + .03)], (0, 0, 0), "bamboo", 30)
-    lathe([(0, .54), (.31, .54)], (0, 0, 0), "glaze", 28)
+    lathe([(0, .54), (.31, .54)], (0, 0, 0), "water", 28)
     box((.74, .09, .02), (0, .08, .635), "mid"); lathe([(0, 0), (.055, .0), (.06, .075), (.052, .075), (.048, .012), (0, .012)], (-.08, .08, .645), "bamboo", 16); rod((-.03, .08, .70), (.34, .04, .73), .008, "bamboo", 7)
 
 
@@ -63,29 +58,31 @@ def pickle_tubs():
 
 
 def bookcase():
-    W, D, H = 1.20, .34, 1.86
-    for x in (-1, 0, 1): box((.035, D, H), (x * (W / 2 - .018), 0, H / 2), "dark", grain=2)
-    box((W, .015, H), (0, D / 2 - .008, H / 2), "mid", grain=2)
-    levels = [.06, .42, .78, 1.14, 1.50]
-    for z in levels + [H - .015]: box((W, D, .03), (0, 0, z), "dark", grain=0)
+    """Books laid flat in piles, scrolls with their ends out, jars and baskets between."""
+    W, D, H = 1.20, .34, 1.86; detail[0] = .55
+    for x in (-1, 0, 1): box((.036, D, H - .03), (x * (W / 2 - .018), 0, H / 2), "dark", grain=2, bevel=.005)
+    for i in range(7): box((W / 7 - .004, .012, H - .08), (-W / 2 + W / 7 * (i + .5), D / 2 - .008, H / 2), "mid", grain=2, bevel=.002)
+    box((W + .06, D + .05, .040), (0, -.01, H - .01), "dark", bevel=.010); box((W + .02, D + .02, .07), (0, 0, .035), "dark", bevel=.006)
+    levels = [.06, .42, .78, 1.14, 1.50]; plan = ["books", "scrolls", "jars", "books", "books", "basket", "scrolls", "books", "jars", "books"]
     for z in levels:
-        for side in (-1, 1):
-            x = side * W / 4; w = W / 2 - .07; k = random.random()
-            if k < .45:                                   # books laid flat, Japanese way
-                q = x - w / 2 + .11
-                while q < x + w / 2 - .06:
-                    zz = z + .016
-                    for i in range(random.randint(3, 8)):
-                        t = random.uniform(.022, .034); m = random.choice(("indigo", "indigo", "rose", "glaze", "cream", "straw"))
-                        box((.17, .24, .004), (q, -.02, zz + .002), m, bevel=0); box((.165, .236, t - .006), (q, -.02, zz + t / 2), "paper", bevel=0); box((.17, .24, .004), (q, -.02, zz + t - .002), m, bevel=0); zz += t
-                    q += .19
-            elif k < .8:                                  # rolled scrolls, ends to the front
-                for row, c in ((0, 7), (1, 6), (2, 5)):
-                    for i in range(c):
-                        X = x + (i - (c - 1) / 2) * .066; Z = z + .047 + row * .056
-                        rod((X, -.13, Z), (X, .12, Z), .030, random.choice(("paper", "cream", "paper", "straw")), 12); rod((X, -.15, Z), (X, -.13, Z), .012, "dark", 8)
-            else:
-                basket(x - .10, -.01, z + .015, .11, .14); lathe([(0, 0), (.05, 0), (.075, .05), (.06, .13), (.03, .16), (.034, .19), (.0, .18)], (x + .14, 0, z + .015), "glaze", 20)
+        box((W - .04, D - .02, .024), (0, .004, z), "dark", grain=0, bevel=.004); box((W - .04, .016, .036), (0, -D / 2 + .010, z - .004), "mid", bevel=.004)
+    for n, kind in enumerate(plan):
+        z = levels[n // 2] + .012; x = (-1 if n % 2 == 0 else 1) * W / 4; w = W / 2 - .07
+        if kind == "books":
+            for q in (x - .172, x, x + .172):        # three piles, clear of the sides
+                zz = z
+                n_ = random.randint(3, 7)
+                for i in range(n_):
+                    t = random.uniform(.022, .036); tome(q + random.uniform(-.006, .006), -.02 + random.uniform(-.012, .012), zz, .156, .235, t, random.choice(("indigo", "indigo", "rose", "leafy", "cream", "check", "waves")), random.uniform(-3, 3), i < n_ - 1); zz += t
+                if random.random() < .5: box((.030, .004, .09), (q - .03, -.145, max(zz - .045, z + .045)), "paper", bevel=0)      # a slip that says which
+        elif kind == "scrolls":
+            for row, c in ((0, 7), (1, 6), (2, 5)):
+                for i in range(c): roll(x + (i - (c - 1) / 2) * .066, -.01 + random.uniform(-.012, .012), z + row * .055, .25, .030, random.choice(("paper", "cream", "paper", "straw")))
+        elif kind == "jars":
+            pot(x - .15, .01, z, .085, .21, "ame", "check"); pot(x + .03, -.02, z, .068, .16, "glaze", "wood"); pot(x + .18, .01, z, .060, .19, "white", "indigo")
+        else:
+            basket(x - .10, -.01, z, .125, .13); roll(x - .12, -.02, z + .05, .24, .026); roll(x - .07, -.02, z + .05, .22, .024)
+            box((.17, .22, .13), (x + .14, 0, z + .065), "pale", bevel=.004); box((.18, .23, .02), (x + .14, 0, z + .138), "pale", bevel=.004)
 
 
 def desk():
@@ -191,14 +188,14 @@ def herbs():
         rod((x, -.10, .74), (x, -.10, .60), .004, "straw", 5)
         if kind == "radish":
             for s in (-.03, .03):
-                lathe([(0, 0), (.012, .05), (.026, .18), (.030, .26), (.018, .29), (0, .295)], (x + s, -.10, .30), "white", 12)
+                lathe([(0, 0), (.012, .05), (.026, .18), (.030, .26), (.018, .29), (0, .295)], (x + s, -.10, .30), "plain", 12)
                 for k in range(4): box((.016, .006, .13), (x + s + (k - 1.5) * .010, -.10 - (k % 2) * .012, .635), "leaf", rot=(0, (k - 1.5) * 9, 0), bevel=0)
         elif kind == "chilli":
             for i in range(20): a = i * 2.4; q = .60 - i * .018; rod((x + math.cos(a) * .010, -.10 + math.sin(a) * .010, q), (x + math.cos(a) * .042, -.10 + math.sin(a) * .035, q - .055), .008, "red", 6, .002)
         elif kind == "corn":
             for s in (-.035, .0, .035): lathe([(0, 0), (.016, .02), (.023, .08), (.022, .14), (.014, .17), (0, .175)], (x + s, -.10 - abs(s) * .4, .40), "gold", 12); box((.03, .012, .10), (x + s, -.10, .60), "straw", bevel=0)
         elif kind == "garlic":
-            for i in range(7): soft((.055, .055, .05), (x + (-1) ** i * .018, -.10, .58 - i * .040), "white", cuts=4)
+            for i in range(7): soft((.055, .055, .05), (x + (-1) ** i * .018, -.10, .58 - i * .040), "plain", cuts=4)
         else:
             for i in range(16): a = i * 2.4; box((.020, .004, .22), (x + math.cos(a) * .025, -.10 + math.sin(a) * .02, .50), "leaf", rot=(math.sin(a) * 10, math.cos(a) * 12, i * 30), bevel=0)
         x += .167
@@ -221,7 +218,7 @@ def long_table():
 
 # In a villager's hand, the middle of the grip at the origin.
 def held_bowl():
-    lathe([(0, -.03), (.028, -.03), (.03, -.022), (.060, .012), (.064, .032), (.059, .030), (.035, -.008), (0, -.010)], (0, 0, 0), "glaze", 20); lathe([(0, .020), (.055, .016)], (0, 0, 0), "white", 16)
+    lathe([(0, -.03), (.028, -.03), (.03, -.022), (.060, .012), (.064, .032), (.059, .030), (.035, -.008), (0, -.010)], (0, 0, 0), "glaze", 20); lathe([(0, .020), (.055, .016)], (0, 0, 0), "plain", 16)
 
 
 def held_cup():
@@ -258,10 +255,10 @@ def held_shamisen():
     """Across the lap: the skin faces away from the player, the neck goes up over the left hand."""
     n = len(parts)
     box((.20, .09, .22), (0, 0, .14), "dark", bevel=.022, seg=3)
-    for y in (-.046, .046): box((.175, .006, .195), (0, y, .14), "white", bevel=.002)
+    for y in (-.046, .046): box((.175, .006, .195), (0, y, .14), "plain", bevel=.002)
     box((.028, .024, .74), (0, 0, .60), "red", bevel=.006, grain=2)
     plate([(-.018, 0, .95), (.018, 0, .95), (.026, .02, 1.05), (.02, .075, 1.12), (-.02, .075, 1.12), (-.026, .02, 1.05)], (0, .022, 0), "dark")
-    for i, z in enumerate((.985, 1.02, 1.055)): s = 1 if i % 2 else -1; rod((-s * .015, .008, z), (s * .085, .008, z), .007, "white", 7, .011)
+    for i, z in enumerate((.985, 1.02, 1.055)): s = 1 if i % 2 else -1; rod((-s * .015, .008, z), (s * .085, .008, z), .007, "plain", 7, .011)
     for x in (-.007, 0, .007): rod((x, -.050, .07), (x * .9, -.016, .985), .0011, "cream", 4)
     box((.035, .010, .008), (0, -.053, .10), "pale", bevel=.002); box((.075, .006, .03), (0, -.048, .20), "rose", bevel=.002)
     m = Matrix.Scale(.86, 4) @ Matrix.Rotation(math.radians(62), 4, "Y") @ Matrix.Translation((0, 0, -.74))      # the left hand is high on the neck

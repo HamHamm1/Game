@@ -1,0 +1,39 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://e1rgt6k3yubd"
+path.s3tc="res://.godot/imported/barrels_main_r.jpg-52d848694afb222f9e43df3f604b68b7.s3tc.ctex"
+path.etc2="res://.godot/imported/barrels_main_r.jpg-52d848694afb222f9e43df3f604b68b7.etc2.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "fabd74dc2252b99cd98cfab92ac36b14"
+}
+
+[deps]
+
+source_file="res://assets/meshes/yard/barrels_main_r.jpg"
+dest_files=["res://.godot/imported/barrels_main_r.jpg-52d848694afb222f9e43df3f604b68b7.s3tc.ctex", "res://.godot/imported/barrels_main_r.jpg-52d848694afb222f9e43df3f604b68b7.etc2.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=0

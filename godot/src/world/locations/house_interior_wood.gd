@@ -22,12 +22,15 @@ func _ready() -> void:
 	var h := plan.size * 0.5
 	var inst := (load(plan.model()) as PackedScene).instantiate() as Node3D
 	add_child(inst)
+	var made_of := HouseGlow.surfaces(plan)
 	for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
 		if mi.name.begins_with("glow"):
 			mi.material_override = HouseGlow.window()
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		else:
-			mi.material_override = HouseGlow.surface(mi.name)
+			mi.material_override = made_of[String(mi.name)]
+			if mi.name != &"plaster":      # the walls are enough to keep light in its room
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	for d in plan.lights:   # what falls in through the paper
 		var l := OmniLight3D.new()
@@ -103,7 +106,7 @@ func _update() -> void:
 	var day := 1.0 - NightLamps.strength(TimeManager.minutes_into_day)
 	for l in _daylight:
 		l.visible = day > 0.0
-		l.light_energy = 1.5 * day
+		l.light_energy = 2.3 * day
 	_sunlight.update(TimeManager.minutes_into_day)
 	people.update()
 	var who := Homes.asleep(Homes.here)

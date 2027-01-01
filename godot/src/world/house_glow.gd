@@ -7,16 +7,20 @@ extends RefCounted
 const HALO := &"lamp_halo"
 const PHOTOS := "res://assets/textures/house/"
 
-const SURFACES := {"wood": 0.7, "plaster": 0.95, "tatami": 0.85, "earth": 0.95, "stone": 0.8, "cloth": 1.0}
+## kind -> [roughness, relief, mirrors windows, patina]
+const SURFACES := {"wood": [0.55, 0.6, 0.8, 0.24], "plaster": [0.95, 0.9, 0.0, 0.16], "tatami": [0.8, 0.9, 0.16, 0.16],
+	"earth": [0.95, 1.0, 0.0, 0.30], "stone": [0.7, 1.0, 0.25, 0.25], "cloth": [1.0, 0.6, 0.0, 0.10], "fusuma": [0.75, 0.5, 0.0, 0.06]}
+const DAY := &"house_day"
 
-static var _surfaces: Dictionary = {}
-
-static var _window: StandardMaterial3D
+static var _window: ShaderMaterial
 static var _lamp: StandardMaterial3D
 
-static func window() -> StandardMaterial3D:
+static func window() -> ShaderMaterial:
 	if _window == null:
-		_window = _paper()
+		_window = ShaderMaterial.new()
+		_window.shader = load("res://src/world/shaders/window_paper.gdshader")
+		_window.set_shader_parameter("leaves", load(PHOTOS + "leaves.jpg"))
+		_window.set_shader_parameter("grain", SoftShade.grain())
 	return _window
 
 static func lamp() -> StandardMaterial3D:
@@ -24,20 +28,38 @@ static func lamp() -> StandardMaterial3D:
 		_lamp = _paper()
 	return _lamp
 
-static func surface(kind: String) -> StandardMaterial3D:
-	if not _surfaces.has(kind):
-		var m := StandardMaterial3D.new()
-		m.albedo_texture = load(PHOTOS + kind + ".jpg")
-		m.normal_enabled = true
-		m.normal_texture = load(PHOTOS + kind + "_normal.png")
-		m.normal_scale = 0.7
-		m.roughness = SURFACES[kind]
-		m.metallic_specular = 0.15   # no bright slits where light grazes an edge
-		m.vertex_color_use_as_albedo = true
-		if kind == "cloth":
-			m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		_surfaces[kind] = m
-	return _surfaces[kind]
+## The surfaces of one house; its floors know its windows.
+static func surfaces(plan: HousePlan) -> Dictionary:
+	var at: Array[Vector4] = []
+	var into: Array[Vector4] = []
+	var room: Array[Vector4] = []
+	for w in plan.windows:
+		if at.size() == 8:
+			break
+		var k: Array = WindowLight.KINDS[w["kind"]]
+		var r: Rect2 = plan.rooms[plan.room_at(w["at"])]["rect"]
+		at.append(Vector4(w["at"].x, (k[0] + k[1]) * 0.5, w["at"].y, float(w["width"]) * 0.5))
+		into.append(Vector4(sin(w["yaw"]), cos(w["yaw"]), (k[1] - k[0]) * 0.5, 1.0))
+		room.append(Vector4(r.position.x, r.position.y, r.end.x, r.end.y))
+	var out := {}
+	for kind: String in SURFACES:
+		var v: Array = SURFACES[kind]
+		var m := ShaderMaterial.new()
+		m.shader = load("res://src/world/shaders/room.gdshader")
+		m.set_shader_parameter("look", load(PHOTOS + kind + ".jpg"))
+		m.set_shader_parameter("relief", load(PHOTOS + kind + "_normal.png"))
+		m.set_shader_parameter("grain", SoftShade.grain())
+		m.set_shader_parameter("rough", v[0])
+		m.set_shader_parameter("depth", v[1])
+		m.set_shader_parameter("polish", v[2] if GraphicsManager.preset_name() != "LOW" else 0.0)
+		m.set_shader_parameter("wear", v[3])
+		m.set_shader_parameter("mute", 0.72 if kind == "wood" else 0.9)
+		m.set_shader_parameter("panes", at.size())
+		m.set_shader_parameter("pane_at", at)
+		m.set_shader_parameter("pane_in", into)
+		m.set_shader_parameter("pane_room", room)
+		out[kind] = m
+	return out
 
 static var _halo: ShaderMaterial
 
@@ -64,11 +86,16 @@ static func _paper() -> StandardMaterial3D:
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return m
 
+static func _grey() -> float:
+	return 0.0 if WeatherManager.current_state() == WeatherTypes.State.CLEAR else 1.0
+
 static func update(minute: int) -> void:
 	var night := NightLamps.strength(minute)
 	var sky := LightingProfile.exterior_at(minute)
 	var gold := Color(1.0, 0.90, 0.74).lerp(sky.sun_color, 0.6)
-	window().albedo_color = Color(0.97, 0.94, 0.86).lerp(gold, 0.6).lerp(Color(0.17, 0.20, 0.30), night)
+	window().set_shader_parameter("light", Color(0.97, 0.94, 0.86).lerp(gold, 0.6).lerp(Color(0.17, 0.20, 0.30), night))
+	window().set_shader_parameter("day", 1.0 - night)
+	RenderingServer.global_shader_parameter_set(DAY, Vector4(gold.r, gold.g, gold.b, (1.0 - night) * (1.0 - 0.3 * _grey())))
 	lamp().albedo_color = Color(0.86, 0.81, 0.70).lerp(Color(1.0, 0.80, 0.50) * 1.25, night)
 	if _halo != null:
 		_halo.set_shader_parameter("strength", night)

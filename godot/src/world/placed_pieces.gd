@@ -122,7 +122,10 @@ func _give_use(n: Node3D, p: Dictionary, uid: String, e: Dictionary) -> void:
 	var spot: Interactable = null
 	match String(p.get("use", "")):
 		"rest": spot = RestSpot.new("cushion" if p.has("room") else "bench")
-		"cook": spot = CookSpot.new()
+		"cook":
+			spot = CookSpot.new()
+			if p.has("room"):
+				embers(n, tall)
 		"trade": spot = TradeSpot.new()
 		"dry", "crop", "sign", "sleep", "tea", "read": spot = PieceSpot.new(uid, p["use"])
 		"lamp": light_up(n, tall * 0.6)
@@ -143,6 +146,21 @@ func _give_use(n: Node3D, p: Dictionary, uid: String, e: Dictionary) -> void:
 		words.position.y = tall + 0.22
 		words.visibility_range_end = 14.0
 		n.add_child(words)
+
+## Coals in a hearth indoors: a small warm light low in the room, against the cool day.
+static func embers(n: Node3D, tall: float) -> void:
+	var glow := HouseGlow.halo(0.45)
+	glow.position.y = tall * 0.7
+	n.add_child(glow)
+	if GraphicsManager.preset_name() == "LOW":
+		return
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.46, 0.16)
+	l.light_energy = 0.9
+	l.omni_range = 2.4
+	l.omni_attenuation = 1.4
+	l.position.y = tall + 0.25
+	n.add_child(l)
 
 ## A lamp: NightLamps lights it when it is near, and its paper glows.
 static func light_up(n: Node3D, high: float) -> void:

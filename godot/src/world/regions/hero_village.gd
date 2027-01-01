@@ -45,6 +45,7 @@ const HOUSE_B := "res://assets/meshes/houses/house_b.glb"
 const HOUSE_3 := "res://assets/meshes/houses/village_house3.glb"
 const HOUSE_4 := "res://assets/meshes/houses/village_house4.glb"
 const HOUSE_7 := "res://assets/meshes/houses/village_house7.glb"
+const LAMP_POST := "res://assets/meshes/yard/lamp_post.glb"
 const INTERIOR := "res://src/world/locations/house_interior_wood.tscn"
 ## Props the player can take a quest item from (SearchSpot).
 const SEARCHABLE := {PropKit.DRYING_RACK: &"fish", PropKit.STORAGE_SHED: &"rice",
@@ -732,14 +733,20 @@ func _fence(path: String, x0: float, z0: float, x1: float, z1: float, s: float) 
 		var c := Vector2(x0, z0) + dir * (pw * (float(i) + 0.5))
 		_prop(path, c.x, c.y, yaw, s, "box", 0.0, 0.0, 0.0, 1.0)
 
-## A hung lantern on a simple wooden lamp-post (so it never floats).
+## A hung lantern on a wooden lamp-post (so it never floats).
 func _lamp(x: float, z: float) -> void:
 	_lamp_posts.append(Vector2(x, z))
 	var y := _g(x, z)
-	add_child(BlockoutUtil.static_box_mat(
-		Vector3(0.12, 2.4, 0.12), Vector3(x, y + 1.2, z), MaterialLibrary.get_mat(&"wood_dark")))
-	add_child(BlockoutUtil.visual_box_mat(
-		Vector3(0.5, 0.1, 0.12), Vector3(x + 0.18, y + 2.3, z), MaterialLibrary.get_mat(&"wood_dark")))
+	var post := StaticBody3D.new()
+	post.position = Vector3(x, y, z)
+	post.add_child((load(LAMP_POST) as PackedScene).instantiate())
+	var solid := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.14, 2.6, 0.14)
+	solid.shape = box
+	solid.position.y = 1.3
+	post.add_child(solid)
+	add_child(post)
 	_prop(PropKit.LANTERN, x + 0.3, z, 0.0, 0.5, "", 0.0, 1.95)
 	var light := Marker3D.new()   # NightLamps lights the nearest ones after dark
 	light.position = Vector3(x + 0.3, y + 2.1, z)

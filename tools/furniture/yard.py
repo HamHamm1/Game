@@ -72,7 +72,7 @@ def barrels():
         on = lambda a, b, off: (x + math.sin(a / .3) * (.301 + off), y - math.cos(a / .3) * (.301 + off), z + .29 + b)
         disc = lambda cx, cz, r, m, off, n=14: sheet(lambda u, v: on(cx + math.cos(u * math.tau) * r * v, cz - math.sin(u * math.tau) * r * v, off), m, n, 2)
         disc(0, 0, .135, "red", .002, 24)                                  # a white blossom on red
-        for i in range(5): a = i * math.tau / 5 + math.pi / 2; disc(math.cos(a) * .056, math.sin(a) * .056, .040, "white", .005)
+        for i in range(5): a = i * math.tau / 5 + math.pi / 2; disc(math.cos(a) * .056, math.sin(a) * .056, .040, "plain", .005)
         disc(0, 0, .024, "gold", .008)
 
 
@@ -107,13 +107,13 @@ def shrine():
     P = [(-.27 + .54 * i / 10, -.045, .84 - .05 * math.sin(i / 10 * math.pi)) for i in range(11)]; tube(P, .017, "straw", 8)
     for x in (-.15, .0, .15):
         z = .775; 
-        for k in range(3): plate([(x - .018 + k * .014, -.062, z - k * .045), (x + .018 + k * .014, -.062, z - k * .045), (x + .018 + k * .014, -.062, z - .05 - k * .045), (x - .018 + k * .014, -.062, z - .05 - k * .045)], (0, .003, 0), "white")
+        for k in range(3): plate([(x - .018 + k * .014, -.062, z - k * .045), (x + .018 + k * .014, -.062, z - k * .045), (x + .018 + k * .014, -.062, z - .05 - k * .045), (x - .018 + k * .014, -.062, z - .05 - k * .045)], (0, .003, 0), "plain")
     for s in (-1, 1): rod((s * .36, -.72, 0), (s * .33, -.72, 1.12), .036, "red", 12); lathe([(0, 0), (.055, 0), (.055, .07), (.04, .09), (0, .09)], (s * .36, -.72, 0), "black", 12)
     box((.86, .045, .06), (0, -.72, .90), "red", bevel=.008); box((.055, .03, .10), (0, -.72, .985), "dark")
     for i in range(8):
         t = (i + .5) / 8 * 2 - 1; box((1.12 / 8 + .012, .07, .055), (t * .56, -.72, 1.09 + .045 * t * t), "red", rot=(0, -math.degrees(.16 * t), 0), bevel=.004); box((1.18 / 8 + .012, .10, .035), (t * .59, -.72, 1.135 + .05 * t * t), "black", rot=(0, -math.degrees(.17 * t), 0), bevel=.004)
-    for s in (-1, 1): lathe([(0, 0), (.028, 0), (.035, .03), (.02, .06), (.026, .075), (0, .07)], (s * .16, -.31, .22), "white", 12); soft((.05, .03, .08), (s * .16, -.31, .32), "leaf", cuts=3)
-    lathe([(0, 0), (.03, 0), (.045, .02), (.04, .02), (0, .01)], (0, -.32, .22), "white", 14)
+    for s in (-1, 1): lathe([(0, 0), (.028, 0), (.035, .03), (.02, .06), (.026, .075), (0, .07)], (s * .16, -.31, .22), "plain", 12); soft((.05, .03, .08), (s * .16, -.31, .32), "leaf", cuts=3)
+    lathe([(0, 0), (.03, 0), (.045, .02), (.04, .02), (0, .01)], (0, -.32, .22), "plain", 14)
 
 
 def parasol():
@@ -133,7 +133,20 @@ def parasol():
     box((.34, .24, .018), (.40, 0, .437), "black", bevel=.005)
     for y in (-.05, .05): lathe([(0, 0), (.02, 0), (.032, .02), (.034, .05), (.028, .05), (0, .035)], (.47, y, .446), "glaze", 14)
     rod((.27, -.07, .468), (.40, .06, .468), .003, "pale", 5)
-    for k, m in enumerate(("petal", "white", "leaf")): soft((.034, .034, .034), (.295 + k * .034, -.045 + k * .034, .468), m, cuts=4, round_=.6)
+    for k, m in enumerate(("petal", "plain", "leaf")): soft((.034, .034, .034), (.295 + k * .034, -.045 + k * .034, .468), m, cuts=4, round_=.6)
+
+
+def lamp_post():
+    """Holds the owner's hanging lantern .30 m out at 2.27 m."""
+    lathe([(0, 0), (.17, 0), (.185, .05), (.16, .13), (.11, .17), (0, .17)], (0, 0, -.03), "stone", 14)
+    post([(0, 0, .10, .064), (.003, 0, .7, .060), (-.004, .003, 1.4, .058), (.002, 0, 2.10, .056), (0, 0, 2.56, .055)], "dark")
+    box((.72, .075, .085), (.14, 0, 2.38), "dark", bevel=.012, hewn=2); box((.03, .09, .03), (-.10, 0, 2.38), "pale", bevel=.004)
+    tube([(.045, 0, 2.02), (.13, 0, 2.20), (.30, 0, 2.34)], .024, "mid", 8)
+    for s in (-1, 1): box((.24, .15, .018), (0, s * .052, 2.585), "mid", rot=(-s * 24, 0, 0), bevel=.005, grain=0)
+    box((.27, .05, .03), (0, 0, 2.625), "dark", bevel=.008)
+    tube([(.30, 0, 2.35), (.30, 0, 2.30), (.325, 0, 2.27), (.30, 0, 2.245), (.28, 0, 2.262)], .0055, "iron", 6)
+    for z in (.34, 2.22): n = .067 if z < 1 else .060; box((n * 2, n * 2, .035), (0, 0, z), "iron", bevel=.004)
+    tube([(-.062, -.03, 1.35), (-.095, -.03, 1.34), (-.095, -.03, 1.30)], .005, "iron", 5); cloth = [(-.10, -.03, 1.30), (-.105, -.02, 1.18), (-.10, -.035, 1.02)]; tube(cloth, .007, "pale", 5)
 
 
 def koinobori():
@@ -145,22 +158,22 @@ def koinobori():
     for k, (z, L, col) in enumerate(((4.15, 1.75, "c0"), (3.45, 1.45, "c1"), (2.85, 1.15, "c2"))):
         n = len(parts); h = L * .125; w = lambda t: .05 * math.sin(t * 7 + k) * t * L; dark = ("black", "red", "indigo")[k]
         loft([(-L * t, h * r * .62, h * r, w(t)) for t, r in ((0, .85), (.06, .98), (.2, 1), (.4, .92), (.6, .74), (.78, .52), (.86, .46))], col, 16, open_=True)
-        lathe([(h * .80, -.02), (h * .92, 0), (h * .80, .02)], (0, 0, 0), "white", 16).matrix_world = Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Diagonal((.66, 1, 1, 1))
+        lathe([(h * .80, -.02), (h * .92, 0), (h * .80, .02)], (0, 0, 0), "plain", 16).matrix_world = Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Diagonal((.66, 1, 1, 1))
         y = -L * .84; q = w(.86); plate([(0, y, q + h * .45), (0, y - L * .20, q + h * 1.5), (0, y - L * .13, q), (0, y - L * .20, q - h * 1.5), (0, y, q - h * .45)], (.012, 0, 0), dark)
         plate([(0, -L * .25, w(.25) + h * .9), (0, -L * .33, w(.3) + h * 1.6), (0, -L * .58, w(.55) + h * .85)], (.01, 0, 0), dark)
         for s in (-1, 1):
             plate([(s * h * .55, -L * .22, w(.2) - h * .5), (s * h * 1.25, -L * .38, w(.3) - h * 1.15), (s * h * .5, -L * .36, w(.3) - h * .5)], (0, 0, .010), dark)
             c = (s * h * .60, -L * .085, w(.08) + h * .28)
-            for r, m, o in ((.36, "white", 0), (.21, "black", .008), (.07, "white", .015)): soft((.02, h * r * 2, h * r * 2), (c[0] + s * o, c[1], c[2]), m, cuts=4)
+            for r, m, o in ((.36, "plain", 0), (.21, "black", .008), (.07, "plain", .015)): soft((.02, h * r * 2, h * r * 2), (c[0] + s * o, c[1], c[2]), m, cuts=4)
             for i in range(5):
-                for j in range(3): t = .22 + i * .11; r_ = 1.02 - .5 * max(0, t - .25); a = math.radians(-22 + j * 26); tube([(s * h * .62 * r_ * math.cos(a + e * .20) * 1.02, -L * (t - abs(e) * .035 + .02 * (j % 2)), w(t) + h * r_ * math.sin(a + e * .20)) for e in (-1, 0, 1)], .006, "white", 4)
+                for j in range(3): t = .22 + i * .11; r_ = 1.02 - .5 * max(0, t - .25); a = math.radians(-22 + j * 26); tube([(s * h * .62 * r_ * math.cos(a + e * .20) * 1.02, -L * (t - abs(e) * .035 + .02 * (j % 2)), w(t) + h * r_ * math.sin(a + e * .20)) for e in (-1, 0, 1)], .006, "plain", 4)
         for p in parts[n:]: p.matrix_world = Matrix.Translation((.0, -.10, z)) @ Matrix.Rotation(math.radians(6 + k * 3), 4, "X") @ p.matrix_world
         for s in (-1, 1): rod((0, -.02, z + s * .02), (s * h * .5, -.10, z), .004, "cream", 4)
     for p in parts: p.matrix_world = Matrix.Rotation(math.pi / 2, 4, "Z") @ p.matrix_world
 
 
 def deer_scare():
-    lathe([(0, 0), (.30, 0), (.34, .10), (.34, .22), (.30, .26), (.23, .26), (.20, .17), (0, .15)], (.28, 0, 0), "stone", 18); lathe([(0, .215), (.217, .215)], (.28, 0, 0), "glaze", 18)
+    lathe([(0, 0), (.30, 0), (.34, .10), (.34, .22), (.30, .26), (.23, .26), (.20, .17), (0, .15)], (.28, 0, 0), "stone", 18); lathe([(0, .215), (.217, .215)], (.28, 0, 0), "water", 18)
     for s in (-1, 1): rod((-.36, s * .085, 0), (-.36, s * .085, .52), .024, "bamboo", 8)
     rod((-.36, -.12, .43), (-.36, .12, .43), .010, "dark", 6)
     a, b = Vector((-.86, 0, .30)), Vector((.12, 0, .56)); rod(a, b, .042, "bamboo", 12)
@@ -175,7 +188,7 @@ def chop_block():
     lathe([(0, 0), (.27, 0), (.245, .06), (.235, .30), (.24, .36)], (0, 0, 0), "bark", 20, smooth=False); lathe([(0, .362), (.10, .362), (.238, .360)], (0, 0, 0), "pale", 20)
     for r in (.06, .11, .16, .205): lathe([(r - .003, .3625), (r, .3645), (r + .003, .3625)], (.008, .004, 0), "mid", 20)
     n = len(parts); tube([(0, 0, 0), (.01, 0, .28), (-.005, 0, .55), (.02, 0, .72)], .015, "pale", 8)
-    plate([(-.035, 0, -.045), (.035, 0, -.055), (.13, 0, -.085), (.135, 0, .055), (.035, 0, .035), (-.035, 0, .035)], (0, .030, 0), "iron"); plate([(.12, 0, -.083), (.15, 0, -.088), (.155, 0, .058), (.125, 0, .053)], (0, .012, 0), "white")
+    plate([(-.035, 0, -.045), (.035, 0, -.055), (.13, 0, -.085), (.135, 0, .055), (.035, 0, .035), (-.035, 0, .035)], (0, .030, 0), "iron"); plate([(.12, 0, -.083), (.15, 0, -.088), (.155, 0, .058), (.125, 0, .053)], (0, .012, 0), "plain")
     for p in parts[n:]: p.matrix_world = Matrix.Translation((.03, .02, .46)) @ Matrix.Rotation(math.radians(112), 4, "Y") @ Matrix.Rotation(math.radians(-8), 4, "X") @ p.matrix_world
     def split(at, rz, L=.40):
         n = len(parts); r = .095; arc = [(math.cos(a) * r, 0, math.sin(a) * r) for a in [math.radians(q) for q in range(20, 161, 28)]]
@@ -192,7 +205,7 @@ def harvest():
         box((w, d, .02), (x, y, z + .02), "pale")
     crate(-.34, 0, 0); crate(.34, .04, 0); crate(.0, .06, .27)
     def daikon(at, rz):
-        n = len(parts); lathe([(0, 0), (.006, .02), (.028, .12), (.038, .28), (.034, .34), (0, .35)], (0, 0, -.17), "white", 12)
+        n = len(parts); lathe([(0, 0), (.006, .02), (.028, .12), (.038, .28), (.034, .34), (0, .35)], (0, 0, -.17), "plain", 12)
         for i in range(6): a = i * 1.05; plate([(0, 0, .17), (math.cos(a) * .035 - .02, math.sin(a) * .035, .26), (math.cos(a) * .10, math.sin(a) * .10, .33), (math.cos(a) * .035 + .02, math.sin(a) * .035, .25)], (.002, .003, .002), "leaf")
         for p in parts[n:]: p.matrix_world = Matrix.Translation(at) @ Matrix.Rotation(math.radians(rz), 4, "Z") @ Matrix.Rotation(math.radians(84), 4, "X") @ p.matrix_world
     for i in range(5): daikon((-.52 + i * .085, -.02 + (i % 2) * .02, .22 + (i % 2) * .03), 180 + random.uniform(-8, 8))
@@ -261,7 +274,7 @@ def rod_():
 
 
 def bobber():
-    lathe([(0, 0), (.003, .002), (.003, .03), (.012, .042), (.019, .062), (.0195, .070)], (0, 0, -.05), "white", 14); lathe([(.0195, .070), (.017, .085), (.007, .102), (.003, .11), (.003, .15), (0, .152)], (0, 0, -.05), "red", 14)
+    lathe([(0, 0), (.003, .002), (.003, .03), (.012, .042), (.019, .062), (.0195, .070)], (0, 0, -.05), "plain", 14); lathe([(.0195, .070), (.017, .085), (.007, .102), (.003, .11), (.003, .15), (0, .152)], (0, 0, -.05), "red", 14)
 
 
 BIG.update({"well": 1024, "cart": 1024, "shrine": 1024, "parasol": 1024, "koinobori": 1024, "barrels": 1024, "stone_lantern": 768, "scarecrow": 768, "deer_scare": 768, "chop_block": 768, "harvest": 1024, "bobber": 128, "ayu": 256, "masu": 256, "namazu": 256})

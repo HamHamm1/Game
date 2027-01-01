@@ -1,0 +1,39 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://dggxvo4gdr0xo"
+path.s3tc="res://.godot/imported/water_tub_main_r.jpg-86498e6806ac91e85bcb8633e0ddb1fd.s3tc.ctex"
+path.etc2="res://.godot/imported/water_tub_main_r.jpg-86498e6806ac91e85bcb8633e0ddb1fd.etc2.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "59d34139ed6c1f6da9f3a95104a447ae"
+}
+
+[deps]
+
+source_file="res://assets/meshes/home/water_tub_main_r.jpg"
+dest_files=["res://.godot/imported/water_tub_main_r.jpg-86498e6806ac91e85bcb8633e0ddb1fd.s3tc.ctex", "res://.godot/imported/water_tub_main_r.jpg-86498e6806ac91e85bcb8633e0ddb1fd.etc2.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=0

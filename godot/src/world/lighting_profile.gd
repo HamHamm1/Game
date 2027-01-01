@@ -77,16 +77,16 @@ static func _build_ext() -> void:
 		_mk(-8.0, 0.55, Color(0.98, 0.86, 0.78), Color(0.46, 0.48, 0.54), 0.42,
 			Color(0.40, 0.46, 0.56), Color(0.56, 0.57, 0.60)),
 		# 07:00 morning — fresh, cool-neutral, gentle shadows
-		_mk(-26.0, 1.00, Color(0.99, 0.97, 0.94), Color(0.56, 0.58, 0.62), 0.48,
+		_mk(-26.0, 1.35, Color(1.00, 0.91, 0.76), Color(0.46, 0.54, 0.68), 0.42,
 			Color(0.56, 0.66, 0.78), Color(0.66, 0.72, 0.78)),
 		# 12:00 day — neutral-bright, readable
-		_mk(-62.0, 1.25, Color(1.00, 0.99, 0.96), Color(0.60, 0.61, 0.63), 0.55,
+		_mk(-58.0, 1.60, Color(1.00, 0.95, 0.84), Color(0.50, 0.57, 0.70), 0.46,
 			Color(0.53, 0.64, 0.80), Color(0.68, 0.74, 0.82)),
 		# 17:00 late afternoon — warming, longer shadows
-		_mk(-30.0, 1.15, Color(1.00, 0.95, 0.86), Color(0.60, 0.57, 0.54), 0.52,
+		_mk(-30.0, 1.50, Color(1.00, 0.88, 0.68), Color(0.50, 0.53, 0.64), 0.43,
 			Color(0.60, 0.63, 0.71), Color(0.72, 0.71, 0.70)),
 		# 18:30 evening HERO — golden, warm directional, long shadows
-		_mk(-10.0, 1.20, Color(1.00, 0.84, 0.64), Color(0.56, 0.51, 0.48), 0.48,
+		_mk(-12.0, 1.50, Color(1.00, 0.74, 0.46), Color(0.48, 0.47, 0.58), 0.42,
 			Color(0.66, 0.56, 0.50), Color(0.74, 0.64, 0.56)),
 		# 20:15 dusk — dimming warm->cool
 		_mk(-2.0, 0.50, Color(0.80, 0.68, 0.66), Color(0.44, 0.44, 0.50), 0.40,
@@ -149,7 +149,7 @@ static func interior_at(minute: int) -> LightingProfile:
 	p.sun_yaw_deg = -35.0
 	p.sun_energy = lerpf(0.15, 0.35, day)          # soft fill; ceiling occludes
 	p.sun_color = Color(1.0, 0.90, 0.78)           # warm window light
-	p.ambient_color = Color(0.66, 0.58, 0.50).lerp(Color(0.66, 0.63, 0.58), day)
+	p.ambient_color = Color(0.56, 0.47, 0.40).lerp(Color(0.40, 0.41, 0.44), day)   # the windows do the rest
 	p.ambient_energy = lerpf(0.56, 0.70, day)      # >= INTERIOR_MIN_AMBIENT
 	p.bg_color = Color(0.14, 0.12, 0.10).lerp(Color(0.30, 0.30, 0.30), day)
 	p.fog_color = Color(0.30, 0.26, 0.22)

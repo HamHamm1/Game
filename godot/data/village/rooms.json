@@ -72,7 +72,7 @@
   },
   "library": {
     "size": [9.0, 7.0], "height": 2.9, "door": -3.2, "ceiling": "boards",
-    "plaster": [0.58, 0.60, 0.48], "wood": [0.17, 0.115, 0.085],
+    "plaster": [0.57, 0.59, 0.50], "wood": [0.17, 0.115, 0.085],
     "rooms": [
       {"rect": [-4.5, 2.3, -1.9, 3.5], "floor": "stone"},
       {"rect": [-1.9, 2.3, 0.6, 3.5], "floor": "board"},

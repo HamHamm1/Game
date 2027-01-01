@@ -39,3 +39,7 @@ func apply(p: LightingProfile, cover: float) -> void:
 	_mat.set_shader_parameter("cloud_cover", cover)
 	_mat.set_shader_parameter("night", night)
 	_mat.set_shader_parameter("ground", Color(0.42, 0.36, 0.25) * clampf(p.sun_energy, 0.15, 1.0) * p.sun_color)
+	var far := Color(0.16, 0.27, 0.34).lerp(Color(0.24, 0.20, 0.30), clampf((p.sun_color.r - p.sun_color.b) * 2.0, 0.0, 1.0))
+	_mat.set_shader_parameter("hills", far.lerp(Color(0.025, 0.035, 0.07), night).lerp(p.fog_color * 0.6, cover * 0.45))
+	_mat.set_shader_parameter("mist", lerpf(0.70, 0.95, cover))
+	RenderingServer.global_shader_parameter_set(&"cloud_shade", (1.0 - night) * (1.0 - smoothstep(0.45, 0.8, cover)))

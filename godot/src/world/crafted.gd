@@ -1,0 +1,23 @@
+class_name Crafted
+extends RefCounted
+## Gives the furniture in assets/meshes/home its material (crafted.gdshader), one for each
+## model, made from what the model brings.
+
+static var _made: Dictionary = {}
+
+static func dress(path: String, inst: Node3D) -> void:
+	if not path.begins_with("res://assets/meshes/home/"):
+		return
+	for mi: MeshInstance3D in inst.find_children("main*", "MeshInstance3D", true, false):
+		var old := mi.mesh.surface_get_material(0) as StandardMaterial3D
+		if old == null or old.albedo_texture == null or old.normal_texture == null or old.roughness_texture == null:
+			continue
+		if not _made.has(path):
+			var m := ShaderMaterial.new()
+			m.shader = load("res://src/world/shaders/crafted.gdshader")
+			m.set_shader_parameter("look", old.albedo_texture)
+			m.set_shader_parameter("relief", old.normal_texture)
+			m.set_shader_parameter("finish", old.roughness_texture)
+			m.set_shader_parameter("grain", SoftShade.grain())
+			_made[path] = m
+		mi.material_override = _made[path]

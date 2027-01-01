@@ -109,6 +109,6 @@ func update(minute: int) -> void:
 		for part: String in ["patch", "beam"]:
 			var m: ShaderMaterial = p[part]
 			m.set_shader_parameter("colour", gold)
-			m.set_shader_parameter("strength", k * (0.42 if part == "patch" else 0.05))
+			m.set_shader_parameter("strength", k * (0.75 if part == "patch" else 0.06))
 	for e in _dust:
 		e.emitting = day * clear > 0.5

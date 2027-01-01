@@ -1,6 +1,7 @@
 shader_type spatial;
 // The owner's river stones with a surface: grain, mottling, moss on what faces the sky,
 // dark feet, and a wet line where they stand in the stream.
+#include "res://src/world/shaders/clouds.gdshaderinc"
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform sampler2D bumps : hint_normal, repeat_enable, filter_linear_mipmap;
 uniform float snow = 0.0;
@@ -33,7 +34,7 @@ void fragment() {
 	c *= mix(1.0, 0.48, soaked);
 	c *= mix(0.55, 1.0, smoothstep(-0.25, 0.5, n.y));   // undersides see only ground
 	float s = snow * smoothstep(0.35, 0.65, n.y + (fine - 0.5) * 0.3);
-	ALBEDO = mix(c, vec3(0.50, 0.54, 0.61), s * 0.95);
+	ALBEDO = mix(c, vec3(0.50, 0.54, 0.61), s * 0.95) * under_clouds(at.xz, TIME);
 	vec2 b = (texture(bumps, uv * 1.7).rg * 2.0 - 1.0) * 0.7 * (1.0 - s * 0.7);
 	vec3 wn = n + (w.y > max(w.x, w.z) ? vec3(b.x, 0.0, b.y) : (w.x > w.z ? vec3(0.0, b.y, b.x) : vec3(b.x, b.y, 0.0)));
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(wn), 0.0)).xyz);

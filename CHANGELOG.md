@@ -13,6 +13,15 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.29 — Furniture and rooms made again, light with depth `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card; the cost on a phone is unknown. The user said the models looked careless and the picture flat.
+
+- **Furniture, yard pieces and fish** rebuilt with `tools/furniture` (new material kit in `kit.py`, cloth prints in `patterns.py`): uneven hand-cut edges, worn corners, woven baskets, runny glazes, patterned cloth, and a normal and a roughness map for every piece. `Crafted` / `crafted.gdshader` adds a fine grain up close. Lamp posts are a real model now (`lamp_post.glb`) instead of two boxes.
+- **Rooms** (`house.py`, `surfaces.py`): hewn posts and beams with nail covers, openwork transoms, painted sliding doors, cloth with folds, sharper wood. `house.py` also works out how much daylight reaches every corner (kept in the vertex colours' alpha; `even.py` cleans up corners buried under beams); `room.gdshader` turns it into light by day, so rooms are bright at the windows and dark in the back. Floors mirror the windows a little (not on LOW). Window paper shows fibres and the moving shadow of bamboo (`window_paper.gdshader`). Hearths indoors give a small warm light (not on LOW).
+- **Outdoors**: stronger, warmer sun and a bluer, lower fill; shadows of clouds drift over ground, plants and stones (`clouds.gdshaderinc`); four ranges of mountains in mist are painted in the sky shader only, the ground is as small as before. Tree bark is no longer black.
+- Interior ambient is darker by day on purpose; the floors in `LightingProfile` are unchanged.
+
 ### Phase 2 M2.28 — Light, shade and small details `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card: what it costs a phone, and how the softer edges (MSAA 2x on MEDIUM) look there, is unknown. In the same renders a frame took about 12-20 % longer than before.

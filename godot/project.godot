@@ -80,3 +80,14 @@ renderer/rendering_method.mobile="mobile"
 ; Required for Android export (Godot 4.3 fails the Android build config
 ; check without it — with an empty error message). Not a gameplay change.
 textures/vram_compression/import_etc2_astc=true
+
+[shader_globals]
+
+cloud_shade={
+"type": "float",
+"value": 0.0
+}
+house_day={
+"type": "vec4",
+"value": Vector4(1, 0.95, 0.86, 1)
+}
