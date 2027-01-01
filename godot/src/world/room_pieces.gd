@@ -8,6 +8,8 @@ const GAP := 0.04     # furniture may touch
 
 var plan := HousePlan.of("home")
 var mine: bool = false
+var shade: RoomShade      # what the furniture does to the light; null = none
+var skins: Array = []     # the materials of the room, which show it
 var things: Array = []        # [piece, x, z, yaw degrees] of a house that is not the player's
 
 var _fixed: Dictionary = {}
@@ -18,6 +20,21 @@ func _ready() -> void:
 		_fixed["f%d" % i] = {"id": t[0], "x": float(t[1]), "z": float(t[2]),
 			"yaw": deg_to_rad(float(t[3])), "size": 1.0, "day": 0}
 	super()
+	_shade_all()
+
+## Furniture shade for the whole room.
+func _shade_all() -> void:
+	if shade == null:
+		return
+	shade.clear()
+	for e: Dictionary in entries().values():
+		var p := Village.piece(e["id"])
+		if p.has("wall") or bool(p.get("flat", false)) or bool(p.get("small", false)) and _surface(Vector2(e["x"], e["z"])) > 0.1:
+			continue
+		var f := PropKit.footprint(path_of(p), scale_of(p, e["size"]))
+		var t := Transform2D(-float(e["yaw"]), Vector2(e["x"], e["z"]))
+		shade.stand(Transform2D(t.x * f.x, t.y * f.y, t * (-f * 0.5)), PropKit.height(path_of(p), scale_of(p, e["size"])))
+	shade.hand_to(skins)
 
 func entries() -> Dictionary:
 	return Village.placed_in(true) if mine else _fixed
@@ -29,6 +46,7 @@ func is_players() -> bool:
 func _on_changed(_uid: String) -> void:
 	for uid: String in _nodes.keys() + entries().keys():
 		_redo(uid)
+	_shade_all()
 
 func _regrow() -> void:
 	pass
@@ -39,14 +57,14 @@ func _refresh_nav() -> void:
 func put(n: Node3D, p: Dictionary, x: float, z: float, yaw: float) -> void:
 	n.position = Vector3(x, _height_for(p, Vector2(x, z)), z)
 	n.basis = Basis(Vector3.UP, yaw)
-	if not p.has("wall") and not n.has_node("SoftShade"):
-		var flat := bool(p.get("flat", false))
-		var small := bool(p.get("small", false))
+	if shade != null:
+		Crafted.light(n, shade.daylight_at(Vector2(x, z)), shade.light_from(Vector2(x, z)))
+	# On a table, or on a mat: a small patch of its own. The floor has RoomShade.
+	if bool(p.get("small", false)) and not p.has("wall") and not n.has_node("SoftShade"):
 		var foot := PropKit.footprint(path_of(p), scale_of(p, 1.0))
-		var edge := 0.05 if flat or small else 0.14
-		var shade := SoftShade.under(foot + Vector2(edge, edge) * 2.0, 0.35 if flat or small else 0.6, small)
-		shade.position.y = 0.006
-		n.add_child(shade)
+		var patch := SoftShade.under(foot + Vector2(0.1, 0.1), 0.45, true)
+		patch.position.y = 0.006
+		n.add_child(patch)
 
 func _give_use(n: Node3D, p: Dictionary, uid: String, e: Dictionary) -> void:
 	# What is not the player's can be sat on, and gives light; the rest is left alone.

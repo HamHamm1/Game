@@ -232,10 +232,10 @@ func _setup_environment() -> void:
 	_environment.ambient_light_color = Color(0.62, 0.62, 0.66)
 	_environment.ambient_light_energy = 0.45
 	_environment.fog_light_color = Color(0.62, 0.68, 0.74)
-	# The supplied textures are muted; a little more colour and depth for everything.
+	# Colours stay near what the textures and the light make them; only a little depth is added.
 	_environment.adjustment_enabled = true
-	_environment.adjustment_saturation = 1.18
-	_environment.adjustment_contrast = 1.10
+	_environment.adjustment_saturation = 1.10
+	_environment.adjustment_contrast = 1.06
 	_environment.adjustment_color_correction = _grade()
 	_environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	_environment.tonemap_exposure = 1.06

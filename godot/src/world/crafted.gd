@@ -19,5 +19,12 @@ static func dress(path: String, inst: Node3D) -> void:
 			m.set_shader_parameter("relief", old.normal_texture)
 			m.set_shader_parameter("finish", old.roughness_texture)
 			m.set_shader_parameter("grain", SoftShade.grain())
+			m.set_shader_parameter("tall", mi.mesh.get_aabb().end.y)
 			_made[path] = m
 		mi.material_override = _made[path]
+
+## Gives a piece the daylight of the place where it stands.
+static func light(n: Node3D, reach: float, from: Vector2) -> void:
+	for mi: MeshInstance3D in n.find_children("main*", "MeshInstance3D", true, false):
+		if mi.material_override is ShaderMaterial:
+			mi.set_instance_shader_parameter("lit", Vector4(reach, from.x, from.y, 1.0))

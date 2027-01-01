@@ -23,12 +23,15 @@ func _ready() -> void:
 	var inst := (load(plan.model()) as PackedScene).instantiate() as Node3D
 	add_child(inst)
 	var made_of := HouseGlow.surfaces(plan)
+	var shade := RoomShade.new(plan)
 	for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
 		if mi.name.begins_with("glow"):
 			mi.material_override = HouseGlow.window()
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		else:
 			mi.material_override = made_of[String(mi.name)]
+			if String(mi.name) in ["tatami", "earth", "stone", "wood"]:
+				shade.learn(mi.mesh)
 			if mi.name != &"plaster":      # the walls are enough to keep light in its room
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -71,6 +74,8 @@ func _ready() -> void:
 	pieces.name = "RoomPieces"
 	pieces.plan = plan
 	pieces.mine = Homes.is_mine(Homes.here)
+	pieces.shade = shade
+	pieces.skins = made_of.values()
 	pieces.things = _home.get("things", [])
 	add_child(pieces)
 	people = HousePeople.new()

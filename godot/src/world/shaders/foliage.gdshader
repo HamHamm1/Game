@@ -55,11 +55,15 @@ void fragment() {
 	vec3 c = mix(COLOR.rgb * mix(green, vec3(1.0), step(COLOR.g, COLOR.r)), petal * COLOR.r * 1.18, b);
 	// Bark is nearly black in the models: let some of its brown show.
 	float bark = (1.0 - low) * step(COLOR.g, COLOR.r) * (1.0 - smoothstep(0.10, 0.28, COLOR.r));
-	c = mix(c, c * 1.9 + vec3(0.030, 0.022, 0.016), bark);
+	c = mix(c, c * 2.2 + vec3(0.055, 0.042, 0.032), bark);
 	c *= mix(vec3(0.86, 0.95, 1.06), vec3(1.05, 1.02, 0.90), clamp(open, 0.0, 1.0)) * open;
 	// Sunlit blades are yellow-green, not neon: take the edge off the model's green.
 	float leafy = low * step(COLOR.r, COLOR.g);
 	c = mix(c, vec3(dot(c, vec3(0.35, 0.55, 0.1))) * vec3(0.84, 0.92, 0.42), leafy * 0.36);
+	// Young grass is duller than the model, and blossom is nearly white with a breath of pink.
+	c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))) * mix(vec3(1.0), vec3(1.04, 1.0, 0.86), low), c, 0.80);
+	float bloom = (1.0 - low) * step(COLOR.g, COLOR.r) * smoothstep(0.28, 0.5, COLOR.r);
+	c = mix(c, vec3(dot(c, vec3(0.4, 0.4, 0.2))) * vec3(1.16, 1.00, 0.93), bloom * 0.6);
 	c = mix(c, vec3(0.50, 0.54, 0.61), lie * 0.85);
 	c *= cloud;
 	ALBEDO = c;

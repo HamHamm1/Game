@@ -13,6 +13,7 @@ uniform float moon = 1.0;          // how large, 1 = ordinary
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 
 uniform vec3 hills : source_color = vec3(0.25, 0.34, 0.44);   // far mountains, in shade
+uniform vec3 woods : source_color = vec3(0.20, 0.26, 0.17);
 uniform float mist = 0.4;          // how deep they stand in it
 
 // The skyline of one range at this bearing: a few big shoulders with smaller ones on them.
@@ -55,7 +56,7 @@ void sky() {
 		col = mix(col, cc, c * 0.85);
 	}
 	// Painted mountains behind the village, range behind range, each paler than the one before.
-	if (!AT_CUBEMAP_PASS && d.y > -0.05 && d.y < 0.34) {
+	if (!AT_CUBEMAP_PASS && d.y > -0.35 && d.y < 0.34) {
 		float turn = atan(d.z, d.x) / TAU + 0.5;
 		for (int i = 0; i < 4; i++) {
 			float k = float(i) / 3.0;                       // 0 = the farthest
@@ -69,6 +70,23 @@ void sky() {
 			rock += glow * 0.10 * day * (1.0 - into) * s;
 			col = mix(col, mix(rock, air, smoothstep(0.1, 1.0, into) * mist), m);
 		}
+	}
+	// The country beyond the last house: woods and fields going off into the haze, so that
+	// the village stands in a valley and not on nothing.
+	if (!AT_CUBEMAP_PASS && d.y < 0.06) {
+		float turn = atan(d.z, d.x) / TAU + 0.5;
+		vec3 air = mix(horizon, glow * 0.95, 0.45 * low_sun * s * day);
+		for (int i = 0; i < 3; i++) {
+			float k = float(i) / 2.0;                       // 0 = the farthest wood
+			float crowns = texture(noise_tex, vec2(turn * mix(40.0, 18.0, k), 0.2 + k * 0.3)).r - 0.5;
+			float top = mix(0.030, 0.004, k) + (ridge(turn * 2.0 + k * 0.31, 0.45 + k * 0.2, 1.0) - 0.5) * 0.045 + crowns * mix(0.006, 0.016, k);
+			float m = smoothstep(top + 0.0012, top - 0.0012, d.y);
+			vec3 wood = woods * (0.80 + 0.5 * texture(noise_tex, vec2(turn * 55.0, d.y * 22.0 + k)).r);
+			col = mix(col, mix(air, wood, mix(0.38, 0.72, k)), m);
+		}
+		float near = smoothstep(-0.005, -0.05, d.y);        // open land this side of them
+		vec3 field = mix(woods * 1.5 + vec3(0.03, 0.02, 0.0) * day, air, 0.35);
+		col = mix(col, field, near);
 	}
 	// What the ground sends back up, for the light on undersides and walls.
 	if (AT_CUBEMAP_PASS && d.y < 0.0) { col = mix(col, ground, smoothstep(0.0, -0.25, d.y)); }

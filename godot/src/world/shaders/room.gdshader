@@ -11,7 +11,9 @@ uniform float depth = 1.0;
 uniform float polish = 0.0;          // how well it mirrors a window
 uniform float mute = 1.0;            // less of its colour
 uniform float wear = 0.25;           // broad lighter and darker places
-global uniform vec4 house_day;       // colour and strength of the day outside
+uniform sampler2D stood : hint_default_black, filter_linear, repeat_disable;   // RoomShade
+uniform vec4 stood_area = vec4(0.0, 0.0, 1.0, 1.0);
+#include "res://src/world/shaders/daylight.gdshaderinc"
 uniform int panes = 0;
 uniform vec4 pane_at[8];             // middle, half width
 uniform vec4 pane_in[8];             // looking in (x, z), half height, strength
@@ -33,10 +35,14 @@ void fragment() {
 	c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, mute);
 	NORMAL_MAP = texture(relief, UV).rgb;
 	NORMAL_MAP_DEPTH = depth;
-	float day = COLOR.a * COLOR.a * 2.8;
-	day /= 1.0 + day * 0.45;            // eyes get used to the dark
-	// Near the paper the light is the sky's; what has gone from wall to wall is warm.
-	vec3 hue = mix(vec3(1.12, 0.86, 0.60), vec3(1.0, 0.985, 0.95), smoothstep(0.08, 0.50, day));
+	// The furniture's shade: on the floor as it lies, on a wall up to the height of the piece.
+	vec3 foot = texture(stood, (place.xz + up.xz * 0.07 - stood_area.xy) / stood_area.zw).rgb;
+	float on_floor = step(0.7, up.y) * step(place.y, 0.1);
+	float high = foot.g * 2.55;
+	float on_wall = (1.0 - step(0.5, abs(up.y))) * (1.0 - smoothstep(high * 0.75, high + 0.15, place.y));
+	float touch = foot.r * max(on_floor, on_wall * 0.75);
+	c *= 1.0 - touch * 0.82;
+	vec3 day = room_daylight(COLOR.a) * (1.0 - foot.b * on_floor * 0.68);
 	ALBEDO = c;
 	ROUGHNESS = clamp(rough + (0.5 - t.g) * 0.4 + (patina - 0.5) * 0.25, 0.1, 1.0);
 	SPECULAR = 0.3;
@@ -64,7 +70,7 @@ void fragment() {
 		}
 		shine *= graze * polish * (0.55 + 0.9 * (patina * 0.5 + t.g * 0.5));
 	}
-	EMISSION = (c * hue * day * 3.9 + shine * 2.0) * house_day.rgb * house_day.a;
+	EMISSION = c * day + shine * 2.0 * (1.0 - touch) * house_day.rgb * house_day.a;
 }
 
 void light() {

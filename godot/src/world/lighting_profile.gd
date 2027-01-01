@@ -77,16 +77,16 @@ static func _build_ext() -> void:
 		_mk(-8.0, 0.55, Color(0.98, 0.86, 0.78), Color(0.46, 0.48, 0.54), 0.42,
 			Color(0.40, 0.46, 0.56), Color(0.56, 0.57, 0.60)),
 		# 07:00 morning — fresh, cool-neutral, gentle shadows
-		_mk(-26.0, 1.35, Color(1.00, 0.91, 0.76), Color(0.46, 0.54, 0.68), 0.42,
+		_mk(-26.0, 1.35, Color(1.00, 0.93, 0.82), Color(0.54, 0.58, 0.64), 0.44,
 			Color(0.56, 0.66, 0.78), Color(0.66, 0.72, 0.78)),
 		# 12:00 day — neutral-bright, readable
-		_mk(-58.0, 1.60, Color(1.00, 0.95, 0.84), Color(0.50, 0.57, 0.70), 0.46,
+		_mk(-58.0, 1.60, Color(1.00, 0.96, 0.89), Color(0.56, 0.59, 0.64), 0.48,
 			Color(0.53, 0.64, 0.80), Color(0.68, 0.74, 0.82)),
 		# 17:00 late afternoon — warming, longer shadows
-		_mk(-30.0, 1.50, Color(1.00, 0.88, 0.68), Color(0.50, 0.53, 0.64), 0.43,
+		_mk(-30.0, 1.50, Color(1.00, 0.91, 0.77), Color(0.55, 0.56, 0.60), 0.46,
 			Color(0.60, 0.63, 0.71), Color(0.72, 0.71, 0.70)),
 		# 18:30 evening HERO — golden, warm directional, long shadows
-		_mk(-12.0, 1.50, Color(1.00, 0.74, 0.46), Color(0.48, 0.47, 0.58), 0.42,
+		_mk(-12.0, 1.50, Color(1.00, 0.80, 0.58), Color(0.54, 0.50, 0.52), 0.45,
 			Color(0.66, 0.56, 0.50), Color(0.74, 0.64, 0.56)),
 		# 20:15 dusk — dimming warm->cool
 		_mk(-2.0, 0.50, Color(0.80, 0.68, 0.66), Color(0.44, 0.44, 0.50), 0.40,

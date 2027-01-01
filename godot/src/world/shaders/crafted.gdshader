@@ -5,12 +5,19 @@ uniform sampler2D look : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D relief : hint_normal, filter_linear_mipmap;
 uniform sampler2D finish : filter_linear_mipmap;      // g = roughness, b = metal
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
+uniform float tall = 1.0;
+uniform float mute = 0.82;
+// In a room: how much daylight gets here, where it comes from (x, z), 1. Zero elsewhere.
+instance uniform vec4 lit = vec4(0.0);
+#include "res://src/world/shaders/daylight.gdshaderinc"
+varying vec3 turned;
 varying vec3 at;
 varying vec3 face;
 
 void vertex() {
 	at = VERTEX;
 	face = NORMAL;
+	turned = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
 }
 
 void fragment() {
@@ -24,10 +31,28 @@ void fragment() {
 		c *= 1.0 + g * 0.75 * near;
 		f.x = clamp(f.x - g * 0.3 * near, 0.05, 1.0);
 	}
+	c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, mute);
+	c *= mix(0.38, 1.0, smoothstep(0.0, clamp(tall * 0.45, 0.03, 0.22), at.y));   // dark where it meets the floor
+	if (lit.w > 0.0) {
+		vec3 n = normalize(turned);
+		float side = dot(n, normalize(vec3(lit.y, 0.35, lit.z)));
+		float open = 0.34 + 0.50 * max(side, 0.0) + 0.24 * max(n.y, 0.0) - 0.20 * max(-n.y, 0.0);
+		EMISSION = c * room_daylight(lit.x) * open;
+		AO = mix(1.0, 0.30, house_day.a);
+		AO_LIGHT_AFFECT = 0.0;
+	}
 	ALBEDO = c;
 	NORMAL_MAP = texture(relief, UV).rgb;
 	NORMAL_MAP_DEPTH = 1.15;
 	ROUGHNESS = f.x;
 	METALLIC = f.y;
 	SPECULAR = 0.4;
+}
+
+void light() {
+	float k = clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION;
+	float part = mix(1.0, 0.25, house_day.a * lit.w);     // the day is in EMISSION already
+	DIFFUSE_LIGHT += k * LIGHT_COLOR / PI * part;
+	float s = pow(clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0), mix(120.0, 6.0, ROUGHNESS));
+	SPECULAR_LIGHT += s * k * LIGHT_COLOR * (1.0 - ROUGHNESS) * 0.35;
 }

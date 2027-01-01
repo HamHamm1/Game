@@ -13,6 +13,15 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.30 — Things stand on the ground, calmer colours `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card; the cost on a phone is unknown. The user said single pieces were fine, but together they seemed to float and the colours were odd and unrealistic.
+
+- **Furniture shade** (`RoomShade`): one small picture per room of where furniture stands, read by `room.gdshader`: dark where a piece touches the floor, on the wall behind it, and a soft shadow away from the window. Made again when the player moves something. Replaces the patches under furniture; small things on tables keep theirs.
+- **Same light for room and furniture** (`daylight.gdshaderinc`): each piece takes the daylight of the floor where it stands, from the side of the windows, and gets darker towards its foot.
+- **Colours**: less saturation and contrast for the whole picture; quieter plaster, straw and wood; inn walls are a red earth colour instead of bright red, longhouse and library walls calmer (the baked colours in the GLBs and `rooms.json` changed together). Less neon grass, blossom no longer purple in shade, evening less orange.
+- **Horizon**: woods and fields are painted in the sky shader below the mountains, so the village no longer ends in white mist. No new terrain.
+
 ### Phase 2 M2.29 — Furniture and rooms made again, light with depth `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card; the cost on a phone is unknown. The user said the models looked careless and the picture flat.
