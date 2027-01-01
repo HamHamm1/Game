@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://8ip6xu5c1fus"
-path="res://.godot/imported/room_hall_walls.jpg-5c3807da5d3f156786ba6a38d41c71d6.ctex"
+path.s3tc="res://.godot/imported/room_hall_walls.jpg-5c3807da5d3f156786ba6a38d41c71d6.s3tc.ctex"
+path.etc2="res://.godot/imported/room_hall_walls.jpg-5c3807da5d3f156786ba6a38d41c71d6.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "ee7d4d064ff38affde2d536be0b8cb38"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meshes/home/room_hall_walls.jpg"
-dest_files=["res://.godot/imported/room_hall_walls.jpg-5c3807da5d3f156786ba6a38d41c71d6.ctex"]
+dest_files=["res://.godot/imported/room_hall_walls.jpg-5c3807da5d3f156786ba6a38d41c71d6.s3tc.ctex", "res://.godot/imported/room_hall_walls.jpg-5c3807da5d3f156786ba6a38d41c71d6.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1

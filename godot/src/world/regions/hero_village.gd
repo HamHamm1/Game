@@ -33,7 +33,7 @@ extends Node3D
 ## unchanged (they attach at world_root); this region supplies geometry + a tag.
 ##
 ## M2.4-D vegetation rule: ALL visible plants and rocks are owner-supplied GLBs
-## (see PropKit's SAKURA_*/PINE/GRASS_CLUMP/FLOWERS/RIVER_ROCKS/PATH_ROCKS),
+## (see PropKit's SAKURA_*/PINE_*/GRASS_LITE/FLOWERS_*/RIVER_ROCKS_*/PATH_ROCKS),
 ## staged intentionally in _place_vegetation. NO procedural/primitive vegetation
 ## or rocks are created here any more — no VegetationField MultiMesh grass, no
 ## BlockoutUtil sphere-blob trees, no SphereMesh bank rocks. The broad lawn is
@@ -894,7 +894,7 @@ func _place_villagers() -> void:
 # --- Vegetation (M2.4-D) ----------------------------------------------------
 #
 # EVERY visible plant and rock in the region is one of SEVEN owner-supplied GLBs
-# (PropKit.SAKURA_*/PINE/GRASS_CLUMP/FLOWERS/RIVER_ROCKS/PATH_ROCKS). There is NO
+# (PropKit.SAKURA_*/PINE_*/GRASS_LITE/FLOWERS_*/RIVER_ROCKS_*/PATH_ROCKS). There is NO
 # procedural/primitive vegetation, no MultiMesh grass field, no sphere-blob trees
 # or rocks any more — the broad lawn is the textured terrain itself; plants are
 # placed intentionally as landmarks, framing and selective accents. Each is a

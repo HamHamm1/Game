@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://crm572b5eqe1i"
-path="res://.godot/imported/chop_block_main.jpg-3d6f8fb8ae3872c00f179f957b959e1d.ctex"
+path.s3tc="res://.godot/imported/chop_block_main.jpg-3d6f8fb8ae3872c00f179f957b959e1d.s3tc.ctex"
+path.etc2="res://.godot/imported/chop_block_main.jpg-3d6f8fb8ae3872c00f179f957b959e1d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "63b831eb63506d90f2ea412b672460f6"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meshes/yard/chop_block_main.jpg"
-dest_files=["res://.godot/imported/chop_block_main.jpg-3d6f8fb8ae3872c00f179f957b959e1d.ctex"]
+dest_files=["res://.godot/imported/chop_block_main.jpg-3d6f8fb8ae3872c00f179f957b959e1d.s3tc.ctex", "res://.godot/imported/chop_block_main.jpg-3d6f8fb8ae3872c00f179f957b959e1d.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1

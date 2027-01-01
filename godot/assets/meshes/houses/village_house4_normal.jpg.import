@@ -3,26 +3,28 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dlcmwkf2g78b0"
-path="res://.godot/imported/village_house4_normal.jpg-bfbcc8838e977cd8d9565d8b3b25a78f.ctex"
+path.s3tc="res://.godot/imported/village_house4_normal.jpg-bfbcc8838e977cd8d9565d8b3b25a78f.s3tc.ctex"
+path.etc2="res://.godot/imported/village_house4_normal.jpg-bfbcc8838e977cd8d9565d8b3b25a78f.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "2e0d0e420dcfab031476e3608cc5390c"
+"md5": "df02b020789d9f2c9eed8a4bceac6790"
 }
 
 [deps]
 
 source_file="res://assets/meshes/houses/village_house4_normal.jpg"
-dest_files=["res://.godot/imported/village_house4_normal.jpg-bfbcc8838e977cd8d9565d8b3b25a78f.ctex"]
+dest_files=["res://.godot/imported/village_house4_normal.jpg-bfbcc8838e977cd8d9565d8b3b25a78f.s3tc.ctex", "res://.godot/imported/village_house4_normal.jpg-bfbcc8838e977cd8d9565d8b3b25a78f.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

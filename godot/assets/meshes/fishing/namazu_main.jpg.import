@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2fmcin524y0r"
-path="res://.godot/imported/namazu_main.jpg-fad117df91f93267c410cc768bcdbd5e.ctex"
+path.s3tc="res://.godot/imported/namazu_main.jpg-fad117df91f93267c410cc768bcdbd5e.s3tc.ctex"
+path.etc2="res://.godot/imported/namazu_main.jpg-fad117df91f93267c410cc768bcdbd5e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0795ed74119609c500aaed7945e2defb"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meshes/fishing/namazu_main.jpg"
-dest_files=["res://.godot/imported/namazu_main.jpg-fad117df91f93267c410cc768bcdbd5e.ctex"]
+dest_files=["res://.godot/imported/namazu_main.jpg-fad117df91f93267c410cc768bcdbd5e.s3tc.ctex", "res://.godot/imported/namazu_main.jpg-fad117df91f93267c410cc768bcdbd5e.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1

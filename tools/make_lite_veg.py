@@ -15,7 +15,9 @@ import meshoptimizer as mo
 from PIL import Image
 from scipy.spatial import cKDTree
 
-VEG = Path(__file__).resolve().parent.parent / "godot/assets/meshes/veg"
+ROOT = Path(__file__).resolve().parent.parent
+VEG = ROOT / "godot/assets/meshes/veg"
+ORIGINALS = ROOT / "originals"   # the owner's full-size files
 HOUSE_DIR = VEG.parent / "houses"
 PRUNE = 1 << 3   # meshopt_SimplifyPrune: tiny loose bits may disappear
 # name: (lite triangles, mid triangles, raw height of an always-buried base to drop)
@@ -62,7 +64,7 @@ def main():
         [(VEG.parent / "props", n, "shadow", 3000, 0.0) for n in PROPS]
     for VDIR, name, tier, target, cut in jobs:
         (VDIR / tier).mkdir(exist_ok=True)
-        g, blob = read_glb(VDIR / f"{name}.glb")
+        g, blob = read_glb(ORIGINALS / VDIR.name / f"{name}.glb")
         assert len(g["meshes"]) == 1 and len(g["meshes"][0]["primitives"]) == 1, name
         prim = g["meshes"][0]["primitives"][0]
         at = prim["attributes"]

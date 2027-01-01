@@ -10,16 +10,17 @@ The source GLBs are untouched.
 """
 import json, struct
 import numpy as np
-from make_lite_veg import VEG, accessor, read_glb, simplify
+from make_lite_veg import ORIGINALS, VEG, accessor, read_glb, simplify
 
 PROPS = VEG.parent / "props"
 TARGETS = {"prop02": 6000, "prop03": 14000, "prop04": 8000, "prop05": 6000, "prop06": 5000,
            "prop07": 12000, "prop08": 14000, "prop09": 6000, "prop10": 4000, "prop11": 5000,
-           "prop12": 5000, "prop13": 6000}
+           "prop13": 6000, "path_rocks": 5000}
 
-(PROPS / "mid").mkdir(exist_ok=True)
 for name, target in TARGETS.items():
-    g, blob = read_glb(PROPS / f"{name}.glb")
+    home = VEG if name == "path_rocks" else PROPS
+    (home / "mid").mkdir(exist_ok=True)
+    g, blob = read_glb(ORIGINALS / home.name / f"{name}.glb")
     prim = g["meshes"][0]["primitives"][0]
     at = prim["attributes"]
     idx = accessor(g, blob, prim["indices"]).ravel().astype(np.uint32)
@@ -48,5 +49,5 @@ for name, target in TARGETS.items():
     js += b" " * (-len(js) % 4)
     glb = struct.pack("<III", 0x46546C67, 2, 28 + len(js) + len(data)) + \
         struct.pack("<II", len(js), 0x4E4F534A) + js + struct.pack("<II", len(data), 0x004E4942) + data
-    (PROPS / "mid" / f"{name}.glb").write_bytes(glb)
+    (home / "mid" / f"{name}.glb").write_bytes(glb)
     print(f"{name}: {len(idx)//3} -> {len(new)//3} tris, {len(glb)//1024} KB")

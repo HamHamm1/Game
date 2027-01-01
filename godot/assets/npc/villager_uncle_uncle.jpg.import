@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://diw6xh5svx8x6"
-path="res://.godot/imported/villager_uncle_uncle.jpg-5d0a1211965f99c8bf459f9bd753eee7.ctex"
+path.s3tc="res://.godot/imported/villager_uncle_uncle.jpg-5d0a1211965f99c8bf459f9bd753eee7.s3tc.ctex"
+path.etc2="res://.godot/imported/villager_uncle_uncle.jpg-5d0a1211965f99c8bf459f9bd753eee7.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "384e54dce2e5aaf7f2a5fc4a60bb9f1a"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/npc/villager_uncle_uncle.jpg"
-dest_files=["res://.godot/imported/villager_uncle_uncle.jpg-5d0a1211965f99c8bf459f9bd753eee7.ctex"]
+dest_files=["res://.godot/imported/villager_uncle_uncle.jpg-5d0a1211965f99c8bf459f9bd753eee7.s3tc.ctex", "res://.godot/imported/villager_uncle_uncle.jpg-5d0a1211965f99c8bf459f9bd753eee7.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1

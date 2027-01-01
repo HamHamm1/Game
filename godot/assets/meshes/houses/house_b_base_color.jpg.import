@@ -3,22 +3,24 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dde47rrqwle5b"
-path="res://.godot/imported/house_b_base_color.jpg-73ad244500d77d52ff29cdd6917ead39.ctex"
+path.s3tc="res://.godot/imported/house_b_base_color.jpg-73ad244500d77d52ff29cdd6917ead39.s3tc.ctex"
+path.etc2="res://.godot/imported/house_b_base_color.jpg-73ad244500d77d52ff29cdd6917ead39.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "f5f4d4225a8c392e49d6b8917b077687"
+"md5": "821c70440080aa3d3afb4ebf6511ad57"
 }
 
 [deps]
 
 source_file="res://assets/meshes/houses/house_b_base_color.jpg"
-dest_files=["res://.godot/imported/house_b_base_color.jpg-73ad244500d77d52ff29cdd6917ead39.ctex"]
+dest_files=["res://.godot/imported/house_b_base_color.jpg-73ad244500d77d52ff29cdd6917ead39.s3tc.ctex", "res://.godot/imported/house_b_base_color.jpg-73ad244500d77d52ff29cdd6917ead39.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1

@@ -3,22 +3,24 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cxn8fcnf3uh5b"
-path="res://.godot/imported/prop08_metallic_roughness.jpg-96632142ad2c886833e4f5be6ed75ad2.ctex"
+path.s3tc="res://.godot/imported/prop08_metallic_roughness.jpg-96632142ad2c886833e4f5be6ed75ad2.s3tc.ctex"
+path.etc2="res://.godot/imported/prop08_metallic_roughness.jpg-96632142ad2c886833e4f5be6ed75ad2.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "94156aed591fac4232a32b62020a80e2"
+"md5": "e1a9229084e0dc146233e66fa0661a71"
 }
 
 [deps]
 
 source_file="res://assets/meshes/props/prop08_metallic_roughness.jpg"
-dest_files=["res://.godot/imported/prop08_metallic_roughness.jpg-96632142ad2c886833e4f5be6ed75ad2.ctex"]
+dest_files=["res://.godot/imported/prop08_metallic_roughness.jpg-96632142ad2c886833e4f5be6ed75ad2.s3tc.ctex", "res://.godot/imported/prop08_metallic_roughness.jpg-96632142ad2c886833e4f5be6ed75ad2.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1

@@ -20,21 +20,11 @@ const STORAGE_SHED := "res://assets/meshes/props/prop08.glb"  # small tiled-roof
 const LANTERN := "res://assets/meshes/props/prop09.glb"       # hanging lantern
 const FENCE_LOW := "res://assets/meshes/props/prop10.glb"     # low garden picket fence
 const SIGNPOST := "res://assets/meshes/props/prop11.glb"      # wooden signpost
-const STONE_PAVING := "res://assets/meshes/props/prop12.glb"  # flat cobble patch
 const BENCH := "res://assets/meshes/props/prop13.glb"         # wooden bench
-const PINE_TREE := "res://assets/meshes/props/prop14.glb"     # pine / cedar tree
-const ROCK_CLUSTER := "res://assets/meshes/props/prop15.glb"  # river-stone pile
-const FLOWER_SHRUB := "res://assets/meshes/props/prop16.glb"  # pink flowering shrub
 
 # M2.4-D — the ONLY approved vegetation + rock GLBs (owner-supplied). All visible
 # greenery and stone in hero_village comes from these; no procedural/primitive
 # vegetation or rocks are used anywhere in the region any more.
-const SAKURA_LARGE := "res://assets/meshes/veg/sakura_large.glb"  # mature cherry, dense canopy
-const SAKURA_SMALL := "res://assets/meshes/veg/sakura_small.glb"  # young cherry (trunk + soil base)
-const GRASS_CLUMP := "res://assets/meshes/veg/grass_clump.glb"    # single grass tuft
-const FLOWERS := "res://assets/meshes/veg/flowers.glb"            # pink/white flowering plant
-const RIVER_ROCKS := "res://assets/meshes/veg/river_rocks.glb"    # flat spread of water-worn pebbles
-const PINE := "res://assets/meshes/veg/pine.glb"                  # Japanese pine / cedar
 const PATH_ROCKS := "res://assets/meshes/veg/path_rocks.glb"      # flat angular flagstone edging
 
 # Phone-weight copies of the SAME owner GLBs (tools/make_lite_veg.py: decimated,
@@ -58,12 +48,6 @@ const RIVER_ROCKS_MID := "res://assets/meshes/veg/mid/river_rocks.glb"
 ## plant shows. `sink` = depth to bury, `r` = base radius, `tilt` = lean with the
 ## slope (low ground cover only; trunks stay upright).
 const BASE := {
-	GRASS_CLUMP: {"sink": 0.17, "r": 0.0, "tilt": true},
-	SAKURA_SMALL: {"sink": 0.05, "r": 0.27, "tilt": false},
-	SAKURA_LARGE: {"sink": 0.03, "r": 0.20, "tilt": false},
-	PINE: {"sink": 0.03, "r": 0.20, "tilt": false},
-	FLOWERS: {"sink": 0.04, "r": 0.13, "tilt": false},
-	RIVER_ROCKS: {"sink": 0.13, "r": 0.0, "tilt": true},
 	# The lite grass has no soil disc left; just root it.
 	GRASS_LITE: {"sink": 0.05, "r": 0.0, "tilt": true},
 	FLOWERS_LITE: {"sink": 0.05, "r": 0.13, "tilt": false},

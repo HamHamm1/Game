@@ -57,6 +57,7 @@ func _run() -> void:
 	_test_terrain()
 	_test_props()
 	_test_only_glb_vegetation()
+	_test_phone_weight()
 	_test_village_grounding()
 	_test_npc_prototype()
 	_test_npc_navigation()
@@ -2026,13 +2027,32 @@ func _test_props() -> void:
 	_check(absf(min_y) < 0.05, "prop base sits at local y=0 (ready to ground)")
 	_check(_nodes_of(n, "StaticBody3D").size() >= 1, "prop 'box' collision adds a static body")
 	n.free()
-	var deco := PropKit.make(PropKit.FLOWER_SHRUB, 0.6, "")
+	var deco := PropKit.make(PropKit.FLOWERS_MID, 0.6, "")
 	add_child(deco)
 	_check(_nodes_of(deco, "StaticBody3D").is_empty(), "decorative prop has no collision")
 	deco.free()
 	# Shared source: two instances of the same prop reference the same PackedScene.
 	_check(load(PropKit.BENCH) == load(PropKit.BENCH), "prop GLB is shared via the resource cache")
 	_check(PropKit.footprint(PropKit.BRIDGE, 2.6).x > 3.0, "prop footprint scales with the size")
+
+## M2.23 — what ships is phone-sized: the owner's full-size files stay in originals/
+## and every model photo is in a form the phone's GPU reads directly.
+func _test_phone_weight() -> void:
+	for folder: String in ["houses", "props", "veg", "home", "yard", "fishing"]:
+		var dir := "res://assets/meshes/%s/" % folder
+		for file in DirAccess.get_files_at(dir):
+			if not file.ends_with(".glb"):
+				continue
+			var inst := (load(dir + file) as PackedScene).instantiate()
+			for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
+				var tris := 0
+				for s in mi.mesh.get_surface_count():
+					tris += (mi.mesh as ArrayMesh).surface_get_array_index_len(s) / 3
+					var m := mi.mesh.surface_get_material(s) as BaseMaterial3D
+					if m != null and m.albedo_texture != null:
+						_check(m.albedo_texture.get_image().is_compressed(), "%s has a GPU-compressed photo" % file)
+				_check(tris <= 75000, "%s is light enough (%d triangles)" % [file, tris])
+			inst.free()
 
 ## M2.4-D — hero_village must dress its vegetation + rocks with ONLY the seven
 ## owner-supplied GLBs. Guards the "randomly-scattered primitive placeholder"
@@ -2042,8 +2062,8 @@ func _test_props() -> void:
 func _test_only_glb_vegetation() -> void:
 	# Every approved vegetation/rock GLB imports and carries a real (imported,
 	# non-primitive) mesh.
-	var veg := [PropKit.SAKURA_LARGE, PropKit.SAKURA_SMALL, PropKit.GRASS_CLUMP,
-		PropKit.FLOWERS, PropKit.RIVER_ROCKS, PropKit.PINE, PropKit.PATH_ROCKS]
+	var veg := [PropKit.SAKURA_LARGE_MID, PropKit.SAKURA_SMALL_MID, PropKit.GRASS_LITE,
+		PropKit.FLOWERS_MID, PropKit.RIVER_ROCKS_MID, PropKit.PINE_MID, PropKit.PATH_ROCKS]
 	for path in veg:
 		var packed := load(path) as PackedScene
 		_check(packed != null, "veg GLB loads: %s" % path.get_file())
@@ -2123,8 +2143,7 @@ func _test_village_grounding() -> void:
 			wet.append("%s@%s" % [src.get_file(), pos])
 	_check(wet.is_empty(), "nothing but the bridge + bank rocks is in the channel %s" % [wet])
 	_check(cover > 5000, "the open ground is densely planted (%d plants)" % cover)
-	# The grey soil disc under the grass model is 0.14 tall (raw): it must be buried.
-	_check(float(PropKit.base_of(PropKit.GRASS_CLUMP)["sink"]) > 0.14, "grass soil disc is buried")
+	_check(float(PropKit.base_of(PropKit.GRASS_LITE)["sink"]) > 0.0, "the grass is rooted in the ground")
 	for tex in TerrainBuilder.TEX:
 		var img := (load(TerrainBuilder.TEXROOT + tex) as Texture2D).get_image()
 		_check(img.has_mipmaps(), "ground texture has mipmaps: %s" % tex)

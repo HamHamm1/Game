@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c3g3yyxdqaaii"
-path="res://.godot/imported/swords_main.jpg-72b7da8d1f3263fa7bb6325bc869d446.ctex"
+path.s3tc="res://.godot/imported/swords_main.jpg-72b7da8d1f3263fa7bb6325bc869d446.s3tc.ctex"
+path.etc2="res://.godot/imported/swords_main.jpg-72b7da8d1f3263fa7bb6325bc869d446.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "434099cca42d3c6394a9542c6cae0ab2"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meshes/home/swords_main.jpg"
-dest_files=["res://.godot/imported/swords_main.jpg-72b7da8d1f3263fa7bb6325bc869d446.ctex"]
+dest_files=["res://.godot/imported/swords_main.jpg-72b7da8d1f3263fa7bb6325bc869d446.s3tc.ctex", "res://.godot/imported/swords_main.jpg-72b7da8d1f3263fa7bb6325bc869d446.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1

@@ -186,7 +186,7 @@
     "id": "paving",
     "label": "แผ่นหินปูพื้น",
     "text": "ปูเป็นลานหรือทางเดิน",
-    "model": "props/prop12.glb",
+    "model": "veg/path_rocks.glb",
     "scale": 0.9,
     "price": 10,
     "clear": true

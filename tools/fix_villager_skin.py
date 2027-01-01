@@ -16,7 +16,7 @@ from PIL import Image
 from scipy.sparse import coo_matrix
 
 NPC = Path(__file__).resolve().parent.parent / "godot/assets/npc"
-b = bytearray((NPC / "villager_walk.glb").read_bytes())
+b = bytearray((NPC.parents[2] / "originals/npc/villager_walk.glb").read_bytes())
 n = struct.unpack_from("<I", b, 12)[0]
 g = json.loads(b[20:20 + n])
 base = 28 + n

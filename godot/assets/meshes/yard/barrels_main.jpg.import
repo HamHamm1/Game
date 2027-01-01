@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d2kj1lgmbmlp"
-path="res://.godot/imported/barrels_main.jpg-38c41f82b76c8098ec6cfb8e69c67619.ctex"
+path.s3tc="res://.godot/imported/barrels_main.jpg-38c41f82b76c8098ec6cfb8e69c67619.s3tc.ctex"
+path.etc2="res://.godot/imported/barrels_main.jpg-38c41f82b76c8098ec6cfb8e69c67619.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "430a9b3b4fea85ad42aded368500859e"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meshes/yard/barrels_main.jpg"
-dest_files=["res://.godot/imported/barrels_main.jpg-38c41f82b76c8098ec6cfb8e69c67619.ctex"]
+dest_files=["res://.godot/imported/barrels_main.jpg-38c41f82b76c8098ec6cfb8e69c67619.s3tc.ctex", "res://.godot/imported/barrels_main.jpg-38c41f82b76c8098ec6cfb8e69c67619.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1

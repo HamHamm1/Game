@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cv8j852684d4x"
-path="res://.godot/imported/cart_main.jpg-392346564ada4244ef36734d2f3074fb.ctex"
+path.s3tc="res://.godot/imported/cart_main.jpg-392346564ada4244ef36734d2f3074fb.s3tc.ctex"
+path.etc2="res://.godot/imported/cart_main.jpg-392346564ada4244ef36734d2f3074fb.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "03d5a5cbb0334b9340c7229e508076d7"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meshes/yard/cart_main.jpg"
-dest_files=["res://.godot/imported/cart_main.jpg-392346564ada4244ef36734d2f3074fb.ctex"]
+dest_files=["res://.godot/imported/cart_main.jpg-392346564ada4244ef36734d2f3074fb.s3tc.ctex", "res://.godot/imported/cart_main.jpg-392346564ada4244ef36734d2f3074fb.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1

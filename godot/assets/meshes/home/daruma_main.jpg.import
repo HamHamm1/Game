@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://kqh1wro0fo5q"
-path="res://.godot/imported/daruma_main.jpg-a8609e17135fcff495d9fbc988f15abd.ctex"
+path.s3tc="res://.godot/imported/daruma_main.jpg-a8609e17135fcff495d9fbc988f15abd.s3tc.ctex"
+path.etc2="res://.godot/imported/daruma_main.jpg-a8609e17135fcff495d9fbc988f15abd.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e2f5e27a456b04bdc17a0694604c02fe"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meshes/home/daruma_main.jpg"
-dest_files=["res://.godot/imported/daruma_main.jpg-a8609e17135fcff495d9fbc988f15abd.ctex"]
+dest_files=["res://.godot/imported/daruma_main.jpg-a8609e17135fcff495d9fbc988f15abd.s3tc.ctex", "res://.godot/imported/daruma_main.jpg-a8609e17135fcff495d9fbc988f15abd.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bvq36un51r6a0"
-path="res://.godot/imported/kimono_main.jpg-f9d0a9623bcba56826501f31c7071039.ctex"
+path.s3tc="res://.godot/imported/kimono_main.jpg-f9d0a9623bcba56826501f31c7071039.s3tc.ctex"
+path.etc2="res://.godot/imported/kimono_main.jpg-f9d0a9623bcba56826501f31c7071039.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "803f5be9fd2d68ad175b777c9e268079"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meshes/home/kimono_main.jpg"
-dest_files=["res://.godot/imported/kimono_main.jpg-f9d0a9623bcba56826501f31c7071039.ctex"]
+dest_files=["res://.godot/imported/kimono_main.jpg-f9d0a9623bcba56826501f31c7071039.s3tc.ctex", "res://.godot/imported/kimono_main.jpg-f9d0a9623bcba56826501f31c7071039.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1

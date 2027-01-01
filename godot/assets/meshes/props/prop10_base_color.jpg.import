@@ -3,22 +3,24 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bu5imwo5bdt8h"
-path="res://.godot/imported/prop10_base_color.jpg-e6f0b4f0ca60c1d93d2733aad549d6d9.ctex"
+path.s3tc="res://.godot/imported/prop10_base_color.jpg-e6f0b4f0ca60c1d93d2733aad549d6d9.s3tc.ctex"
+path.etc2="res://.godot/imported/prop10_base_color.jpg-e6f0b4f0ca60c1d93d2733aad549d6d9.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "2557a159e558b7139d96ff302ee00899"
+"md5": "68afca15dc056eb09da0a34287cf8f2a"
 }
 
 [deps]
 
 source_file="res://assets/meshes/props/prop10_base_color.jpg"
-dest_files=["res://.godot/imported/prop10_base_color.jpg-e6f0b4f0ca60c1d93d2733aad549d6d9.ctex"]
+dest_files=["res://.godot/imported/prop10_base_color.jpg-e6f0b4f0ca60c1d93d2733aad549d6d9.s3tc.ctex", "res://.godot/imported/prop10_base_color.jpg-e6f0b4f0ca60c1d93d2733aad549d6d9.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1

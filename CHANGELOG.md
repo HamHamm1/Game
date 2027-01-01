@@ -13,6 +13,21 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.23 — A download a phone can manage `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. Game data 767 MB -> about 160 MB; picture memory in the village
+1,452 MB -> 138 MB (measured on desktop). Same scene, same sizes, doors and colliders.
+
+- The owner's full-size GLBs moved, byte for byte, to `originals/` (outside the Godot project,
+  never shipped). `tools/make_phone_models.py` makes the copies the game ships, under the same
+  names: a subset of the original's own vertices (14k-70k triangles instead of 42k-547k) and
+  its own photos at 512-2048 px.
+- Model photos are imported GPU-compressed (ETC2 on Android); ground textures as lossy WebP.
+  They were lossless and unpacked to full size in memory.
+- No longer shipped: full-size plants (the village already used the light copies), four props
+  that were the same file as a plant or rock model, two unused villager files.
+- Tests: every model is at most 75k triangles and its photo is GPU-compressed.
+
 ### Phase 2 M2.22 — Everybody walks, waves and sits `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. Three recorded movements from Ajian Motion (motion data, MIT; none

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d4dotd4sl1f74"
-path="res://.godot/imported/irori_main.jpg-7cb84c060712f5e5ba56b6fba6a18415.ctex"
+path.s3tc="res://.godot/imported/irori_main.jpg-7cb84c060712f5e5ba56b6fba6a18415.s3tc.ctex"
+path.etc2="res://.godot/imported/irori_main.jpg-7cb84c060712f5e5ba56b6fba6a18415.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "365c2a66cd18371bd942983987d70152"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meshes/home/irori_main.jpg"
-dest_files=["res://.godot/imported/irori_main.jpg-7cb84c060712f5e5ba56b6fba6a18415.ctex"]
+dest_files=["res://.godot/imported/irori_main.jpg-7cb84c060712f5e5ba56b6fba6a18415.s3tc.ctex", "res://.godot/imported/irori_main.jpg-7cb84c060712f5e5ba56b6fba6a18415.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1

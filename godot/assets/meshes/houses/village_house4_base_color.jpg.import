@@ -3,22 +3,24 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cyw51lyarxg7g"
-path="res://.godot/imported/village_house4_base_color.jpg-955c0b427a3b5f1081347f6a2b6539cd.ctex"
+path.s3tc="res://.godot/imported/village_house4_base_color.jpg-955c0b427a3b5f1081347f6a2b6539cd.s3tc.ctex"
+path.etc2="res://.godot/imported/village_house4_base_color.jpg-955c0b427a3b5f1081347f6a2b6539cd.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "b1dace6783c53fbb14756f94b9efdf6f"
+"md5": "06d443ba010ac1ca70d22e9d051ddc67"
 }
 
 [deps]
 
 source_file="res://assets/meshes/houses/village_house4_base_color.jpg"
-dest_files=["res://.godot/imported/village_house4_base_color.jpg-955c0b427a3b5f1081347f6a2b6539cd.ctex"]
+dest_files=["res://.godot/imported/village_house4_base_color.jpg-955c0b427a3b5f1081347f6a2b6539cd.s3tc.ctex", "res://.godot/imported/village_house4_base_color.jpg-955c0b427a3b5f1081347f6a2b6539cd.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1

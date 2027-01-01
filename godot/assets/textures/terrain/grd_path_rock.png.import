@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/grd_path_rock.png-2e70f9dad4fe47f2d0a0f8549e4
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.9
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

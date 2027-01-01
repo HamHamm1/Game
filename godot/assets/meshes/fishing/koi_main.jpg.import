@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dd560o58wmsvo"
-path="res://.godot/imported/koi_main.jpg-3b852a443a855ac0aae05bf99223d7aa.ctex"
+path.s3tc="res://.godot/imported/koi_main.jpg-3b852a443a855ac0aae05bf99223d7aa.s3tc.ctex"
+path.etc2="res://.godot/imported/koi_main.jpg-3b852a443a855ac0aae05bf99223d7aa.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "cc8d6d22adc165f2255a37cfb0503b5d"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meshes/fishing/koi_main.jpg"
-dest_files=["res://.godot/imported/koi_main.jpg-3b852a443a855ac0aae05bf99223d7aa.ctex"]
+dest_files=["res://.godot/imported/koi_main.jpg-3b852a443a855ac0aae05bf99223d7aa.s3tc.ctex", "res://.godot/imported/koi_main.jpg-3b852a443a855ac0aae05bf99223d7aa.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1

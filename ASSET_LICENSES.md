@@ -169,6 +169,12 @@ firewood, lanterns, pots) — all code-built primitives.
 copies of the owner-supplied GLBs above, produced by `tools/make_lite_veg.py`; same
 ownership and terms as their originals.
 
+### Where the originals are (M2.23)
+The owner's full-size GLBs listed above are in `originals/{houses,props,veg,npc}`, unchanged.
+The files of the same names under `godot/assets/meshes/` are lighter copies made by
+`tools/make_phone_models.py`; same ownership and terms. prop12/14/15/16 were byte-identical to
+path_rocks/pine/river_rocks/flowers and are kept once, under `originals/veg/`.
+
 ## Motion data (M2.22)
 
 | Asset | Path | Source | License |

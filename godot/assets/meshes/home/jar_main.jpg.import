@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://clexbp4a2os07"
-path="res://.godot/imported/jar_main.jpg-eb87b25fc7bdc046127c84bd5558e660.ctex"
+path.s3tc="res://.godot/imported/jar_main.jpg-eb87b25fc7bdc046127c84bd5558e660.s3tc.ctex"
+path.etc2="res://.godot/imported/jar_main.jpg-eb87b25fc7bdc046127c84bd5558e660.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4f8d488bf50919e77d52cab831c3c615"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meshes/home/jar_main.jpg"
-dest_files=["res://.godot/imported/jar_main.jpg-eb87b25fc7bdc046127c84bd5558e660.ctex"]
+dest_files=["res://.godot/imported/jar_main.jpg-eb87b25fc7bdc046127c84bd5558e660.s3tc.ctex", "res://.godot/imported/jar_main.jpg-eb87b25fc7bdc046127c84bd5558e660.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1

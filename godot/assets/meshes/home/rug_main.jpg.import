@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bj6pm1smxvn16"
-path="res://.godot/imported/rug_main.jpg-3404393070bee2445233a287ff9173a9.ctex"
+path.s3tc="res://.godot/imported/rug_main.jpg-3404393070bee2445233a287ff9173a9.s3tc.ctex"
+path.etc2="res://.godot/imported/rug_main.jpg-3404393070bee2445233a287ff9173a9.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "1f42f3fb4a308969de211c1c9c4e0e15"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meshes/home/rug_main.jpg"
-dest_files=["res://.godot/imported/rug_main.jpg-3404393070bee2445233a287ff9173a9.ctex"]
+dest_files=["res://.godot/imported/rug_main.jpg-3404393070bee2445233a287ff9173a9.s3tc.ctex", "res://.godot/imported/rug_main.jpg-3404393070bee2445233a287ff9173a9.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1

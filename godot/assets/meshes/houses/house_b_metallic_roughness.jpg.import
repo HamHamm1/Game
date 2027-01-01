@@ -3,22 +3,24 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://brxiu4nep33kc"
-path="res://.godot/imported/house_b_metallic_roughness.jpg-365080a04c4bb4cca3a519acf2863095.ctex"
+path.s3tc="res://.godot/imported/house_b_metallic_roughness.jpg-365080a04c4bb4cca3a519acf2863095.s3tc.ctex"
+path.etc2="res://.godot/imported/house_b_metallic_roughness.jpg-365080a04c4bb4cca3a519acf2863095.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "bb2d4edbfaa55a1fb31becb288310cca"
+"md5": "e9121a50351be8e9432ec7b60b0e9c8f"
 }
 
 [deps]
 
 source_file="res://assets/meshes/houses/house_b_metallic_roughness.jpg"
-dest_files=["res://.godot/imported/house_b_metallic_roughness.jpg-365080a04c4bb4cca3a519acf2863095.ctex"]
+dest_files=["res://.godot/imported/house_b_metallic_roughness.jpg-365080a04c4bb4cca3a519acf2863095.s3tc.ctex", "res://.godot/imported/house_b_metallic_roughness.jpg-365080a04c4bb4cca3a519acf2863095.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
