@@ -536,12 +536,49 @@
     "coins": 200
   },
   {
+    "id": "met_ren",
+    "label": "ทำความรู้จักกับ Ren",
+    "stat": "flag",
+    "of": "met_ren",
+    "target": 1,
+    "reward": [
+      {
+        "item": "fish",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "ren5",
+    "label": "สนิทกับ Ren ระดับ 5",
+    "stat": "affinity",
+    "of": "ren",
+    "target": 5,
+    "coins": 60
+  },
+  {
     "id": "meal",
     "label": "กินข้าวด้วยกันทั้งหมู่บ้าน",
     "stat": "quest",
     "of": "village_meal",
     "target": 1,
     "coins": 120
+  },
+  {
+    "id": "hall1",
+    "label": "กินข้าวด้วยกันในศาลาใหญ่",
+    "stat": "count",
+    "of": "hall_nights",
+    "target": 1,
+    "coins": 80
+  },
+  {
+    "id": "hall8",
+    "label": "กินข้าวในศาลาใหญ่ครบ 8 คืน",
+    "stat": "count",
+    "of": "hall_nights",
+    "target": 8,
+    "coins": 200
   },
   {
     "id": "festival",

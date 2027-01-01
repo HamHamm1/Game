@@ -13,6 +13,31 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.27 — Ren comes by, and the big hall opens `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. The last of five new villagers; eight people live here now.
+
+- Ren, a wandering musician, comes once Kaede has her ink (`kaede_ink`), takes the guest house
+  for one night and keeps leaving tomorrow. Three quests: rosin for the third string, sweeping
+  the big hall, and food for the road, after which Ren stays and the door is renamed.
+- Body: `villager_wanderer.glb`, the owner's villager reshaped and repainted. Ren has a day,
+  conversations, a favourite dish, things to do together, goals and memories; the others talk
+  about Ren and with Ren, and the shared meal and the festivals include them.
+- `Hall` (autoload, `data/village/hall.json`) and `HallPanel`: once the hall is swept the player
+  can call everybody to a meal there at six, from the talk or the long table. Two to five
+  cooked dishes are laid, everybody present gets closer (more with a favourite), a story goes
+  round the tables (ten of them, two by season, one only once; told in turn), and then Ren plays.
+  At least two days between meals, never on a festival or over another appointment; an evening
+  nobody cooked for costs nothing.
+- The drum on the stage can be beaten; after a meal the others cheer.
+- Villagers can play the shamisen and sweep (`does: play`, `sweep`), and a place outdoors may have
+  a `does` too: Ren plays by the stream. Music comes from the player of it and fades with distance.
+- In a house, conversation and camera now go to the villager who is in the room, not to the body
+  outside; nobody gets up while a conversation is going on.
+- Sounds: two shamisen tunes, a drum and a broom, from `tools/make_sounds.py`.
+- No new ground, houses or plants.
+- Tests: arrival, calling, laying, eating, stories, drum data, saving, and a missed evening.
+
 ### Phase 2 M2.26 — Tetsu opens a shop, Kaede opens the book house `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. Third and fourth of five new villagers; seven people live here now.

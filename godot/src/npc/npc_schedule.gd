@@ -5,7 +5,7 @@ extends RefCounted
 ##
 ## A place: `at` [x, z] on the navmesh, optional `via` points walked in a straight
 ## line after it (up some steps, to a door), `look`, `wander` radius, `indoors`; `like`
-## another place: whatever is not given is the same there; `seat`
+## another place: whatever is not given is the same there; `does` (NpcLife.DOES); `seat`
 ## [x, z] where the feet go once seated, when the seat itself is solid. In a house the
 ## player can enter: `inside` (Homes), and there `spot`, `look`, `pose` and what it `does` (HousePeople).
 

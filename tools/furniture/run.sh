@@ -11,4 +11,4 @@ python3 more.py "$O" "$W" kotatsu step_chest hibachi go_board shamisen daruma ca
 python3 yard.py "$M/yard" "$W" well stone_lantern cart barrels scarecrow shrine parasol koinobori deer_scare chop_block harvest &
 python3 yard.py "$M/fishing" "$W" ayu masu namazu koi rod bobber &
 wait
-python3 work.py "$O" "$W" kamado water_tub bales pickle_tubs bookcase desk workbench tool_wall loom counter taiko herbs long_table held_bowl held_cup held_book held_ladle held_plane held_abacus held_brush
+python3 work.py "$O" "$W" kamado water_tub bales pickle_tubs bookcase desk workbench tool_wall loom counter taiko herbs long_table held_bowl held_cup held_book held_ladle held_plane held_abacus held_brush held_shamisen held_broom

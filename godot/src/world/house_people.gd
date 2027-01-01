@@ -47,9 +47,13 @@ func update() -> void:
 		var place := StoryState.place_of(id)
 		if not bodies.has(id):
 			_welcome(id, place)
-		elif _at[id] != place and not (bodies[id] as NpcPrototype).is_busy_talking():
+		elif _at[id] != place and not DialogueManager.is_open():   # nobody gets up in the middle of a story
+			var from: Variant = _place(id).get("spot")
 			_at[id] = place
-			_send(bodies[id], _spot(id))
+			if from != null and from == _place(id).get("spot") and not _ways.has(bodies[id]):
+				_settle(bodies[id])   # only something else to do there
+			else:
+				_send(bodies[id], _spot(id))
 	_first = false
 	var hearth := _hearth()
 	if (hearth != Vector3.INF) != _fire.playing:
@@ -87,6 +91,7 @@ func _welcome(id: String, place: String) -> void:
 	var to := _spot(id)
 	add_child(n)
 	n.remove_from_group(Villagers.GROUP)   # that is the one outside
+	n.add_to_group(Villagers.INSIDE)
 	bodies[id] = n
 	n.reached_destination.connect(_on_arrived)
 	n.talk_ended.connect(func(_n): _settle(n))
@@ -102,6 +107,7 @@ func _see_out(id: String) -> void:
 	var n: NpcPrototype = bodies[id]
 	bodies.erase(id)
 	_said.erase(id)
+	n.remove_from_group(Villagers.INSIDE)
 	if not _place(id).has("spot"):
 		n.queue_free()
 		return
@@ -184,6 +190,8 @@ func _live(id: String, n: NpcPrototype, delta: float) -> void:
 			"plane": n.sound("shave", -2.0); _noise[id] = NpcLife.PLANE_TIME
 			"read": n.sound("page", -4.0); _noise[id] = randf_range(9.0, 18.0)
 			"weave": n.sound("step_wood", -8.0); _noise[id] = NpcLife.WEAVE_TIME * 0.5
+			"sweep": n.sound("sweep", -2.0); _noise[id] = NpcLife.SWEEP_TIME
+			"play": _noise[id] = 5.0   # NpcPrototype plays the tune
 			"count": n.sound("tap", -8.0); _noise[id] = randf_range(0.5, 2.2)
 			"write": n.sound("page", -9.0); _noise[id] = randf_range(12.0, 20.0)
 			"eat", "drink": n.sound("tap", -6.0); _noise[id] = randf_range(5.0, 9.0)

@@ -76,7 +76,8 @@
         "fumi": "river",
         "sota": "river",
         "tetsu": "river",
-        "kaede": "river"
+        "kaede": "river",
+        "ren": "river"
       }
     }
   },
@@ -155,7 +156,8 @@
         "fumi": "river",
         "sota": "river",
         "tetsu": "river",
-        "kaede": "river"
+        "kaede": "river",
+        "ren": "river"
       }
     }
   },
@@ -235,7 +237,8 @@
         "fumi": "bridge",
         "sota": "bridge",
         "tetsu": "bridge",
-        "kaede": "bridge"
+        "kaede": "bridge",
+        "ren": "bridge"
       }
     }
   },
@@ -309,7 +312,8 @@
         "fumi": "hearth",
         "sota": "hearth",
         "tetsu": "hearth",
-        "kaede": "hearth"
+        "kaede": "hearth",
+        "ren": "hearth"
       }
     }
   }

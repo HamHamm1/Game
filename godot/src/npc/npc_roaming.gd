@@ -95,6 +95,8 @@ func _head_for(id: String) -> void:
 	_settled = false
 	_npc.set_away(false)
 	_npc.clear_look()
+	if _npc.life != null:
+		_npc.life.does = ""
 	StoryState.set_doing(_npc.dialogue_id, "", String(_spot().get("label", "")))
 	_route.clear()
 	var path := _schedule.path_to(id)
@@ -162,6 +164,8 @@ func _on_scene_moved(id: String) -> void:
 ## Arrived for good: go in, stand and look, or start strolling.
 func _settle() -> void:
 	_settled = true
+	if _npc.life != null:   # indoors the one seen there is another body (HousePeople)
+		_npc.life.does = "" if bool(_spot().get("indoors", false)) else String(_spot().get("does", ""))
 	_npc.perch = Vector3(_spot()["seat"][0], 0.0, _spot()["seat"][1]) if _spot().has("seat") else Vector3.INF
 	StoryState.set_doing(_npc.dialogue_id, _place, String(_spot().get("label", "")))
 	if bool(_spot().get("indoors", false)):

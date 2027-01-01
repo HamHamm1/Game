@@ -6,6 +6,8 @@ extends RefCounted
 
 const FILE := "res://data/villagers.json"
 const GROUP := &"villagers"
+## The second bodies of those inside the house the player is in (HousePeople).
+const INSIDE := &"villagers_inside"
 
 static var _all: Array = []
 
@@ -26,9 +28,11 @@ static func name_of(id: String) -> String:
 static func met(id: String) -> bool:
 	return StoryState.has_flag("met_" + id)
 
-## The villager standing in the world, or null.
+## The villager as the player can meet them: in the house with the player, else out in the
+## world. Null if neither.
 static func body(id: String) -> NpcPrototype:
-	for n in (Engine.get_main_loop() as SceneTree).get_nodes_in_group(GROUP):
+	var tree := Engine.get_main_loop() as SceneTree
+	for n in tree.get_nodes_in_group(INSIDE) + tree.get_nodes_in_group(GROUP):
 		if (n as NpcPrototype).dialogue_id == id and not n.is_queued_for_deletion():
 			return n
 	return null

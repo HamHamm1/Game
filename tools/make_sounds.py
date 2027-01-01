@@ -228,6 +228,66 @@ def tap():
     return fade(np.sin(2 * np.pi * 720 * d) * np.exp(-d * 90) + 0.4 * np.sin(2 * np.pi * 1500 * d) * np.exp(-d * 160), 0.002)
 
 
+def pluck(f, sec, buzz=0.5):
+    """A shamisen string (Karplus-Strong), struck by a plectrum that also hits the skin."""
+    n = int(sec * SR)
+    period = SR / f - 0.38      # the loss filter below adds the rest
+    k = int(period)
+    frac = period - k
+    line = rng.uniform(-1, 1, k + 1)
+    line = np.convolve(line, [0.35, 0.65], "same")
+    x = np.zeros(n)
+    keep = 0.9945 ** (440.0 / f) ** 0.5
+    x[:k + 1] = line
+    for i in range(k + 1, n, k):       # a period at a time
+        j = np.arange(i, min(i + k, n))
+        a = x[j - k] * (1 - frac) + x[j - k - 1] * frac
+        b = x[j - k - 1] * (1 - frac) + x[np.maximum(j - k - 2, 0)] * frac
+        x[j] = keep * (0.62 * a + 0.38 * b)
+    d = t(sec)
+    x = x + buzz * 0.35 * np.tanh(4 * x) * np.exp(-d * 7)      # the low string rattles on the neck
+    knock = shaped_noise(len(d), band(260, 1500, 3)) * np.exp(-d * 70)
+    return fade(x * np.exp(-d * 1.6) + 0.22 * knock, 0.001, 0.05)
+
+
+# The in scale on D: D E-flat G A B-flat.
+IN = {"d": 146.83, "a": 220.0, "b": 233.08, "D": 293.66, "E": 311.13, "G": 392.0, "A": 440.0, "B": 466.16, "H": 587.33, "I": 622.25}
+
+
+def song(beat, bars):
+    """A looping tune: each bar a string of notes, one a half beat; '-' rests, '+' a low string under it."""
+    notes = [c for b in bars for c in b.replace(" ", "")]
+    steps = []
+    for c in notes:
+        if c == "+":
+            steps[-1] += "+"
+        else:
+            steps.append(c)
+    step = int(beat * SR / 2)
+    x = np.zeros(step * len(steps))
+    for i, c in enumerate(steps):
+        if c[0] == "-":
+            continue
+        late = int(rng.uniform(0, 0.012) * SR)
+        add(x, i * step + late, pluck(IN[c[0]] * (1 + rng.uniform(-0.0015, 0.0015)), 1.9, 0.9 if c[0] in "dab" else 0.4) * rng.uniform(0.75, 1))
+        if len(c) > 1:
+            add(x, i * step, pluck(IN["d"], 2.4, 1.0) * 0.6)
+    room = np.fft.irfft(np.fft.rfft(x) * band(70, 6500, 2)(np.maximum(np.fft.rfftfreq(len(x), 1 / SR), 0.01)), len(x))
+    return room + 0.16 * np.roll(room, int(0.061 * SR)) + 0.09 * np.roll(room, int(0.113 * SR))
+
+
+def taiko():
+    d = t(1.5)
+    x = np.sin(2 * np.pi * (72 * d + 2.4 * (1 - np.exp(-d * 16)))) * np.exp(-d * 4.2)
+    x += 0.35 * np.sin(2 * np.pi * 121 * d) * np.exp(-d * 9) + 0.5 * shaped_noise(len(d), band(120, 900, 3)) * np.exp(-d * 45)
+    return fade(x, 0.002, 0.2)
+
+
+def sweep():
+    d = t(0.75)
+    return fade(shaped_noise(len(d), band(1100, 6500, 3)) * np.sin(np.pi * np.minimum(d / 0.7, 1)) ** 1.6 * slow(len(d), 0.02, 0.5), 0.03, 0.08)
+
+
 def write(name, x, peak, loop=False):
     x = x - np.mean(x)
     if loop:
@@ -262,3 +322,10 @@ if __name__ == "__main__":
     write("plop", plop(), 0.5)
     write("splash", splash(), 0.55)
     write("thud", 0.8 * step_wood(), 0.4)
+    # Ren's two tunes: one for the river, one for a full hall.
+    write("shamisen", song(0.92, ["D+-A- B-A-", "G-E- D---", "a+-D- E-G-", "A--- ----", "A+-H- B-A-", "G-A- E---", "D+-E- D-b-", "a--- ----",
+                                  "d+-a- D-E-", "G--A G-E-", "D+--- b-a-", "D--- ----"]), 0.6, True)
+    write("shamisen_lively", song(0.5, ["D+-DA B-AG", "A+-GE D---", "D+-DA H-BA", "G+AGE D---", "A+-AB H-IH", "B+-AG A---", "G+-GE D-Eb", "a+bDE D---",
+                                        "D+D-D A-A-", "B+A-G A---", "H+H-B A-G-", "E+G-E D---"]), 0.6, True)
+    write("taiko", taiko(), 0.8)
+    write("sweep", sweep(), 0.35)

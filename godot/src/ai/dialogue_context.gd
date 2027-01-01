@@ -8,6 +8,7 @@ static func lines(npc: String, profile: Dictionary, memories: Array) -> Array[St
 	out.append("เวลา %s วันที่ %d ช่วง%s อากาศ%s" % [TimeManager.clock_string(), TimeManager.day_index + 1,
 		UiKit.block_name(TimeManager.current_block()), Seasons.weather_name()])
 	out.append_array(Seasons.lines())
+	out.append_array(Hall.lines())
 	var where := StoryState.where_is(npc)
 	if where != "":
 		out.append("ตอนนี้เธออยู่ที่: " + where)

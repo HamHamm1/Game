@@ -42,9 +42,12 @@ const DOES := {
 	"weave": {"held": "", "eyes": 18.0},
 	"count": {"held": "abacus", "eyes": 20.0},
 	"write": {"held": "brush", "eyes": 26.0},
+	"play": {"held": "shamisen", "eyes": 8.0},
+	"sweep": {"held": "broom", "eyes": 24.0},
 }
 const PLANE_TIME := 1.6     # seconds for one stroke
 const WEAVE_TIME := 2.4     # seconds there and back
+const SWEEP_TIME := 1.9
 
 var size: float = 1.0         # of the whole body (NpcPrototype scales the model)
 var stoop: float = 0.0        # degrees the back is bent forward; arms and head stay as they were
@@ -103,6 +106,10 @@ func wave() -> void:
 
 func is_waving() -> bool:
 	return _wave_at != INF
+
+## Really at it: seated or standing there with the thing in hand.
+func is_at(what: String) -> bool:
+	return _doing == what and _busy > 0.6
 
 func gesture(seconds: float) -> void:
 	_talk = seconds
@@ -225,6 +232,12 @@ func _work_turn(bone: String) -> Vector3:
 		"write":   # down the page, then back up for the next line
 			var k := fposmod(_t, 4.0) / 4.0
 			return {"Spine": Vector3(34, 0, 0), "LeftArm": Vector3(-82 + k * 7 + s * 0.8, 0, 2), "LeftForeArm": Vector3(-16 + k * 6, -20 + sin(_t * 5.0) * 2.5, 0)}.get(bone, Vector3.ZERO)
+		"play":   # fingers up and down the neck
+			var k := sin(_t * 1.3) * 0.6 + sin(_t * 3.1) * 0.4
+			return {"Spine": Vector3(5 + s * 0.8, 0, sin(_t * 1.1) * 1.5), "LeftArm": Vector3(-46 + k * 2.5, 0, 24 + k * 3), "LeftForeArm": Vector3(-96 - k * 4, -6, 0)}.get(bone, Vector3.ZERO)
+		"sweep":
+			var k := sin(_t * TAU / SWEEP_TIME)
+			return {"Spine": Vector3(13, k * 9, 0), "LeftArm": Vector3(-34 + k * 4, 0, 6 + k * 13), "LeftForeArm": Vector3(-30, -12 + k * 12, 0)}.get(bone, Vector3.ZERO)
 		"eat", "drink":
 			return {"Spine": Vector3(3, 0, 0), "LeftArm": Vector3(-26 - bite * 20, 0, 3), "LeftForeArm": Vector3(-62 - bite * 52, -18 - bite * 12, 0)}.get(bone, Vector3.ZERO)
 	return Vector3.ZERO
@@ -238,13 +251,16 @@ func _hold(sk: Skeleton3D) -> void:
 	var tip := 0.0                                  # degrees, the top away from them
 	var lift := 0.045
 	var reach := 0.09
+	var side := 0.0                                 # towards their left
 	match _doing:
 		"read": tip = 30.0                          # the page towards the eyes
 		"cook": tip = -30.0; lift = 0.07; reach = 0.13          # down into the pot
 		"plane": lift = 0.02; reach = 0.13
+		"play": lift = 0.03; reach = 0.06; side = 0.09       # the body of it in the lap
+		"sweep": tip = -24.0; lift = 0.0; reach = 0.07
 	var right := Vector3.UP.cross(front).normalized()
 	var b := Basis(right, Vector3.UP, front).rotated(right, deg_to_rad(tip))
-	_held.global_transform = Transform3D(b, hand.origin + (along * reach + Vector3.UP * lift) * size)
+	_held.global_transform = Transform3D(b, hand.origin + (along * reach + Vector3.UP * lift + right * side) * size)
 
 func _basis(degrees: Vector3) -> Basis:
 	return Basis.from_euler(degrees * (PI / 180.0))

@@ -63,6 +63,7 @@ var _face_target: Vector3 = Vector3.INF
 var _desired_yaw: float = 0.0
 var _talk_timer: float = 0.0
 var _voice: AudioStreamPlayer3D
+var _tune: AudioStreamPlayer3D          # what they play while they `play`
 ## Someone else to look at for now (Chatter); INF = the player when near.
 var attention: Vector3 = Vector3.INF
 ## Where the feet go when sitting down, if the seat itself keeps the body off; INF = here.
@@ -225,6 +226,27 @@ func sound(id: String, extra_db: float = 0.0) -> void:
 	_voice.pitch_scale = randf_range(0.92, 1.08)
 	_voice.play()
 
+## Music for as long as they are really playing; it goes on from where it stopped. An
+## evening with everybody there asks for the livelier tune.
+func _make_music() -> void:
+	var on := life != null and not is_away() and life.is_at("play")
+	if _tune == null:
+		if not on:
+			return
+		_tune = AudioStreamPlayer3D.new()
+		_tune.volume_db = -9.0
+		_tune.unit_size = 5.0
+		_tune.max_distance = 40.0
+		_tune.position.y = 0.8
+		add_child(_tune)
+	_tune.stream_paused = not on
+	if not on:
+		return
+	var id := "shamisen_lively" if Hall.state() == "eaten" or Seasons.is_glowing() else "shamisen"
+	if not _tune.playing or not _tune.stream.resource_path.ends_with("/%s.ogg" % id):
+		_tune.stream = Sound.loop(id)
+		_tune.play()
+
 func wave() -> void:
 	if life != null:
 		life.wave()
@@ -293,6 +315,7 @@ func clear_look() -> void:
 # --- per-frame movement -----------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	_make_music()
 	if is_away():
 		return
 	velocity.y = 0.0 if is_on_floor() else velocity.y - GRAVITY * delta

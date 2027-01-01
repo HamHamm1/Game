@@ -1,0 +1,1059 @@
+{
+  "id": "ren",
+  "entries": [
+    {
+      "when": {
+        "not_flag": "met_ren"
+      },
+      "node": "first_meet"
+    },
+    {
+      "when": {
+        "quest_ready": "ren_strings"
+      },
+      "node": "strings_done"
+    },
+    {
+      "when": {
+        "quest": {
+          "ren_strings": "active"
+        }
+      },
+      "node": "strings_remind"
+    },
+    {
+      "when": {
+        "quest_ready": "ren_hall"
+      },
+      "node": "hall_done"
+    },
+    {
+      "when": {
+        "quest": {
+          "ren_hall": "active"
+        }
+      },
+      "node": "hall_remind"
+    },
+    {
+      "when": {
+        "quest_ready": "ren_stay"
+      },
+      "node": "stay_done"
+    },
+    {
+      "when": {
+        "quest": {
+          "ren_stay": "active"
+        }
+      },
+      "node": "stay_remind"
+    },
+    {
+      "when": {
+        "affinity": {
+          "ren": 2
+        },
+        "quest": {
+          "ren_strings": "done",
+          "ren_hall": "none"
+        },
+        "not_flag": "ren_hall_asked"
+      },
+      "node": "hall_ask"
+    },
+    {
+      "when": {
+        "affinity": {
+          "ren": 5
+        },
+        "flag": "hall_first",
+        "quest": {
+          "ren_hall": "done",
+          "ren_stay": "none"
+        },
+        "not_flag": "ren_stay_asked"
+      },
+      "node": "stay_ask"
+    },
+    {
+      "when": {
+        "doing": {
+          "ren": "visit"
+        },
+        "not_flag": "seen_room_ren"
+      },
+      "node": "at_home"
+    },
+    {
+      "when": {
+        "doing": {
+          "ren": "visit"
+        }
+      },
+      "node": "at_home_again"
+    },
+    {
+      "when": {
+        "talked_today": "ren"
+      },
+      "node": "again"
+    },
+    {
+      "node": "greet"
+    }
+  ],
+  "nodes": {
+    "first_meet": {
+      "do": {
+        "set_flag": "met_ren"
+      },
+      "lines": [
+        "...อ้าว มีคนฟังอยู่ด้วย นึกว่ามีแต่ลำธาร",
+        "เราชื่อ Ren เดินไปเล่นไป ได้ยินเสียงกี่ทอผ้าจากอีกฝั่งสะพาน จังหวะดีมาก เลยเดินตามมา",
+        "Haruki ให้ค้างที่บ้านรับแขก คืนเดียวเท่านั้นแหละ พรุ่งนี้ก็ไปแล้ว"
+      ],
+      "next": "hub"
+    },
+    "hub": {
+      "lines": [
+        [
+          {
+            "when": {
+              "quest": {
+                "ren_stay": "done"
+              }
+            },
+            "text": "หมวกยังแขวนอยู่ที่เดิม เราไม่ได้จับเลย"
+          },
+          {
+            "when": {
+              "flag": "hall_first"
+            },
+            "text": "เมื่อคืนเสียงในศาลายังติดหูอยู่เลย"
+          },
+          {
+            "when": {
+              "flag": "ren_where"
+            },
+            "text": "เราว่าจะไปพรุ่งนี้"
+          },
+          {
+            "text": "ว่ามา เรายังไม่ได้ไปไหน"
+          }
+        ]
+      ],
+      "choices": [
+        {
+          "when": {
+            "hall": "can_call"
+          },
+          "text": "นัดกินข้าวที่ศาลาใหญ่กันไหม",
+          "next": "call"
+        },
+        {
+          "when": {
+            "quest": {
+              "ren_strings": "none"
+            }
+          },
+          "text": "มีอะไรให้ช่วยไหม",
+          "next": "strings_offer"
+        },
+        {
+          "when": {
+            "flag": "ren_hall_asked",
+            "quest": {
+              "ren_hall": "none"
+            }
+          },
+          "text": "เรื่องศาลาใหญ่",
+          "next": "hall_offer"
+        },
+        {
+          "when": {
+            "flag": "ren_stay_asked",
+            "quest": {
+              "ren_stay": "none"
+            }
+          },
+          "text": "เรื่องที่จะไป",
+          "next": "stay_offer"
+        },
+        {
+          "when": {
+            "not_flag": "ren_where"
+          },
+          "text": "เดินทางมาจากไหน",
+          "next": "where"
+        },
+        {
+          "when": {
+            "flag": "ren_where",
+            "affinity": {
+              "ren": 2
+            },
+            "not_flag": "ren_music"
+          },
+          "text": "เล่นดนตรีมานานหรือยัง",
+          "next": "music"
+        },
+        {
+          "when": {
+            "flag": "ren_music",
+            "affinity": {
+              "ren": 5
+            },
+            "not_flag": "ren_song"
+          },
+          "text": "เพลงที่ยังไม่มีชื่อ",
+          "next": "song"
+        },
+        {
+          "when": {
+            "quest": {
+              "ren_stay": "done"
+            },
+            "not_flag": "ren_why"
+          },
+          "text": "ทำไมยังไม่ไป",
+          "next": "why"
+        },
+        {
+          "when": {
+            "can_gift": "ren"
+          },
+          "text": "ทำของกินมาฝาก",
+          "next": "gift"
+        },
+        {
+          "when": {
+            "can_do": "plan:ren"
+          },
+          "text": "ไปทำอะไรด้วยกันไหม",
+          "next": "together"
+        },
+        {
+          "when": {
+            "season": [
+              "summer"
+            ],
+            "not_flag": "ren_summer"
+          },
+          "text": "เข้าหน้าร้อนแล้วนะ",
+          "next": "season_summer"
+        },
+        {
+          "when": {
+            "season": [
+              "autumn"
+            ],
+            "not_flag": "ren_autumn"
+          },
+          "text": "ใบไม้แดงหมดแล้ว",
+          "next": "season_autumn"
+        },
+        {
+          "when": {
+            "season": [
+              "winter"
+            ],
+            "not_flag": "ren_winter"
+          },
+          "text": "หิมะตกแล้ว",
+          "next": "season_winter"
+        },
+        {
+          "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
+          "next": "@live"
+        },
+        {
+          "text": "ไว้คุยกันใหม่",
+          "next": "bye"
+        }
+      ]
+    },
+    "hub_more": {
+      "lines": [
+        "อืม ยังฟังอยู่"
+      ],
+      "choices": [
+        {
+          "when": {
+            "hall": "can_call"
+          },
+          "text": "นัดกินข้าวที่ศาลาใหญ่กันไหม",
+          "next": "call"
+        },
+        {
+          "when": {
+            "quest": {
+              "ren_strings": "none"
+            }
+          },
+          "text": "มีอะไรให้ช่วยไหม",
+          "next": "strings_offer"
+        },
+        {
+          "when": {
+            "flag": "ren_hall_asked",
+            "quest": {
+              "ren_hall": "none"
+            }
+          },
+          "text": "เรื่องศาลาใหญ่",
+          "next": "hall_offer"
+        },
+        {
+          "when": {
+            "flag": "ren_stay_asked",
+            "quest": {
+              "ren_stay": "none"
+            }
+          },
+          "text": "เรื่องที่จะไป",
+          "next": "stay_offer"
+        },
+        {
+          "when": {
+            "not_flag": "ren_where"
+          },
+          "text": "เดินทางมาจากไหน",
+          "next": "where"
+        },
+        {
+          "when": {
+            "flag": "ren_where",
+            "affinity": {
+              "ren": 2
+            },
+            "not_flag": "ren_music"
+          },
+          "text": "เล่นดนตรีมานานหรือยัง",
+          "next": "music"
+        },
+        {
+          "when": {
+            "flag": "ren_music",
+            "affinity": {
+              "ren": 5
+            },
+            "not_flag": "ren_song"
+          },
+          "text": "เพลงที่ยังไม่มีชื่อ",
+          "next": "song"
+        },
+        {
+          "when": {
+            "quest": {
+              "ren_stay": "done"
+            },
+            "not_flag": "ren_why"
+          },
+          "text": "ทำไมยังไม่ไป",
+          "next": "why"
+        },
+        {
+          "when": {
+            "can_gift": "ren"
+          },
+          "text": "ทำของกินมาฝาก",
+          "next": "gift"
+        },
+        {
+          "when": {
+            "can_do": "plan:ren"
+          },
+          "text": "ไปทำอะไรด้วยกันไหม",
+          "next": "together"
+        },
+        {
+          "when": {
+            "season": [
+              "summer"
+            ],
+            "not_flag": "ren_summer"
+          },
+          "text": "เข้าหน้าร้อนแล้วนะ",
+          "next": "season_summer"
+        },
+        {
+          "when": {
+            "season": [
+              "autumn"
+            ],
+            "not_flag": "ren_autumn"
+          },
+          "text": "ใบไม้แดงหมดแล้ว",
+          "next": "season_autumn"
+        },
+        {
+          "when": {
+            "season": [
+              "winter"
+            ],
+            "not_flag": "ren_winter"
+          },
+          "text": "หิมะตกแล้ว",
+          "next": "season_winter"
+        },
+        {
+          "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
+          "next": "@live"
+        },
+        {
+          "text": "ไว้คุยกันใหม่",
+          "next": "bye"
+        }
+      ]
+    },
+    "call": {
+      "lines": [
+        "ได้ เราจะกวาดให้ก่อน ส่วนคนอื่นเราจะเล่นเพลงเรียก เล่นผิดสองตัวเดี๋ยวก็มีคนเดินมาแก้",
+        "เตรียมกับข้าวไว้นะ สองจานเป็นอย่างน้อย"
+      ],
+      "choices": [
+        {
+          "text": "นัดเลย",
+          "next": "call_yes"
+        },
+        {
+          "text": "ไว้ก่อนนะ",
+          "next": "later"
+        }
+      ]
+    },
+    "call_yes": {
+      "do": {
+        "call_hall": "now"
+      },
+      "lines": [
+        [
+          {
+            "when": {
+              "minute_between": [
+                0,
+                990
+              ]
+            },
+            "text": "หกโมงเย็นคืนนี้ วางกับข้าวที่โต๊ะยาวได้เลย"
+          },
+          {
+            "text": "เย็นป่านนี้แล้ว เอาเป็นพรุ่งนี้หกโมงเย็น"
+          }
+        ]
+      ]
+    },
+    "strings_offer": {
+      "lines": [
+        "สายที่สามมันลื่น ตั้งเท่าไรก็ตก เราเลยเล่นแต่เพลงที่มีสองสายมาเดือนหนึ่งแล้ว",
+        "ถ้ามียางจากลูกสนสักสองลูก กับหินเกลี้ยงไว้ลับไม้ดีด ก็น่าจะอยู่"
+      ],
+      "choices": [
+        {
+          "text": "เดี๋ยวหามาให้",
+          "next": "strings_yes"
+        },
+        {
+          "text": "ไว้ก่อนนะ",
+          "next": "later"
+        }
+      ]
+    },
+    "strings_yes": {
+      "do": {
+        "start_quest": "ren_strings"
+      },
+      "lines": [
+        "ไม่ต้องรีบ ...เราพูดว่าไม่ต้องรีบทั้งที่จะไปพรุ่งนี้ แปลกดีเหมือนกัน"
+      ]
+    },
+    "later": {
+      "lines": [
+        "ได้ พรุ่งนี้ก็ยัง... เอาเป็นว่าได้"
+      ]
+    },
+    "strings_remind": {
+      "lines": [
+        "ลูกสนสอง หินเกลี้ยงหนึ่ง ระหว่างนี้เราเล่นเพลงสองสายไปก่อน"
+      ],
+      "next": "hub"
+    },
+    "strings_done": {
+      "lines": [
+        "กลิ่นยางสนมาเลย ขอดูหน่อย"
+      ],
+      "choices": [
+        {
+          "text": "นี่ ครบแล้ว",
+          "next": "strings_thanks"
+        },
+        {
+          "text": "ขอเก็บไว้ก่อน",
+          "next": "later"
+        }
+      ]
+    },
+    "strings_thanks": {
+      "do": {
+        "complete_quest": "ren_strings"
+      },
+      "lines": [
+        "...ได้ยินไหม สามสายพร้อมกัน เราลืมไปแล้วว่ามันกว้างขนาดนี้",
+        "เห็ดนี่เก็บได้ตอนเดินมา เอาไปเถอะ เพลงแรกที่ครบสาย เราจะเล่นให้เธอฟังก่อน ก่อนไปนะ"
+      ],
+      "next": "hub_more"
+    },
+    "hall_ask": {
+      "do": {
+        "set_flag": "ren_hall_asked"
+      },
+      "lines": [
+        "ศาลาใหญ่ทางเหนือ เราแอบเข้าไปมา ดีดไปเสียงเดียว มันอยู่กับเราตั้งห้าลมหายใจ",
+        "โต๊ะยาวสองตัว เบาะสิบสองใบ แล้วไม่มีใครนั่งสักใบ"
+      ],
+      "next": "hall_offer"
+    },
+    "hall_offer": {
+      "lines": [
+        "เราอยากปัดฝุ่นให้มันสักวัน ขอฟืนสี่ท่อนไว้จุดเตาไล่ชื้น กับของกินสองอย่างไว้ล่อคนมาช่วยกวาด"
+      ],
+      "choices": [
+        {
+          "text": "เอาสิ ช่วยกัน",
+          "next": "hall_yes"
+        },
+        {
+          "text": "ไว้ก่อนนะ",
+          "next": "later"
+        }
+      ]
+    },
+    "hall_yes": {
+      "do": {
+        "start_quest": "ren_hall"
+      },
+      "lines": [
+        "ไม่ได้แปลว่าเราจะอยู่นะ แค่กวาดเสร็จแล้วค่อยไป"
+      ]
+    },
+    "hall_remind": {
+      "lines": [
+        "ฟืนสี่ ของกินสอง ไม้กวาดเรายืมยาย Fumi มาแล้ว"
+      ],
+      "next": "hub"
+    },
+    "hall_done": {
+      "lines": [
+        "ฟืนมา กลิ่นของกินก็มา เดี๋ยวคนก็มา"
+      ],
+      "choices": [
+        {
+          "text": "ไปกวาดกัน",
+          "next": "hall_thanks"
+        },
+        {
+          "text": "ขอเก็บไว้ก่อน",
+          "next": "later"
+        }
+      ]
+    },
+    "hall_thanks": {
+      "do": {
+        "complete_quest": "ren_hall",
+        "set_flag": "hall_open"
+      },
+      "lines": [
+        "เสร็จแล้ว ...ลุง Gen มาดูรอยต่อไม้แล้วกวาดไปครึ่งศาลา Sota กวาดอีกครึ่งเพราะเราบอกว่าจับเวลาอยู่",
+        "ทีนี้ก็เหลือแค่คนนั่ง ถ้าอยากเรียกทุกคนมากินข้าว บอกเราหรือไปดูที่โต๊ะยาวก็ได้ มาหกโมงเย็น กับข้าวสองจานขึ้นไป",
+        "กลองบนเวทีก็ตีได้นะ เราลองแล้ว"
+      ],
+      "next": "hub_more"
+    },
+    "stay_ask": {
+      "do": {
+        "set_flag": "ren_stay_asked"
+      },
+      "lines": [
+        "เราเก็บห่อของแล้ว พรุ่งนี้จะไปจริง ๆ แล้วนะ รอบนี้ผูกเชือกสองชั้นด้วย"
+      ],
+      "next": "stay_offer"
+    },
+    "stay_offer": {
+      "lines": [
+        "ขอเสบียงสักอย่างได้ไหม ฝีมือเธอ เอาไว้กินตอนข้ามเขาลูกแรก"
+      ],
+      "choices": [
+        {
+          "text": "ได้ เดี๋ยวทำให้",
+          "next": "stay_yes"
+        },
+        {
+          "text": "ไว้ก่อนนะ",
+          "next": "later"
+        }
+      ]
+    },
+    "stay_yes": {
+      "do": {
+        "start_quest": "ren_stay"
+      },
+      "lines": [
+        "ขอบใจ เราจะรออยู่แถวนี้ ...ก็แถวนี้แหละ ไม่ไกล"
+      ]
+    },
+    "stay_remind": {
+      "lines": [
+        "เสบียงหนึ่งอย่างก็พอ เราตัวเบา"
+      ],
+      "next": "hub"
+    },
+    "stay_done": {
+      "lines": [
+        "นั่นใช่ของเราหรือเปล่า ยังอุ่นอยู่เลย"
+      ],
+      "choices": [
+        {
+          "text": "เสบียงสำหรับเดินทาง",
+          "next": "stay_thanks"
+        },
+        {
+          "text": "ขอเก็บไว้ก่อน",
+          "next": "later"
+        }
+      ]
+    },
+    "stay_thanks": {
+      "do": {
+        "complete_quest": "ren_stay",
+        "give_piece": "fan"
+      },
+      "lines": [
+        "...",
+        "กินหมดแล้ว ขอโทษ มันหอมเกินไป",
+        "เสบียงหมดแล้วก็ไปไม่ได้ เดินเขาโดยไม่มีเสบียงมันอันตราย ใคร ๆ ก็รู้",
+        "พัดเล่มนี้เราใช้บังแดดตอนเดินทาง คงไม่ได้ใช้สักพัก เอาไปแขวนบ้านเธอเถอะ ...สักพักที่ว่านี่ ยาวหน่อยนะ"
+      ],
+      "next": "hub_more"
+    },
+    "where": {
+      "do": {
+        "set_flag": "ren_where"
+      },
+      "lines": [
+        "จากเมืองท่าทางใต้ แล้วก็จากเมืองก่อนหน้านั้น ก่อนหน้านั้นจำไม่ได้แล้ว",
+        "เราอยู่ที่ไหนไม่เคยเกินเจ็ดคืน คืนที่แปดคนจะเริ่มถามว่าชอบกินอะไร"
+      ],
+      "next": "hub_more"
+    },
+    "music": {
+      "do": {
+        "set_flag": "ren_music"
+      },
+      "lines": [
+        "คนที่สอนเราตาบอด บอกว่าอย่าเล่นให้คนดู ให้เล่นให้ห้องฟัง",
+        "พอไม่มีห้องเป็นของตัวเอง เราเลยต้องเดินหาไปเรื่อย ๆ"
+      ],
+      "next": "hub_more"
+    },
+    "song": {
+      "do": {
+        "set_flag": "ren_song"
+      },
+      "lines": [
+        "ทุกที่ที่ผ่าน เราเก็บมาหนึ่งท่อน เสียงเรือ เสียงระฆัง เสียงคนปิดร้าน",
+        "ท่อนของที่นี่ยาวที่สุด มีเสียงกี่ เสียงกบ เสียงใครสักคนเรียกกินข้าว มันยังไม่ยอมจบ เราเลยยังตั้งชื่อไม่ได้"
+      ],
+      "next": "hub_more"
+    },
+    "why": {
+      "do": {
+        "set_flag": "ren_why"
+      },
+      "lines": [
+        "คืนที่แปด Haruki ถามว่าเราชอบกินอะไร",
+        "เราตอบว่าปลาย่าง ...แล้วก็ยังอยู่ตรงนี้ ไม่เห็นมีอะไรน่ากลัวเลย"
+      ],
+      "next": "hub_more"
+    },
+    "greet": {
+      "lines": [
+        [
+          {
+            "when": {
+              "festival_open": "spring"
+            },
+            "text": "คืนนี้ลอยกลีบ เราจะเล่นให้เบากว่าเสียงน้ำ"
+          },
+          {
+            "when": {
+              "festival_open": "summer"
+            },
+            "text": "คืนนี้ลอยโคม เพลงนี้ต้องช้า โคมจะได้ไม่รีบ"
+          },
+          {
+            "when": {
+              "festival_open": "autumn"
+            },
+            "text": "คืนนี้พระจันทร์เต็ม เราจะเล่นเพลงที่มีแต่ช่องว่าง"
+          },
+          {
+            "when": {
+              "festival_open": "winter"
+            },
+            "text": "คืนสุดท้ายของปี ปกติเราอยู่บนถนน ปีนี้ไม่ใช่"
+          },
+          {
+            "when": {
+              "festival": "spring"
+            },
+            "text": "อีกเพลงหนึ่งแล้วค่อยกลับ ...เราพูดแบบนี้มาสามเพลงแล้ว"
+          },
+          {
+            "when": {
+              "festival": "summer"
+            },
+            "text": "อีกเพลงหนึ่งแล้วค่อยกลับ ...เราพูดแบบนี้มาสามเพลงแล้ว"
+          },
+          {
+            "when": {
+              "festival": "autumn"
+            },
+            "text": "อีกเพลงหนึ่งแล้วค่อยกลับ ...เราพูดแบบนี้มาสามเพลงแล้ว"
+          },
+          {
+            "when": {
+              "festival": "winter"
+            },
+            "text": "อีกเพลงหนึ่งแล้วค่อยกลับ ...เราพูดแบบนี้มาสามเพลงแล้ว"
+          },
+          {
+            "when": {
+              "weather": [
+                "LIGHT_RAIN"
+              ]
+            },
+            "text": "ฝนดีดหลังคาเก่งกว่าเรา วันนี้ยกให้มันเล่น"
+          },
+          {
+            "when": {
+              "doing": {
+                "ren": "river"
+              }
+            },
+            "text": "นั่งสิ ที่ว่างข้างลำธารไม่เก็บเงิน"
+          },
+          {
+            "when": {
+              "doing": {
+                "ren": "in_sweep"
+              }
+            },
+            "text": "ระวังกองฝุ่นตรงนั้น เราเพิ่งตั้งชื่อให้มัน"
+          },
+          {
+            "when": {
+              "doing": {
+                "ren": "in_stage"
+              }
+            },
+            "text": "เธอมาทันท่อนที่เราเล่นไม่ผิดพอดี"
+          },
+          {
+            "when": {
+              "doing": {
+                "ren": "hall_front"
+              }
+            },
+            "text": "เราฟังศาลาอยู่ มันเงียบแบบมีความหลัง"
+          },
+          {
+            "when": {
+              "doing": {
+                "ren": "front"
+              }
+            },
+            "text": "กำลังดูทางอยู่ ทางยังอยู่ดี"
+          },
+          {
+            "when": {
+              "doing": {
+                "ren": "hearth"
+              }
+            },
+            "text": "เราแค่มาผิงไฟ ชามนี่ติดมือมาเอง"
+          },
+          {
+            "when": {
+              "block": [
+                "NIGHT_EARLY",
+                "NIGHT_LATE"
+              ]
+            },
+            "text": "คนนอนดึกมีเพลงของตัวเอง"
+          },
+          {
+            "text": "สวัสดี ยังไม่ไปหรอก ...หมายถึงเราน่ะ"
+          }
+        ]
+      ],
+      "next": "hub"
+    },
+    "again": {
+      "lines": [
+        [
+          {
+            "when": {
+              "festival_open": "spring"
+            },
+            "text": "คืนนี้ลอยกลีบ เราจะเล่นให้เบากว่าเสียงน้ำ"
+          },
+          {
+            "when": {
+              "festival_open": "summer"
+            },
+            "text": "คืนนี้ลอยโคม เพลงนี้ต้องช้า โคมจะได้ไม่รีบ"
+          },
+          {
+            "when": {
+              "festival_open": "autumn"
+            },
+            "text": "คืนนี้พระจันทร์เต็ม เราจะเล่นเพลงที่มีแต่ช่องว่าง"
+          },
+          {
+            "when": {
+              "festival_open": "winter"
+            },
+            "text": "คืนสุดท้ายของปี ปกติเราอยู่บนถนน ปีนี้ไม่ใช่"
+          },
+          {
+            "when": {
+              "festival": "spring"
+            },
+            "text": "อีกเพลงหนึ่งแล้วค่อยกลับ ...เราพูดแบบนี้มาสามเพลงแล้ว"
+          },
+          {
+            "when": {
+              "festival": "summer"
+            },
+            "text": "อีกเพลงหนึ่งแล้วค่อยกลับ ...เราพูดแบบนี้มาสามเพลงแล้ว"
+          },
+          {
+            "when": {
+              "festival": "autumn"
+            },
+            "text": "อีกเพลงหนึ่งแล้วค่อยกลับ ...เราพูดแบบนี้มาสามเพลงแล้ว"
+          },
+          {
+            "when": {
+              "festival": "winter"
+            },
+            "text": "อีกเพลงหนึ่งแล้วค่อยกลับ ...เราพูดแบบนี้มาสามเพลงแล้ว"
+          },
+          {
+            "text": "กลับมาแล้ว เราก็ยังอยู่ เสมอกัน"
+          }
+        ]
+      ],
+      "next": "hub"
+    },
+    "gift": {
+      "do": {
+        "gift_dish": "ren"
+      },
+      "lines": [
+        [
+          {
+            "when": {
+              "gift_is": "grilled_fish"
+            },
+            "text": "ปลาย่าง ...ใครบอกเธอ เราบอกไปแค่คนเดียวเอง"
+          },
+          {
+            "when": {
+              "gift_is": "stew"
+            },
+            "text": "มีทุกอย่างในหม้อเดียว เหมือนกระเป๋าเราเลย"
+          },
+          {
+            "text": "ให้เราเหรอ ปกติต้องเล่นก่อนสามเพลงถึงจะได้กิน"
+          }
+        ],
+        [
+          {
+            "when": {
+              "gift_quality": 4
+            },
+            "text": "อันนี้ต้องแต่งเพลงให้ เพลงสั้นไม่พอ"
+          },
+          {
+            "when": {
+              "gift_quality": 3
+            },
+            "text": "อร่อย จบลงตรงเสียงที่ควรจบ"
+          },
+          {
+            "text": "อุ่นดี ขอบใจนะ"
+          }
+        ]
+      ],
+      "next": "hub_more"
+    },
+    "together": {
+      "lines": [
+        "ได้ เรายังไม่ได้มีนัดกับถนน"
+      ],
+      "choices": [
+        {
+          "when": {
+            "can_do": "ren_river"
+          },
+          "text": "ไปฟังเพลงริมลำธารกัน",
+          "next": "plan_ren_river"
+        },
+        {
+          "when": {
+            "can_do": "ren_cook"
+          },
+          "text": "ไปทำกับข้าวที่เตาดินกัน",
+          "next": "plan_ren_cook"
+        },
+        {
+          "when": {
+            "can_do": "ren_stage"
+          },
+          "text": "ไปซ้อมที่เวทีในศาลากัน",
+          "next": "plan_ren_stage"
+        },
+        {
+          "when": {
+            "can_do": "ren_visit"
+          },
+          "text": "ไปบ้านฉันไหม",
+          "next": "plan_ren_visit"
+        },
+        {
+          "text": "ไว้ก่อนดีกว่า",
+          "next": "bye"
+        }
+      ]
+    },
+    "plan_ren_river": {
+      "do": {
+        "plan": "ren_river"
+      },
+      "lines": [
+        "ไป เธอฟังน้ำ เราเล่นตามน้ำ"
+      ]
+    },
+    "plan_ren_cook": {
+      "do": {
+        "plan": "ren_cook"
+      },
+      "lines": [
+        "เราทำเป็นอย่างเดียวคือเสียบปลาใส่ไม้ ที่เหลือเธอสอนนะ"
+      ]
+    },
+    "plan_ren_stage": {
+      "do": {
+        "plan": "ren_stage"
+      },
+      "lines": [
+        "ดี เธอตีกลอง เราเล่นนำ หรือกลับกันก็ได้ เราตีไม่เป็นเหมือนกัน"
+      ]
+    },
+    "plan_ren_visit": {
+      "do": {
+        "plan": "ren_visit"
+      },
+      "lines": [
+        "บ้านคนอื่น ...ได้ เราจะนั่งใกล้ประตู"
+      ]
+    },
+    "at_home": {
+      "do": {
+        "set_flag": "seen_room_ren"
+      },
+      "lines": [
+        [
+          {
+            "when": {
+              "comfort": 24
+            },
+            "text": "ห้องนี้เก็บเสียงดี ของเยอะกำลังพอดี"
+          },
+          {
+            "when": {
+              "comfort": 14
+            },
+            "text": "อยู่แล้วอยากถอดรองเท้าทิ้งไว้ตรงนี้เลย"
+          },
+          {
+            "text": "ห้องโล่งแบบนี้เสียงก้องสวย อย่าเพิ่งรีบเติมนะ"
+          }
+        ],
+        "เราไม่ค่อยได้เห็นบ้านคนตอนกลางวัน ส่วนใหญ่เห็นแต่ไฟหน้าต่าง"
+      ],
+      "next": "hub"
+    },
+    "at_home_again": {
+      "lines": [
+        "เราขยับมาไกลจากประตูแล้วนะ สังเกตไหม"
+      ],
+      "next": "hub"
+    },
+    "bye": {
+      "lines": [
+        [
+          {
+            "when": {
+              "block": [
+                "NIGHT_EARLY",
+                "NIGHT_LATE"
+              ]
+            },
+            "text": "เดินตามเสียงกบไปนะ มันรู้ทาง"
+          },
+          {
+            "when": {
+              "quest": {
+                "ren_stay": "done"
+              }
+            },
+            "text": "ไว้เจอกันพรุ่งนี้ ...เออ พรุ่งนี้"
+          },
+          {
+            "text": "ไปก่อนนะ หมายถึงเธอ เรายังไม่ไป"
+          }
+        ]
+      ]
+    },
+    "season_summer": {
+      "do": {
+        "set_flag": "ren_summer"
+      },
+      "lines": [
+        "หน้าร้อนสายตึงเร็ว เล่นไปตั้งไป ใคร ๆ ก็นึกว่าเป็นเพลงใหม่"
+      ],
+      "next": "hub_more"
+    },
+    "season_autumn": {
+      "do": {
+        "set_flag": "ren_autumn"
+      },
+      "lines": [
+        "ใบไม้แดงร่วงไม่ตรงจังหวะสักใบ เราลองตามแล้ว"
+      ],
+      "next": "hub_more"
+    },
+    "season_winter": {
+      "do": {
+        "set_flag": "ren_winter"
+      },
+      "lines": [
+        "ปกติหน้าหิมะเราจะลงใต้ ปีนี้ทางใต้ต้องรอไปก่อน"
+      ],
+      "next": "hub_more"
+    }
+  }
+}

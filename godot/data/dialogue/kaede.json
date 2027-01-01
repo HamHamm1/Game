@@ -185,6 +185,14 @@
         },
         {
           "when": {
+            "flag": "met_ren",
+            "not_flag": "kaede_traveller"
+          },
+          "text": "จดเพลงของ Ren ได้หรือยัง",
+          "next": "traveller"
+        },
+        {
+          "when": {
             "can_gift": "kaede"
           },
           "text": "ทำของกินมาฝาก",
@@ -312,6 +320,14 @@
           },
           "text": "Sota เรียนเป็นยังไงบ้าง",
           "next": "pupil"
+        },
+        {
+          "when": {
+            "flag": "met_ren",
+            "not_flag": "kaede_traveller"
+          },
+          "text": "จดเพลงของ Ren ได้หรือยัง",
+          "next": "traveller"
         },
         {
           "when": {
@@ -951,6 +967,16 @@
       },
       "lines": [
         "หิมะทำให้เสียงหายไปหมดเลยค่ะ เหมือนทั้งหมู่บ้านอยู่ในหน้าว่าง ๆ หน้าหนึ่ง"
+      ],
+      "next": "hub_more"
+    },
+    "traveller": {
+      "do": {
+        "set_flag": "kaede_traveller"
+      },
+      "lines": [
+        "ได้สามหน้าแล้วค่ะ สองหน้าเป็นที่ว่าง เขาบอกว่าตรงนั้นสำคัญที่สุด",
+        "ฉันเขียนชื่อคนแต่งไว้ ส่วนชื่อเพลงเว้นไว้ก่อนค่ะ"
       ],
       "next": "hub_more"
     }

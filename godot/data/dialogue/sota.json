@@ -176,6 +176,14 @@
         },
         {
           "when": {
+            "flag": "met_ren",
+            "not_flag": "sota_traveller"
+          },
+          "text": "Ren สอนเล่นดนตรีไหม",
+          "next": "traveller"
+        },
+        {
+          "when": {
             "can_gift": "sota"
           },
           "text": "ทำของกินมาฝาก",
@@ -294,6 +302,14 @@
           },
           "text": "ไปเรียนกับครู Kaede สนุกไหม",
           "next": "shopfolk"
+        },
+        {
+          "when": {
+            "flag": "met_ren",
+            "not_flag": "sota_traveller"
+          },
+          "text": "Ren สอนเล่นดนตรีไหม",
+          "next": "traveller"
         },
         {
           "when": {
@@ -902,6 +918,16 @@
       "lines": [
         "สนุก! ครูไม่ดุเลย ครูตื่นเต้นกว่าผมอีก",
         "เรียนเสร็จผมไปนับเหรียญให้ลุง Tetsu ด้วย ลุงให้ค่าจ้างเป็นเรื่องเล่าวันละเรื่อง"
+      ],
+      "next": "hub_more"
+    },
+    "traveller": {
+      "do": {
+        "set_flag": "sota_traveller"
+      },
+      "lines": [
+        "สอน! พี่เขาให้ผมฟังความเงียบก่อน สิบนับ ผมทำได้เจ็ด",
+        "ผมตีกลองในศาลาแล้ว มันดังเข้าไปในท้องเลย!"
       ],
       "next": "hub_more"
     }

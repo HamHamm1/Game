@@ -2,7 +2,7 @@ class_name Homes
 extends RefCounted
 ## The houses that can be entered (data/village/homes.json, in the order of the region's
 ## HOUSE_LAYOUT): who lives there, which floor plan (HousePlan) is inside, and how it is furnished. The one
-## marked `mine` is the player's, furnished from Village instead.
+## marked `mine` is the player's, furnished from Village instead; a `shared` one is everybody's.
 
 const FILE := "res://data/village/homes.json"
 ## The house the player is in, "" outdoors.
@@ -40,10 +40,11 @@ static func asleep(id: String) -> String:
 			return who
 	return ""
 
-## Someone who lives there is in and awake: the stove is lit, and after dark the house shows
+## Someone who lives there (or anyone, where it is `shared`) is in and awake: the stove is lit, and after dark the house shows
 ## a light. `cooking`: there is smoke from the roof.
 static func has_fire(id: String) -> bool:
-	return guests(id).any(func(v): return v["id"] in get_one(id).get("who", []))
+	var h := get_one(id)
+	return guests(id).any(func(v): return h.get("shared", false) or v["id"] in h.get("who", []))
 
 static func cooking(id: String) -> bool:
 	return guests(id).any(func(v): return NpcSchedule.load_for(v["id"]).place(StoryState.place_of(v["id"])).get("does", "") == "cook")

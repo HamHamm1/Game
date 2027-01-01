@@ -81,6 +81,8 @@ func record() -> Array:
 		out.append({"title": "เทศกาล", "text": "จัดงานครบ %d ฤดู ทุกครั้งมีคนบอกว่าจะกลับเร็ว แล้วก็ไม่มีใครกลับ" % Seasons.kinds_kept()})
 	if read_count() > 0:
 		out.append({"title": "บ้านหนังสือ", "text": "มีคนมาอ่านหนังสือแล้ว %d เล่ม และคืนที่เดิมทุกเล่ม" % read_count()})
+	if Hall.nights_held() > 0:
+		out.append({"title": "ศาลาใหญ่", "text": "กินข้าวด้วยกันในศาลามาแล้ว %d คืน คืนล่าสุดคือ %s" % [Hall.nights_held(), Hall.past()[0]["title"]]})
 	for p: Dictionary in out:
 		p["text"] = StoryState.fill(p["text"])
 	return out

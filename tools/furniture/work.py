@@ -254,6 +254,26 @@ def held_brush():
     rod((0, 0, .11), (0, 0, -.09), .006, "bamboo", 9); rod((0, 0, -.09), (0, 0, -.105), .007, "dark", 9); rod((0, 0, -.105), (0, 0, -.145), .0065, "black", 9, .0008); tube([(0, 0, .11), (.008, 0, .125), (0, 0, .135), (-.008, 0, .125), (0, 0, .11)], .0015, "red", 4)
 
 
+def held_shamisen():
+    """Across the lap: the skin faces away from the player, the neck goes up over the left hand."""
+    n = len(parts)
+    box((.20, .09, .22), (0, 0, .14), "dark", bevel=.022, seg=3)
+    for y in (-.046, .046): box((.175, .006, .195), (0, y, .14), "white", bevel=.002)
+    box((.028, .024, .74), (0, 0, .60), "red", bevel=.006, grain=2)
+    plate([(-.018, 0, .95), (.018, 0, .95), (.026, .02, 1.05), (.02, .075, 1.12), (-.02, .075, 1.12), (-.026, .02, 1.05)], (0, .022, 0), "dark")
+    for i, z in enumerate((.985, 1.02, 1.055)): s = 1 if i % 2 else -1; rod((-s * .015, .008, z), (s * .085, .008, z), .007, "white", 7, .011)
+    for x in (-.007, 0, .007): rod((x, -.050, .07), (x * .9, -.016, .985), .0011, "cream", 4)
+    box((.035, .010, .008), (0, -.053, .10), "pale", bevel=.002); box((.075, .006, .03), (0, -.048, .20), "rose", bevel=.002)
+    m = Matrix.Scale(.86, 4) @ Matrix.Rotation(math.radians(62), 4, "Y") @ Matrix.Translation((0, 0, -.74))      # the left hand is high on the neck
+    for p in parts[n:]: p.matrix_world = m @ p.matrix_world
+
+
+def held_broom():
+    rod((0, 0, .45), (0, 0, -.62), .011, "bamboo", 9); rod((0, 0, -.58), (0, 0, -.70), .020, "dark", 9, .030)
+    for i in range(26):
+        a = i * 2.4; r = .010 + .018 * (i % 5) / 4; x, y = r * math.cos(a), r * math.sin(a); rod((x, y, -.66), (x * 3.4, y * 1.9, -.96 - i % 3 * .012), .0045, "straw" if i % 3 else "pale", 4, .003)
+
+
 def held_plane():
     box((.075, .27, .045), (0, 0, 0), "mid", bevel=.006); box((.060, .05, .07), (0, .02, .035), "iron", rot=(-30, 0, 0), bevel=.003)
 

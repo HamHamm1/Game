@@ -1,4 +1,4 @@
-# Reshapes and repaints the base into `uncle`, `girl`, `granny`, `boy`, `trader` or `teacher`.
+# Reshapes and repaints the base into `uncle`, `girl`, `granny`, `boy`, `trader`, `teacher` or `wanderer`.
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from base import *; import numpy as np, bmesh
 from PIL import Image; from scipy.ndimage import gaussian_filter; from scipy.sparse import coo_matrix
@@ -95,6 +95,17 @@ if who=='trader':
         q=np.exp(-(((x-ex)/.022)**2+((z-ez)/.012)**2))*front; d[:,2]-=(z-ez)*.18*q
     lp=np.exp(-((z-1.485)/.011)**2-((x-FX)/.032)**2)*front; d[:,0]+=(x-FX)*.14*lp; d[:,2]+=.006*lp*np.clip(np.abs(x-FX)/.026,0,1)**2
     hv=co-C; r=np.linalg.norm(hv,axis=1); lim=np.where(z>1.60,.106,.098); d-=hv/np.maximum(r,1e-4)[:,None]*(np.clip(r-lim,0,None)*hair*.9)[:,None]     # cropped
+if who=='wanderer':
+    up=(1-head)*(1-arm)*sm(z,1.0,1.25); d[:,0]-=x*.035*up; d[:,0]-=np.sign(x)*arm*.008
+    hm=coat*(1-arm)*(1-sm(z,.78,1.0)); d[:,0]+=hm*x*.12; d[:,1]+=hm*y*.14         # the coat flares
+    cx,cy=legs_at(); rad=np.hypot(x-cx,y-cy)+1e-4; calf=(reg[:,5]<.3)*(1-sm(z,.38,.43))*sm(z,.095,.13)      # leg wraps
+    want=np.interp(z,[.08,.14,.22,.34,.43],[.040,.041,.050,.062,.066]); k=calf*(want/rad-1)*(rad>want); d[:,0]+=(x-cx)*k; d[:,1]+=(y-cy)*k
+    nk=g(z,1.405,.026)*(np.abs(x)<.13)*(1-hair); nv=co-np.array([0,.012,0]); nr=np.hypot(nv[:,0],nv[:,1])+1e-4; d[:,0]+=nv[:,0]/nr*.016*nk; d[:,1]+=nv[:,1]/nr*.016*nk      # a cloth round the neck
+    ff=1-hair; jaw=g(z,1.472,.032)*sm(z,1.42,1.45)*ff; d[:,0]-=(x-FX)*.05*jaw
+    nose=g(z,1.518,.016)*g(x-FX,0,.018)*front; d[:,0]-=(x-FX)*.12*nose; d[:,1]-=.003*nose
+    for ex,ez in EY:       # sleepy
+        q=np.exp(-(((x-ex)/.022)**2+((z-ez)/.012)**2))*front; d[:,2]-=(z-ez)*.20*q
+    hv=co-C; r=np.linalg.norm(hv,axis=1); back=hair*sm(y,-.01,.03)*(1-sm(z,1.52,1.58)); d[:,2]-=back*.035; d[:,1]+=back*.010         # long at the neck
 if who=='granny':
     up=(1-head)*sm(z,1.05,1.25); d[:,0]-=x*.10*up
     bell=g(z,.98,.16)*(1-arm); d[:,0]+=x*.13*bell; d[:,1]+=y*.12*bell
@@ -141,6 +152,7 @@ S={'uncle':{0:((.40,.27,.17),.9),1:((.20,.21,.17),1),3:((.20,.25,.33),.8),5:((.3
    'girl':{0:((.60,.30,.31),.8),1:((.25,.20,.24),1),3:((.86,.80,.66),.8),5:((.45,.25,.16),1),4:((.17,.095,.065),.8)},
    'trader':{0:((.40,.15,.11),.85),1:((.21,.20,.19),1),3:((.70,.62,.46),.7),5:((.34,.24,.15),1),4:((.10,.08,.07),.6)},
    'teacher':{0:((.42,.33,.47),.75),1:((.15,.17,.25),1),3:((.66,.52,.24),.8),5:((.26,.17,.14),1),4:((.085,.065,.07),.8)},
+   'wanderer':{0:((.17,.33,.31),.85),1:((.20,.18,.17),1),3:((.62,.30,.14),.8),5:((.40,.30,.18),1),4:((.20,.15,.12),.75)},
    'granny':{0:((.62,.60,.56),.7),1:((.27,.24,.27),1),3:((.62,.46,.22),.8),5:((.34,.24,.17),1),4:((.50,.49,.48),.5)},
    'boy':{0:((.60,.43,.20),.75),1:((.19,.25,.33),.9),3:((.62,.20,.15),.8),5:((.42,.27,.16),1),4:((.13,.085,.065),.9)}}[who]
 eye=(Y<hb[1]-.035)&(Z>1.555)&(Z<1.592)&(np.abs(X)<.055)   # keep the eyes
@@ -197,6 +209,19 @@ if who=='teacher':
     arr=gaussian_filter((((ph<.5)&(fu<.90))&(R==0)).astype(np.float32),.8)[...,None]; O=O*(1-.85*arr)+np.array([.76,.71,.74])*np.clip(lu,.5,1.12)*.85*arr
     th=np.arctan2(Y,np.abs(X)-.09); pl=np.exp(-((((th/(2*np.pi)*14)%1)-.5)/.09)**2)*(R==1)*(Z<.80); O=O*(1-.42*pl[...,None])
     inn=gaussian_filter(((R==0)&(Z>1.395)&(np.abs(X)<.085)&(Y<.0)).astype(np.float32),1)[...,None]; O=O*(1-inn)+np.array([.84,.82,.78])*np.clip(lu,.6,1.1)*inn
+if who=='wanderer':
+    # overlapping waves on the lower coat, thinning out upwards; a gourd-yellow cloth at the neck; bound legs
+    u=np.where(np.abs(Y)>np.abs(X)*.8,X,Y); rw=.036; rh=.018; best=np.zeros((N,N)); inkd=np.zeros((N,N),bool)
+    row=np.floor(Z/rh)
+    for k_ in(0,1):                # the nearer row hides the one above
+        rr_=row-k_; c0=(rr_*rh); cu=(np.round(u/rw-.5*(rr_%2))+.5*(rr_%2))*rw; q=np.hypot(u-cu,(Z-c0)); hit=(q<rw*.56)&~inkd
+        ring=(np.abs(q-rw*.50)<.0022)|(np.abs(q-rw*.33)<.0018)|(np.abs(q-rw*.16)<.0018); best=np.where(hit,ring,best); inkd|=hit
+    fade=np.clip((1.02-Z)/.16,0,1)+np.clip((Z-1.24)/.5,0,0)
+    q=gaussian_filter((best*(R==0)*(np.abs(X)<.21)).astype(np.float32),.7)*np.clip(fade,0,1); O=O*(1-.8*q[...,None])+np.array([.72,.76,.66])*np.clip(lu,.55,1.1)*.8*q[...,None]
+    nc=gaussian_filter((((Z>1.372+.25*np.clip(Y-.02,0,.1)+.30*(np.abs(X-.004)-.05).clip(-.05,.03)*(Y<0)+.004*np.sin(X*130))&(Z<1.440)&(np.abs(X)<.125)&(R!=4))).astype(np.float32),1.2)[...,None]
+    fold=(.95+.05*np.sin(Z*260+X*90+Y*50)+.04*np.sin(X*230-Z*120))[...,None]; O=O*(1-nc)+np.array([.66,.47,.17])*fold*np.clip(lu,.8,1.1)*nc
+    lg=gaussian_filter(((Z<.425)&(Z>.07)&(R==1)).astype(np.float32),1.2)[...,None]; l1=T.mean(-1); l1=np.clip(l1/np.median(l1[R==1]),.7,1.25)[...,None]
+    th=np.arctan2(Y,np.abs(X)-.09); w_=np.abs(((Z/.030+th/(2*np.pi))%1)-.5); O=O*(1-lg)+np.array([.58,.52,.41])*l1*(1-.42*np.exp(-(w_/.07)**2))[...,None]*lg
 if who=='granny':
     for sg in(-1,1):
         line([(FX+sg*.027,1.478),(FX+sg*.031,1.468)],.0013,.25); line([(FX+sg*.040,1.505),(FX+sg*.045,1.492),(FX+sg*.045,1.480)],.0018,.18)
@@ -264,6 +289,29 @@ if who=='teacher':        # round spectacles and a ribbon that holds the hair
         for f in {f for v in new for f in v.link_faces}:
             f.smooth=True
             for l in f.loops: l[uvl].uv=((cx_+12)/N,1-cy_/N)
+    bm.to_mesh(me); bm.free()
+if who=='wanderer':       # a straw hat slung on the back, its cord under the neck cloth
+    import math
+    from mathutils import Matrix,Vector
+    O8=np.asarray(Image.open(f'{who}.png')).copy(); cx_,cy_=free_corner(O8,96); yy,xx=np.mgrid[0:96,0:96]
+    q=(.80+.13*np.sin(yy*1.35)+.06*np.sin(xx*1.1+yy*.25)+.04*rng.standard_normal((96,96)))[...,None]*np.array([.70,.55,.31]); q[88:]=np.array([.30,.20,.12]); O8[cy_-48:cy_+48,cx_-48:cx_+48]=np.clip(q*255,0,255); Image.fromarray(O8).save(f'{who}.png')
+    bm=bmesh.new(); bm.from_mesh(me); uvl=bm.loops.layers.uv[0]; dl=bm.verts.layers.deform.verify(); hi=m.vertex_groups['Spine'].index
+    byy=co2[(np.abs(co2[:,0])<.10)&(np.abs(co2[:,2]-1.26)<.10),1].max(); print('back',byy); SEG=40
+    M=Matrix.Translation(Vector((0,byy-.004,1.235))*100)@Matrix.Rotation(math.radians(-90-7),4,'X')@Matrix.Scale(100,4)
+    def ring(r,h): 
+        q=[bm.verts.new(M@Vector((r*math.cos(i*2*math.pi/SEG),r*math.sin(i*2*math.pi/SEG),h))) for i in range(SEG)]
+        for v in q: v[dl][hi]=1
+        return q
+    prof=[(.006,.088),(.05,.074),(.10,.050),(.15,.025),(.198,.002),(.202,-.002),(.196,-.004),(.10,.040),(.006,.076)]; rs=[ring(*p) for p in prof]
+    for a0 in range(len(rs)-1):
+        for i in range(SEG):
+            f=bm.faces.new((rs[a0][i],rs[a0][(i+1)%SEG],rs[a0+1][(i+1)%SEG],rs[a0+1][i])); f.smooth=True
+            for l,(rr,ii) in zip(f.loops,((a0,i),(a0,i+1),(a0+1,i+1),(a0+1,i))):
+                t_=abs(ii/SEG*8%2-1); l[uvl].uv=((cx_-44+88*t_)/N,1-(cy_+(43 if a0==4 else -44+80*prof[rr][0]/.202))/N)
+    for q in(rs[0],rs[-1]):
+        f=bm.faces.new(q if q is rs[-1] else list(reversed(q)))
+        for l in f.loops: l[uvl].uv=(cx_/N,1-(cy_+42)/N)
+    bmesh.ops.recalc_face_normals(bm,faces=list({f for q in rs for v in q for f in v.link_faces}))
     bm.to_mesh(me); bm.free()
 if who=='granny':         # a bun at the nape, in the colour of her own hair
     q=(R==4)&(Z>1.50)&(Z<1.56)&(Y>.02)

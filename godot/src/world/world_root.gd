@@ -80,6 +80,11 @@ func _ready() -> void:
 	library.name = "LibraryPanel"
 	add_child(library)
 
+	var hall := HallPanel.new()
+	hall.name = "HallPanel"
+	hall.player = player
+	add_child(hall)
+
 	var builder := Builder.new()
 	builder.name = "Builder"
 	builder.player = player

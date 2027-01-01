@@ -120,7 +120,7 @@ func _eat() -> void:
 # --- tasks and goals ---------------------------------------------------------
 
 func _goals() -> void:
-	for t: Dictionary in Seasons.as_tasks() + StoryState.active_quests():
+	for t: Dictionary in Seasons.as_tasks() + Hall.as_tasks() + StoryState.active_quests():
 		var c := UiKit.card(_list, UiKit.FOLD_LIT)
 		UiKit.heading(c, String(t["title"]), UiKit.HEAD, UiKit.PINK)
 		for n: Dictionary in t["needs"]:

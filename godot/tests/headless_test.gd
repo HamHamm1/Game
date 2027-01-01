@@ -19,7 +19,7 @@ class DummySavable:
 		value = int(d.get("value", 0))
 
 ## The story far enough for everybody to live in the village.
-const EVERYBODY_CAME := {"haruki_supper": "done", "gen_bridge": "done", "fumi_pickle": "done", "tetsu_shop": "done"}
+const EVERYBODY_CAME := {"haruki_supper": "done", "gen_bridge": "done", "fumi_pickle": "done", "tetsu_shop": "done", "kaede_ink": "done"}
 
 func _ready() -> void:
 	_run()
@@ -82,6 +82,7 @@ func _run() -> void:
 	_test_home()
 	_test_home_life()
 	_test_growth()
+	_test_hall()
 	_test_shop_and_library()
 
 ## Every conversation file: nodes exist, conditions/effects are known, and every
@@ -839,7 +840,7 @@ func _test_home() -> void:
 	StoryState.set_doing("haruki", "visit", "x")
 	inside._update()
 	var guest: NpcPrototype = inside.people.bodies.get("haruki")
-	_check(guest != null and Villagers.body("haruki") != guest and guest.dialogue_id == "haruki" and not guest.is_away(), "someone sits in the room")
+	_check(guest != null and Villagers.body("haruki") == guest and guest not in get_tree().get_nodes_in_group(Villagers.GROUP) and guest.dialogue_id == "haruki" and not guest.is_away(), "someone sits in the room")
 	DialogueManager.start("haruki", guest)
 	_check(StoryState.has_flag("seen_room_haruki"), "and has something to say about it")
 	DialogueManager.end()
@@ -895,7 +896,7 @@ func _test_home_life() -> void:
 				var to := NpcSchedule.point(p["spot"])
 				var w := people.way(door, to)
 				_check(w.size() >= 2 and w[maxi(w.size() - 2, 0)].distance_to(to) < 0.9 and plan.is_free(to, 0.15), "%s can get to %s (%.1f m short)" % [v["id"], id, w[maxi(w.size() - 2, 0)].distance_to(to)])
-				_check(NpcLife.DOES.has(p["does"]) and bool(p["indoors"]) and h["who"].any(func(w): return NpcSchedule.load_for(w).place("home")["at"] == p["at"]), "%s: %s is behind the door of that house" % [v["id"], id])
+				_check(NpcLife.DOES.has(p["does"]) and bool(p["indoors"]) and (h.get("shared", false) or h["who"].any(func(w): return NpcSchedule.load_for(w).place("home")["at"] == p["at"])), "%s: %s is behind the door of that house" % [v["id"], id])
 				var held := String(NpcLife.DOES[p["does"]]["held"])
 				_check(held == "" or ResourceLoader.exists("res://assets/meshes/home/held_%s.glb" % held), "%s has something in hand" % id)
 		people.free()
@@ -928,7 +929,7 @@ func _test_seasons() -> void:
 	TimeManager.day_index = 40
 	Seasons._on_day(40)
 	_check(Seasons.id() == "spring" and Seasons.day_of() == 0 and Seasons.festival_in() == -1 and not Seasons.is_festival(), "the blossom waits for the story")
-	StoryState.load_save_data({"flags": ["story_done", "met_haruki", "met_gen", "met_mio", "met_fumi", "met_sota", "met_tetsu", "met_kaede"], "quests": EVERYBODY_CAME, "affinity": {"haruki": 5, "gen": 3, "mio": 3}})
+	StoryState.load_save_data({"flags": ["story_done", "met_haruki", "met_gen", "met_mio", "met_fumi", "met_sota", "met_tetsu", "met_kaede", "met_ren"], "quests": EVERYBODY_CAME, "affinity": {"haruki": 5, "gen": 3, "mio": 3}})
 	Seasons._on_day(40)
 	var order: Array = range(40, 63).map(func(d): return Seasons.season(d)["id"])
 	_check(order[1] == "spring" and order[2] == "summer" and order[7] == "autumn" and order[12] == "winter" and order[17] == "spring" and order[22] == "summer", "summer comes two days later, five days each %s" % [order])
@@ -1055,7 +1056,7 @@ func _test_villagers() -> void:
 			_check((NpcSchedule.load_for(id).place_id(700, false) == "away") == (state != "done")
 				and (NpcSchedule.load_for(id).place_id(700, true) == "away") == (state != "done"), "bridge %s: %s %s" % [state, id, "here" if state == "done" else "not yet"])
 	# Tetsu follows the smell of Fumi's jar; Kaede comes when the shop sends word.
-	for a: Array in [["tetsu", "fumi_pickle"], ["kaede", "tetsu_shop"]]:
+	for a: Array in [["tetsu", "fumi_pickle"], ["kaede", "tetsu_shop"], ["ren", "kaede_ink"]]:
 		for state: String in ["none", "active", "done"]:
 			StoryState.load_save_data({"quests": EVERYBODY_CAME.merged({a[1]: state}, true)})
 			for rain: bool in [false, true]:
@@ -1102,7 +1103,7 @@ func _test_villagers() -> void:
 		var liked := StoryState.affinity(v["id"]) - had
 		_check(liked >= 2, "%s likes their favourite (+%d)" % [v["id"], liked])
 	# The village meal: three dishes, everybody at the hearth, everybody speaks.
-	StoryState.load_save_data({"quests": {"haruki_supper": "done", "river_dinner": "done", "mio_basket": "done", "mio_taste": "done", "gen_bridge": "done", "fumi_pickle": "done", "tetsu_shop": "done", "village_meal": "active"}, "flags": ["met_haruki", "met_gen", "met_mio", "met_fumi", "met_sota", "met_tetsu", "met_kaede", "meal_asked"], "affinity": {"haruki": 5, "gen": 3, "mio": 6}})
+	StoryState.load_save_data({"quests": {"haruki_supper": "done", "river_dinner": "done", "mio_basket": "done", "mio_taste": "done", "gen_bridge": "done", "fumi_pickle": "done", "tetsu_shop": "done", "kaede_ink": "done", "village_meal": "active"}, "flags": ["met_haruki", "met_gen", "met_mio", "met_fumi", "met_sota", "met_tetsu", "met_kaede", "met_ren", "meal_asked"], "affinity": {"haruki": 5, "gen": 3, "mio": 6}})
 	var gather := Villagers.all().all(func(v): return NpcSchedule.load_for(v["id"]).place_id(1100, false) == "hearth")
 	_check(gather, "everybody comes to the hearth")
 	TimeManager.minutes_into_day = 1100
@@ -1118,7 +1119,7 @@ func _test_villagers() -> void:
 	DialogueManager.start("mio", Villagers.body("mio"))
 	_check(_pick_choice("meal_eat"), "the dishes go in the middle")
 	var spoke := {}
-	for i in 12:
+	for i in 16:
 		if not DialogueManager.is_open() or not DialogueManager.choices.is_empty() and DialogueManager.choices[0]["next"] == "meal_seat":
 			break
 		spoke[DialogueManager.speaker] = true
@@ -1183,6 +1184,143 @@ func _test_villagers() -> void:
 	player.free()
 	for sys: Object in keep:
 		sys.load_save_data(keep[sys])
+
+func _test_hall() -> void:
+	print("[hall]")
+	var keep := {}
+	for sys: Object in [StoryState, Goals, Meals, Library, Hall, Seasons]:
+		keep[sys] = sys.get_save_data()
+		sys.load_save_data({})
+	var minute := TimeManager.minutes_into_day
+	var day_was := TimeManager.day_index
+	var player := Player.new()
+	add_child(player)
+	StoryState.inventory = player.inventory
+	TimeManager.day_index = 4
+	TimeManager.minutes_into_day = 700
+	_check(Hall.why_not() != "" and Hall.state() == "" and not Hall.call_everyone() and Hall.as_tasks().is_empty(), "no meal in a closed hall")
+	var flags := ["story_done", "hall_open"]
+	for v: Dictionary in Villagers.all():
+		flags.append("met_" + String(v["id"]))
+	var story := {"flags": flags, "quests": EVERYBODY_CAME.merged({"ren_strings": "done", "ren_hall": "done"})}
+	StoryState.load_save_data(story)
+	for day in 30:   # a day that is no festival
+		TimeManager.day_index = 4 + day
+		if Hall.why_not() == "":
+			break
+	var day := TimeManager.day_index
+	_check(Hall.state() == "can_call", "an open hall can be called for")
+	StoryState.load_save_data({"flags": flags, "quests": EVERYBODY_CAME.merged({"village_meal": "active"})})
+	_check(Hall.why_not() != "", "not on top of another meal")
+	StoryState.load_save_data(story)
+	# The data.
+	var bad: Array[String] = []
+	for s: Dictionary in Seasons.all():
+		_check(Hall.data()["nights"].any(func(n): return s["id"] in n.get("season", [])), "%s has an evening of its own" % s["id"])
+	for v: Dictionary in Villagers.all():
+		if not Hall.data()["cheers"].has(v["id"]):
+			bad.append(v["id"])
+	var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogue/hall.json"))
+	for t: Dictionary in Hall.data()["talks"]:
+		if not file["nodes"].has(t["id"]) or not file["entries"].any(func(e): return e["node"] == t["id"]):
+			bad.append(t["id"])
+	_check(bad.is_empty(), "a cheer from everybody and a story for every evening %s" % [bad])
+	# Too late today: tomorrow.
+	TimeManager.minutes_into_day = Hall.TODAY_UNTIL
+	_check(Hall.next_night() == day + 1, "an evening called for late is tomorrow's")
+	TimeManager.minutes_into_day = 700
+	_check(Hall.call_everyone() and Hall.state() == "soon" and not Hall.call_everyone(), "called once")
+	_check(Hall.as_tasks().size() == 1 and not Hall.as_tasks()[0]["ready"], "and it is a task")
+	_check(Hall.wish().is_empty() or Cooking.is_known(Hall.wish()["dish"]), "nobody wishes for a dish the player cannot make")
+	TimeManager.minutes_into_day = 1100
+	var spots := {}
+	for v: Dictionary in Villagers.all():
+		var s := NpcSchedule.load_for(v["id"])
+		_check(s.place_id(1100, false) == Hall.PLACE and s.place_id(1100, true) == Hall.PLACE, "%s comes, rain or not" % v["id"])
+		spots[s.place(Hall.PLACE)["spot"]] = true
+		StoryState.set_doing(v["id"], "hearth", "x")
+	_check(spots.size() == Villagers.all().size(), "a cushion each")
+	# Dishes on the table.
+	player.inventory.add_item(&"grilled_fish", 2, 3)
+	player.inventory.add_item(&"stew", 1, 2)
+	var fish: ItemInstance = player.inventory.slots().filter(func(i): return i.definition_id == &"grilled_fish")[0]
+	var stew: ItemInstance = player.inventory.slots().filter(func(i): return i.definition_id == &"stew")[0]
+	_check(Hall.not_yet([fish]) != "" and Hall.not_yet([fish, stew]) != "" and not Hall.begin([fish, stew], player.inventory), "it waits for the dishes and the people")
+	TimeManager.minutes_into_day = Hall.WAIT
+	_check(Hall.not_yet([fish, stew]) == "", "but not for ever")
+	TimeManager.minutes_into_day = 1100
+	for v: Dictionary in Villagers.all():
+		StoryState.set_doing(v["id"], Hall.PLACE, "x")
+	var panel := HallPanel.new()
+	panel.player = player
+	add_child(panel)
+	GameInput._unlock_at_ms = 0
+	var table := HouseSpot.new("table")
+	_check(table.can_interact(player) and table.get_interaction_verb(player) != "", "the long table can be laid")
+	table.interact(player)
+	panel._process(0.0)
+	_check(panel.visible and panel._list.get_child_count() > 1, "its page opens")
+	panel._lay(fish)
+	panel._lay(fish)
+	panel._lay(stew)
+	_check(panel._tray.size() == 3, "a dish at a time")
+	panel._lay(fish)
+	_check(panel._tray == [stew], "and back off again")
+	panel._lay(fish)
+	var ren := StoryState.affinity("ren")
+	var mio := StoryState.affinity("mio")
+	panel._begin()
+	_check(not panel.visible and player.inventory.total_of(&"stew") == 0 and player.inventory.total_of(&"grilled_fish") == 1, "what was laid is eaten")
+	_check(StoryState.affinity("ren") == ren + 2 and StoryState.affinity("mio") == mio + 1, "closer, and more so with a favourite")
+	_check(Hall.nights_held() == 1 and StoryState.has_flag("hall_first") and Hall.past().size() == 1 and Hall.state() == "eaten", "the evening is remembered")
+	_check(Meals.minutes_left() > 0, "and the player has eaten too")
+	_check(NpcSchedule.load_for("ren").place_id(1100, false) == "in_stage" and NpcSchedule.load_for("gen").place_id(1100, false) == Hall.PLACE, "then Ren plays, and the others stay")
+	# The story of the evening, with everybody in it.
+	var spoke := {}
+	_check(DialogueManager.is_open() and Hall.talk() == "first", "a story goes round")
+	for i in 30:
+		spoke[DialogueManager.speaker] = true
+		if not DialogueManager.choices.is_empty():
+			break
+		DialogueManager.advance()
+	_check(spoke.size() == Villagers.all().size(), "everybody is in the first one %s" % [spoke.keys()])
+	_check(_pick_choice("first_0"), "and the player answers")
+	_talk_on()
+	DialogueManager.end()
+	Hall.beat()
+	# The next one.
+	TimeManager.minutes_into_day = 700
+	TimeManager.day_index = day + 1
+	_check(Hall.state() == ("can_call" if Hall.why_not() == "" else ""), "the day after")
+	TimeManager.minutes_into_day = 300
+	_check(Hall.next_night() - day < Hall.GAP and Hall.why_not() != "", "not two evenings running")
+	var saved := Hall.get_save_data()
+	Hall.load_save_data({})
+	_check(Hall.past().is_empty(), "a new game has no evenings")
+	Hall.load_save_data(JSON.parse_string(JSON.stringify(saved)))
+	_check(Hall.past().size() == 1 and Hall._eaten == day and Hall._next_talk() != "first", "evenings survive saving, and the first is told once")
+	for t: Dictionary in Hall.data()["talks"]:   # all of them in turn, before any comes again
+		Hall._told[Hall._next_talk()] = 100
+	_check(Hall._told.size() >= 7, "no story twice while there are others (%d)" % Hall._told.size())
+	panel.show_tab(1)
+	_check(panel._list.get_child_count() > 0, "the page of past evenings")
+	# An evening nobody cooked for costs nothing.
+	Hall._night = day + 1
+	TimeManager.minutes_into_day = Hall.TO
+	var was := StoryState.affinity("gen")
+	Hall._on_minute(day + 1, Hall.TO)
+	_check(Hall.state() == "" and StoryState.affinity("gen") == was, "a missed evening does no harm")
+	for plan_name: String in ["hall"]:
+		for what: String in HouseSpot.IN[plan_name]:
+			_check(Homes.get_one("hall")["things"].any(func(t): return t[0] == what), "the hall has its %s" % what)
+	table.free()
+	panel.queue_free()
+	player.queue_free()
+	StoryState.inventory = null
+	for sys: Object in keep:
+		sys.load_save_data(keep[sys])
+	TimeManager.day_index = day_was
+	TimeManager.minutes_into_day = minute
 
 func _test_shop_and_library() -> void:
 	print("[shop and library]")
@@ -1273,8 +1411,8 @@ func _test_shop_and_library() -> void:
 	add_child(shop)
 	var library := LibraryPanel.new()
 	add_child(library)
-	for plan_name: String in HouseSpot.IN:
-		var who: String = HouseSpot.IN[plan_name][1]
+	for plan_name: String in ["storehouse", "library"]:
+		var who: String = HouseSpot.IN[plan_name].values()[0]
 		var spot := HouseSpot.new(who)
 		StoryState.load_save_data({})
 		_check(not spot.can_interact(player), "%s: nothing before they have met" % who)
@@ -1518,7 +1656,7 @@ func _test_cooking() -> void:
 
 ## Tap through text until a choice or the end.
 func _talk_on() -> void:
-	for i in 12:
+	for i in 16:
 		if not DialogueManager.is_open() or not DialogueManager.choices.is_empty():
 			return
 		DialogueManager.advance()

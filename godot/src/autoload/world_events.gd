@@ -52,6 +52,8 @@ signal trade_requested()
 ## Tetsu's counter, the shelves of the book house (shown once any talk is over).
 signal shop_requested()
 signal library_requested()
+## The long table in the big hall.
+signal hall_requested()
 ## A placed sign wants words.
 signal sign_requested(uid: String)
 ## A placed piece appeared, moved or went ("" = all of them, after loading).

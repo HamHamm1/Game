@@ -1,0 +1,24 @@
+{
+  "id": "ren_hall",
+  "title": "เปิดศาลาใหญ่",
+  "giver": "ren",
+  "needs": [
+    {
+      "item": "firewood",
+      "qty": 4,
+      "label": "ฟืน",
+      "where": "ชั้นฟืน"
+    },
+    {
+      "dish": true,
+      "qty": 2,
+      "label": "อาหารที่ทำเอง",
+      "where": "ทำที่เตาดิน"
+    }
+  ],
+  "return_text": "เอาไปให้ Ren แล้วกวาดศาลาด้วยกัน",
+  "reward": [],
+  "affinity": {
+    "ren": 2
+  }
+}

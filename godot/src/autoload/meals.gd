@@ -24,16 +24,23 @@ func eat(inst: ItemInstance, inv: PlayerInventory) -> bool:
 	var dish := String(inst.definition_id)
 	if inst.quality <= 0 or inst not in inv.slots() or effect_of(dish).is_empty():
 		return false
+	var quality := inst.quality
+	inv.take_one(inst)
+	share(dish, quality)
+	return true
+
+## Eat from a dish that was not taken from the bag here (a shared table).
+func share(dish: String, quality: int) -> void:
+	if effect_of(dish).is_empty():
+		return
 	_dish = dish
-	_until = _now() + minutes_for(dish, inst.quality)
+	_until = _now() + minutes_for(dish, quality)
 	if effect_of(dish)["kind"] == "surprise":   # a stew does what some other dish does
 		_dish = Cooking.recipes().filter(func(r): return r["id"] != dish).pick_random()["id"]
-	inv.take_one(inst)
 	Goals.count("eaten")
 	WorldEvents.notice_posted.emit("กิน%s: %s" % [ItemRegistry.label_of(StringName(dish)), effect_of(_dish)["text"]])
 	WorldEvents.story_changed.emit()
 	AutosaveManager.request_autosave("meal", true)
-	return true
 
 ## Tea on top of a meal.
 func extend(minutes: int) -> void:

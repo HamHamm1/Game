@@ -10,10 +10,10 @@ const QUESTS_DIR := "res://data/quests"
 const CONDITIONS: Array[String] = ["quest", "quest_ready", "daily_is", "flag", "not_flag",
 	"affinity", "affinity_below", "talked_today", "block", "not_block", "weather",
 	"can_gift", "not_can_gift", "gift_is", "gift_quality", "doing", "minute_between", "placed", "trip", "can_do",
-	"season", "festival", "festival_open", "festival_ready", "comfort", "can_learn"]
+	"season", "festival", "festival_open", "festival_ready", "comfort", "can_learn", "hall", "hall_talk"]
 const EFFECTS: Array[String] = ["set_flag", "start_quest", "complete_quest", "rest_until", "linger_until", "gift_dish",
 	"trip", "give_piece", "move_to", "koi_rises", "ending", "plan", "celebrate", "sleep_home",
-	"open_shop", "open_books", "teach"]
+	"open_shop", "open_books", "teach", "call_hall"]
 ## What {word} stands for in any text until the player gives it a name.
 const UNNAMED := {"koi": "ปลาคาร์ป"}
 const NAME_LIMIT := 14
@@ -336,6 +336,8 @@ func matches(when: Dictionary) -> bool:
 					ok = ok and trip(npc) == String(v[npc])
 			"can_do": ok = Together.can(String(v))
 			"placed": ok = Village.count_placed() >= int(v)
+			"hall": ok = Hall.state() == String(v)
+			"hall_talk": ok = Hall.talk() == String(v)
 			"can_learn": ok = Library.can_learn() == bool(v)
 			"comfort": ok = Village.comfort() >= int(v)
 			"flag": ok = has_flag(String(v))
@@ -371,6 +373,7 @@ func apply(effects: Dictionary) -> bool:
 			"plan": ok = Together.begin(v) and ok
 			"open_shop": WorldEvents.shop_requested.emit()
 			"open_books": WorldEvents.library_requested.emit()
+			"call_hall": ok = Hall.call_everyone() and ok
 			"teach": ok = Library.teach(v) and ok
 			"koi_rises": WorldEvents.koi_rose.emit()
 			"celebrate": ok = Seasons.celebrate(v) and ok

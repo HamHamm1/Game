@@ -1,0 +1,117 @@
+[
+  {
+    "id": "ren_river",
+    "when": {
+      "flag": "met_ren",
+      "affinity": {
+        "ren": 1
+      },
+      "weather": [
+        "CLEAR",
+        "OVERCAST",
+        "MIST"
+      ],
+      "minute_between": [
+        400,
+        1080
+      ]
+    },
+    "text": "ไปนั่งฟังเพลงริมลำธารด้วยกันตอนนี้",
+    "button": "ไปฟังเพลงริมลำธารกัน",
+    "node": "plan_ren_river",
+    "plan": {
+      "place": "river",
+      "where": "ริมลำธาร",
+      "minutes": 110,
+      "goal": "near",
+      "need": 25,
+      "title": "ฟังเพลงกับ Ren",
+      "goal_text": "อยู่ด้วยกัน (นาที)",
+      "done": "Ren: ท่อนเมื่อกี้มีเธออยู่ด้วยนะ ฟังออกไหม"
+    }
+  },
+  {
+    "id": "ren_cook",
+    "when": {
+      "flag": "met_ren",
+      "affinity": {
+        "ren": 1
+      },
+      "weather": [
+        "CLEAR",
+        "OVERCAST",
+        "MIST"
+      ],
+      "minute_between": [
+        400,
+        1130
+      ]
+    },
+    "text": "ไปทำกับข้าวที่เตาดินด้วยกันตอนนี้",
+    "button": "ไปทำกับข้าวที่เตาดินกัน",
+    "node": "plan_ren_cook",
+    "plan": {
+      "place": "hearth",
+      "where": "เตาดิน",
+      "minutes": 150,
+      "goal": "cook",
+      "need": 1,
+      "title": "ทำกับข้าวกับ Ren",
+      "goal_text": "ทำอาหารด้วยกัน",
+      "done": "Ren: กินของที่ตัวเองช่วยทำ รสมันช้าลงนะ"
+    }
+  },
+  {
+    "id": "ren_stage",
+    "when": {
+      "flag": "hall_open",
+      "affinity": {
+        "ren": 2
+      },
+      "minute_between": [
+        400,
+        1150
+      ]
+    },
+    "text": "ไปซ้อมดนตรีที่เวทีในศาลาใหญ่ด้วยกันตอนนี้",
+    "button": "ไปซ้อมที่เวทีในศาลากัน",
+    "node": "plan_ren_stage",
+    "plan": {
+      "place": "in_stage",
+      "where": "เวทีในศาลาใหญ่",
+      "minutes": 110,
+      "goal": "near",
+      "need": 20,
+      "title": "ซ้อมกับ Ren ที่ศาลา",
+      "goal_text": "อยู่ด้วยกันในศาลา (นาที)",
+      "done": "Ren: เธอตีผิดตรงที่เราดีดผิดพอดี เท่ากับไม่มีใครผิด"
+    }
+  },
+  {
+    "id": "ren_visit",
+    "when": {
+      "flag": "met_ren",
+      "affinity": {
+        "ren": 2
+      },
+      "comfort": 8,
+      "minute_between": [
+        400,
+        1200
+      ]
+    },
+    "text": "ชวนไปนั่งเล่นที่บ้านของคนที่คุยด้วยตอนนี้",
+    "button": "ไปบ้านฉันไหม",
+    "node": "plan_ren_visit",
+    "plan": {
+      "place": "visit",
+      "where": "บ้านของฉันทางตะวันออก",
+      "minutes": 110,
+      "goal": "near",
+      "need": 20,
+      "title": "รับ Ren ที่บ้าน",
+      "goal_text": "อยู่ด้วยกันในบ้าน (นาที)",
+      "done": "Ren: เรานั่งจนลืมไปเลยว่านั่งใกล้ประตู"
+    }
+  }
+]

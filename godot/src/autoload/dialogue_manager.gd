@@ -160,7 +160,8 @@ func _turn_to(who: NpcPrototype) -> void:
 	var player := get_tree().get_first_node_in_group(&"player") as Player
 	if who != null and player != null and player.camera_rig != null and player.is_inside_tree():
 		player.camera_rig.frame_above_panel(who.head_point())
-		who.look_at_player(player.global_position)
+		if not who.is_seated():   # seated, the head is enough
+			who.look_at_player(player.global_position)
 
 ## The first variant that fits, of a line given as text or a list of variants.
 func pick(line: Variant) -> String:

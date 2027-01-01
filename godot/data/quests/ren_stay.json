@@ -1,0 +1,18 @@
+{
+  "id": "ren_stay",
+  "title": "เสบียงของคนที่จะไป",
+  "giver": "ren",
+  "needs": [
+    {
+      "dish": true,
+      "qty": 1,
+      "label": "อาหารที่ทำเอง",
+      "where": "ทำที่เตาดิน"
+    }
+  ],
+  "return_text": "เอาไปให้ Ren",
+  "reward": [],
+  "affinity": {
+    "ren": 3
+  }
+}
