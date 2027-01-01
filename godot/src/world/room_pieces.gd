@@ -1,14 +1,12 @@
 class_name RoomPieces
 extends PlacedPieces
-## The same as PlacedPieces, inside a house: a flat floor and four walls. Small things
+## The same as PlacedPieces, inside a house: a flat floor and the walls of its plan. Small things
 ## stand on whatever has a `top`, pictures hang on the walls, mats lie under everything.
 ## The player's own room shows what Village holds; the others show a fixed list.
 
 const GAP := 0.04     # furniture may touch
-const WALL := 0.075   # clear of the posts and rails
 
-var size := Vector2(5.4, 6.2)
-var window: float = 1.6
+var plan := HousePlan.of("home")
 var mine: bool = false
 var things: Array = []        # [piece, x, z, yaw degrees] of a house that is not the player's
 
@@ -86,12 +84,10 @@ func look_height(at: Vector2, p: Dictionary) -> float:
 	return _surface(at) if bool(p.get("small", false)) else 0.0
 
 func clamp_look(at: Vector2) -> Vector2:
-	var h := size * 0.5
-	return at.clamp(-h, h)
+	return at.clamp(-plan.size * 0.5, plan.size * 0.5)
 
 ## Against the nearest wall for what hangs; kept inside the walls for what stands.
 func settle(p: Dictionary, at: Vector2, yaw: float, s: float) -> Array:
-	var h := size * 0.5
 	if bool(p.get("small", false)):   # aimed at a table: onto it, clear of the edge
 		for e: Dictionary in entries().values():
 			if Village.piece(e["id"]).has("top") and inside(_area(e), at):
@@ -100,17 +96,22 @@ func settle(p: Dictionary, at: Vector2, yaw: float, s: float) -> Array:
 				spare = spare.max(Vector2.ZERO)
 				at = (a["to"] as Transform2D).affine_inverse() * ((a["to"] as Transform2D) * at).clamp(-spare, spare)
 				return [at, yaw]
+	var i := plan.room_at(at)
 	if not p.has("wall"):
 		var r := _reach(p, yaw, s)
-		var room := Rect2(-h + r, Vector2(size.x, size.y - Homes.DOMA) - r * 2.0).grow(-WALL)
-		return [at.clamp(room.position, room.end), yaw]
-	var half := PropKit.footprint(path_of(p), scale_of(p, s)).x * 0.5 + 0.12
-	var gaps := [at.y + h.y, at.x + h.x, h.x - at.x]
-	var w := gaps.find(gaps.min())
-	if w == 0:
-		return [Vector2(clampf(at.x, -h.x + half, h.x - half), -h.y + WALL), 0.0]
-	return [Vector2((-h.x + WALL) if w == 1 else (h.x - WALL), clampf(at.y, -h.y + half, h.y - half - Homes.DOMA)),
-		PI * 0.5 if w == 1 else -PI * 0.5]
+		var room: Rect2 = plan.rooms[i]["inner"]
+		return [at.clamp(room.position + r, room.end - r), yaw]
+	var best := {}
+	var best_d := INF
+	for f in plan.faces:
+		var d := absf(at[1 - f["axis"]] - f["at"])
+		if f["room"] == i and d < best_d:
+			best = f
+			best_d = d
+	var fp := PropKit.footprint(path_of(p), scale_of(p, s)) * 0.5
+	var along := clampf(at[best["axis"]], best["from"] + fp.x + 0.12, best["to"] - fp.x - 0.12)
+	var off: float = best["at"] + best["out"] * maxf(HousePlan.CLEAR, fp.y + 0.01)
+	return [Vector2(along, off) if best["axis"] == 0 else Vector2(off, along), best["yaw"]]
 
 ## Half the width and depth of a turned piece, along the walls.
 func _reach(p: Dictionary, yaw: float, s: float) -> Vector2:
@@ -122,11 +123,19 @@ func reason(p: Dictionary, x: float, z: float, yaw: float, s: float, skip: Strin
 	if (settle(p, at, yaw, s)[0] as Vector2).distance_to(at) > 0.02:
 		return "ตรงนี้วางไม่ได้"
 	var mine_ := area(p, x, z, yaw, s, -GAP)
-	if p.has("wall") and absf(x) > size.x * 0.5 - 0.2:
-		var f := PropKit.footprint(path_of(p), scale_of(p, s)).x * 0.5
-		if absf(z + Homes.DOMA * 0.5) < window * 0.5 + f:
-			return "ติดหน้าต่าง"
-	if bool(p.get("flat", false)):
+	var flat := bool(p.get("flat", false))
+	if p.has("wall"):
+		var half := PropKit.footprint(path_of(p), scale_of(p, s)).x * 0.5
+		for f in plan.faces:
+			if f["room"] == plan.room_at(at) and is_equal_approx(f["yaw"], yaw) \
+					and f["cuts"].any(func(c): return at[f["axis"]] + half > c[0] and at[f["axis"]] - half < c[1]):
+				return "ติดหน้าต่างหรือประตู"
+	elif not flat:
+		if plan.ways.any(func(w): return _overlap(mine_, _of_rect(w))):
+			return "ขวางทางเดิน"
+		if plan.solids.any(func(w): return _overlap(mine_, _of_rect(w))):
+			return "ติดเสา"
+	if flat:
 		return ""
 	var small := bool(p.get("small", false))
 	for uid: String in entries():
@@ -148,6 +157,9 @@ func reason(p: Dictionary, x: float, z: float, yaw: float, s: float, skip: Strin
 
 func blocks_way(_p: Dictionary, _x: float, _z: float, _yaw: float, _s: float, _skip: String = "") -> bool:
 	return false
+
+static func _of_rect(r: Rect2) -> Dictionary:
+	return {"to": Transform2D(0.0, r.get_center()).affine_inverse(), "half": r.size * 0.5}
 
 static func _corners(a: Dictionary) -> Array[Vector2]:
 	var back := (a["to"] as Transform2D).affine_inverse()

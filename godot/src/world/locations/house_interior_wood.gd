@@ -1,17 +1,13 @@
 class_name HouseInterior
 extends Node3D
-## The inside of a house: which one is Homes.here. The room model, simple walls to bump
+## The inside of a house: which one is Homes.here. The model of its plan (HousePlan), simple walls to bump
 ## into, the door out, the furniture (RoomPieces) and whoever has come to visit.
-
-const WALL_HEIGHT := 2.6
-## Where visitors settle, the first free one: x, z.
-const SEATS: Array[Vector2] = [Vector2(0.0, -0.2), Vector2(1.1, 0.5), Vector2(-1.1, 0.5), Vector2(0.9, -1.5),
-	Vector2(-0.9, -1.5), Vector2(1.7, 1.6), Vector2(-1.7, 1.6)]
 
 ## Lighting-profile tag read by RegionLightingController (M2.2).
 @export var lighting_category: StringName = &"residential"
 
 var pieces: RoomPieces
+var plan: HousePlan
 
 var _home: Dictionary
 var _guests: Dictionary = {}    # villager id -> NpcPrototype
@@ -21,40 +17,45 @@ var _leaving: bool = false
 
 func _ready() -> void:
 	_home = Homes.get_one(Homes.here)
-	var room := Homes.room(Homes.here)
-	var size: Vector2 = room["size"]
-	var h := size * 0.5
-	var inst := (load(room["model"]) as PackedScene).instantiate() as Node3D
+	plan = Homes.plan(Homes.here)
+	var h := plan.size * 0.5
+	var inst := (load(plan.model()) as PackedScene).instantiate() as Node3D
 	add_child(inst)
-	for mi: MeshInstance3D in inst.find_children("glow*", "MeshInstance3D", true, false):
-		mi.material_override = HouseGlow.window()
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
+		if mi.name.begins_with("glow"):
+			mi.material_override = HouseGlow.window()
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		else:
+			mi.material_override = HouseGlow.surface(mi.name)
 
-	for side: float in [-1.0, 1.0]:   # what falls in through the paper
+	for d in plan.lights:   # what falls in through the paper
 		var l := OmniLight3D.new()
 		l.light_color = Color(1.0, 0.95, 0.86)
-		l.omni_range = size.x * 1.1
+		l.omni_range = d["reach"]
 		l.shadow_enabled = false
-		l.position = Vector3(side * (h.x - 0.6), 1.35, -Homes.DOMA * 0.5)
+		l.position = Vector3(d["at"].x, 1.5, d["at"].y)
 		add_child(l)
 		_daylight.append(l)
 
 	const T := 0.5
-	_wall(Vector3(size.x + 1.0, 0.4, size.y + 1.0), Vector3(0.0, -0.2, 0.0))
-	_wall(Vector3(size.x + 1.0, 0.4, size.y + 1.0), Vector3(0.0, WALL_HEIGHT + 0.2, 0.0))
-	_wall(Vector3(size.x + 1.0, WALL_HEIGHT, T), Vector3(0.0, WALL_HEIGHT * 0.5, -h.y - T * 0.5))
+	var tall := plan.height
+	_wall(Vector3(plan.size.x + 1.0, 0.4, plan.size.y + 1.0), Vector3(0.0, -0.2, 0.0))
+	_wall(Vector3(plan.size.x + 1.0, 0.4, plan.size.y + 1.0), Vector3(0.0, tall + 0.2, 0.0))
+	_wall(Vector3(plan.size.x + 1.0, tall, T), Vector3(0.0, tall * 0.5, -h.y - T * 0.5))
 	for side: float in [-1.0, 1.0]:
-		_wall(Vector3(T, WALL_HEIGHT, size.y), Vector3(side * (h.x + T * 0.5), WALL_HEIGHT * 0.5, 0.0))
-		_wall(Vector3(h.x - 0.8, WALL_HEIGHT, T), Vector3(side * (h.x + 0.8) * 0.5, WALL_HEIGHT * 0.5, h.y + T * 0.5))
-	var door := _wall(Vector3(1.6, WALL_HEIGHT, T), Vector3(0.0, WALL_HEIGHT * 0.5, h.y + T * 0.5))
+		_wall(Vector3(T, tall, plan.size.y), Vector3(side * (h.x + T * 0.5), tall * 0.5, 0.0))
+		var w := h.x - side * plan.door - HousePlan.DOOR * 0.5     # beside the door
+		_wall(Vector3(w, tall, T), Vector3(side * (h.x - w * 0.5), tall * 0.5, h.y + T * 0.5))
+	for r in plan.solids:
+		_wall(Vector3(r.size.x, tall, r.size.y), Vector3(r.get_center().x, tall * 0.5, r.get_center().y))
+	var door := _wall(Vector3(HousePlan.DOOR, tall, T), Vector3(plan.door, tall * 0.5, h.y + T * 0.5))
 	var exit := LocationExitPoint.new()
 	door.add_child(exit)
-	BlockoutUtil.add_spawn(self, "PlayerSpawn", Vector3(0.0, 0.05, h.y - 0.55))
+	BlockoutUtil.add_spawn(self, "PlayerSpawn", Vector3(plan.door, 0.05, h.y - 0.55))
 
 	pieces = RoomPieces.new()
 	pieces.name = "RoomPieces"
-	pieces.size = size
-	pieces.window = room["window"]
+	pieces.plan = plan
 	pieces.mine = Homes.is_mine(Homes.here)
 	pieces.things = _home.get("things", [])
 	add_child(pieces)
@@ -115,7 +116,12 @@ func _welcome(id: String) -> void:
 	_guests[id] = n
 
 func _seat() -> Vector2:
-	var spots := SEATS.duplicate()
+	var spots: Array[Vector2] = []
+	for r in plan.rooms:
+		var inner := (r["inner"] as Rect2).grow(-0.4)
+		for i in 9:
+			spots.append(inner.position + inner.size * Vector2(i % 3, i / 3) * 0.5)
+	spots = spots.filter(func(s): return plan.is_free(s, 0.35) and not plan.ways.any(func(w): return w.has_point(s)))
 	for e: Dictionary in pieces.entries().values():   # a cushion before the bare floor
 		if e["id"] == "cushion":
 			spots.push_front(Vector2(e["x"], e["z"]))
@@ -128,4 +134,4 @@ func _seat() -> Vector2:
 			free = free and not PlacedPieces.inside(PlacedPieces.area(p, e["x"], e["z"], e["yaw"], e["size"], 0.15), s)
 		if free:
 			return s
-	return Vector2(1.6, 1.6)
+	return spots[-1]

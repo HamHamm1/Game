@@ -1,18 +1,10 @@
 class_name Homes
 extends RefCounted
 ## The houses that can be entered (data/village/homes.json, in the order of the region's
-## HOUSE_LAYOUT): who lives there, which room is inside, and how it is furnished. The one
+## HOUSE_LAYOUT): who lives there, which floor plan (HousePlan) is inside, and how it is furnished. The one
 ## marked `mine` is the player's, furnished from Village instead.
 
 const FILE := "res://data/village/homes.json"
-## Inside measures of the room models (tools/furniture/room.py): width, depth, and the
-## length of the side windows.
-const ROOMS := {
-	"home": {"model": "res://assets/meshes/home/room_home.glb", "size": Vector2(5.4, 6.2), "window": 1.6},
-	"hall": {"model": "res://assets/meshes/home/room_hall.glb", "size": Vector2(8.4, 8.2), "window": 1.6},
-}
-const DOMA := 1.0      # the stone strip inside the door, always kept free
-
 ## The house the player is in, "" outdoors.
 static var here: String = ""
 static var _all: Array = []
@@ -28,8 +20,9 @@ static func get_one(id: String) -> Dictionary:
 			return h
 	return {}
 
-static func room(id: String) -> Dictionary:
-	return ROOMS[String(get_one(id).get("room", "home"))]
+## The floor plan inside.
+static func plan(id: String) -> HousePlan:
+	return HousePlan.of(String(get_one(id).get("room", "home")))
 
 static func is_mine(id: String) -> bool:
 	return bool(get_one(id).get("mine", false))

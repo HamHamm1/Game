@@ -759,7 +759,7 @@ func _test_home() -> void:
 	# Every furnished house obeys the same rules as the player.
 	for h: Dictionary in Homes.all():
 		var room := RoomPieces.new()
-		room.size = Homes.room(h["id"])["size"]
+		room.plan = Homes.plan(h["id"])
 		room.things = h.get("things", [])
 		add_child(room)
 		for uid: String in room.entries():

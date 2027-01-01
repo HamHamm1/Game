@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://0upuweykgd1c"
-path.s3tc="res://.godot/imported/room_hall_floor.jpg-5fa00280546ac9d64bf4d8e0585d54ce.s3tc.ctex"
-path.etc2="res://.godot/imported/room_hall_floor.jpg-5fa00280546ac9d64bf4d8e0585d54ce.etc2.ctex"
+uid="uid://56akoqvcrhi7"
+path.s3tc="res://.godot/imported/long_table_main.jpg-45cb502d7d8c43a45708012ec554e1c3.s3tc.ctex"
+path.etc2="res://.godot/imported/long_table_main.jpg-45cb502d7d8c43a45708012ec554e1c3.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "df199375b61b5bade97ba5291e97067a"
+"md5": "83481f29d03725cefbf2951b8788c92d"
 }
 
 [deps]
 
-source_file="res://assets/meshes/home/room_hall_floor.jpg"
-dest_files=["res://.godot/imported/room_hall_floor.jpg-5fa00280546ac9d64bf4d8e0585d54ce.s3tc.ctex", "res://.godot/imported/room_hall_floor.jpg-5fa00280546ac9d64bf4d8e0585d54ce.etc2.ctex"]
+source_file="res://assets/meshes/home/long_table_main.jpg"
+dest_files=["res://.godot/imported/long_table_main.jpg-45cb502d7d8c43a45708012ec554e1c3.s3tc.ctex", "res://.godot/imported/long_table_main.jpg-45cb502d7d8c43a45708012ec554e1c3.etc2.ctex"]
 
 [params]
 
