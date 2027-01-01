@@ -31,6 +31,18 @@ const POSES := {
 		"LeftHand": Vector3(-20, 0, 6), "RightHand": Vector3(-50, 0, 12)},
 }
 
+## What the left hand can be busy with (the coat is skinned to the right arm): what it
+## holds, and whether the eyes are on it.
+const DOES := {
+	"cook": {"held": "ladle", "eyes": 20.0},
+	"plane": {"held": "plane", "eyes": 24.0},
+	"read": {"held": "book", "eyes": 20.0},
+	"eat": {"held": "bowl", "eyes": 6.0},
+	"drink": {"held": "cup", "eyes": 2.0},
+}
+const PLANE_TIME := 1.6     # seconds for one stroke
+
+var does: String = ""
 var pose: Pose = Pose.STAND
 var walking: bool = false
 var pace: float = 1.0         # metres a second, while walking
@@ -45,6 +57,9 @@ var _talk: float = 0.0       # seconds of gesturing left
 var _hand: float = 0.0
 var _look := Vector2.ZERO    # yaw, pitch
 var _names := PackedStringArray()
+var _busy: float = 0.0       # 0-1: at work
+var _doing: String = ""
+var _held: Node3D
 var _step: float = randf()   # 0-1 through the walk's two steps
 var _wave_at: float = INF    # seconds into the wave
 
@@ -94,6 +109,7 @@ func _process_modification() -> void:
 	_pose_w = move_toward(_pose_w, 1.0 if _shown == pose and pose != Pose.STAND and not walking else 0.0, delta / (SIT_TIME if _shown == Pose.SIT else GROUND_TIME))
 	_talk = maxf(_talk - delta, 0.0)
 	_hand = move_toward(_hand, 1.0 if _talk > 0.0 else 0.0, delta * 2.5)
+	_work(delta)
 	_turn_head(sk, delta)
 	var walk := NpcMotion.get_one("walk")
 	var sitting := NpcMotion.get_one("sit")
@@ -124,6 +140,8 @@ func _process_modification() -> void:
 			own = Basis(own.get_rotation_quaternion().slerp(_basis(p[id]).get_rotation_quaternion(), sit))
 		if turns.has(id):
 			own = _basis(turns[id]) * own
+		if _busy > 0.0 and WORK_BONES.has(id):
+			own = Basis(own.get_rotation_quaternion().slerp((up * _basis(_work_turn(id))).get_rotation_quaternion(), smoothstep(0.0, 1.0, _busy)))
 		if wave_w > 0.0 and waving.has(id) and (_pose_w <= 0.0 or id.begins_with("Left")):
 			own = Basis(own.get_rotation_quaternion().slerp(waving.turn(id, _wave_at / waving.seconds), wave_w))
 		if _walk > 0.0 and walk.has(id):
@@ -144,6 +162,61 @@ func _process_modification() -> void:
 			var hips := low.lerp(p["hips"], sit) + sway
 			sk.set_bone_pose_position(i, rest + hips.lerp(walk.hips(_step), smoothstep(0.0, 1.0, _walk)))
 	head_at = sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Head")).origin
+	if _held != null:
+		_hold(sk)
+
+const WORK_BONES := ["Spine", "LeftArm", "LeftForeArm", "LeftHand"]
+
+## Start and stop: what is in hand comes and goes with the arm.
+func _work(delta: float) -> void:
+	var on := does != "" and does == _doing and not walking and _talk <= 0.0
+	_busy = move_toward(_busy, 1.0 if on else 0.0, delta * 1.6)
+	if _busy <= 0.0 and does != _doing:
+		_doing = does
+		if _held != null:
+			_held.queue_free()
+			_held = null
+		if _doing != "":
+			_held = (load("res://assets/meshes/home/held_%s.glb" % DOES[_doing]["held"]) as PackedScene).instantiate() as Node3D
+			_held.top_level = true
+			add_child(_held)
+	if _held != null:
+		_held.visible = _busy > 0.45
+
+## How the arm is turned away from its parent, in model space. At rest it hangs down;
+## x < 0 lifts it forward.
+func _work_turn(bone: String) -> Vector3:
+	var s := sin(_t * 2.6)
+	var c := cos(_t * 2.6)
+	var bite := maxf(0.0, sin(_t * 0.9)) ** 3.0    # now and then to the mouth
+	if bone == "LeftHand":   # the palm up under what lies in it
+		return Vector3(0, 75, 0) if _doing in ["read", "eat", "drink"] else Vector3.ZERO
+	match _doing:
+		"cook": return {"Spine": Vector3(7, 0, 0), "LeftArm": Vector3(-34 + s * 7, 0, 4 + c * 6), "LeftForeArm": Vector3(-42 - s * 7, -14, 0)}.get(bone, Vector3.ZERO)
+		"plane":
+			var k := sin(_t * TAU / PLANE_TIME)
+			return {"Spine": Vector3(33 + k * 5, 0, 0), "LeftArm": Vector3(-52 - k * 14, 0, 0), "LeftForeArm": Vector3(-6 + k * 12, -4, 0)}.get(bone, Vector3.ZERO)
+		"read": return {"Spine": Vector3(4, 0, 0), "LeftArm": Vector3(-30 + s * 0.5, 0, 2), "LeftForeArm": Vector3(-62, -22, 0)}.get(bone, Vector3.ZERO)
+		"eat", "drink":
+			return {"Spine": Vector3(3, 0, 0), "LeftArm": Vector3(-26 - bite * 20, 0, 3), "LeftForeArm": Vector3(-62 - bite * 52, -18 - bite * 12, 0)}.get(bone, Vector3.ZERO)
+	return Vector3.ZERO
+
+## Level in the hand whatever the wrist does, turned with the body.
+func _hold(sk: Skeleton3D) -> void:
+	var hand := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("LeftHand"))
+	var elbow := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("LeftForeArm")).origin
+	var along := (hand.origin - elbow).normalized()
+	var front := sk.global_basis.z.normalized()
+	var tip := 0.0                                  # degrees, the top away from them
+	var lift := 0.045
+	var reach := 0.09
+	match _doing:
+		"read": tip = 30.0                          # the page towards the eyes
+		"cook": tip = -30.0; lift = 0.07; reach = 0.13          # down into the pot
+		"plane": lift = 0.02; reach = 0.13
+	var right := Vector3.UP.cross(front).normalized()
+	var b := Basis(right, Vector3.UP, front).rotated(right, deg_to_rad(tip))
+	_held.global_transform = Transform3D(b, hand.origin + along * reach + Vector3.UP * lift)
 
 func _basis(degrees: Vector3) -> Basis:
 	return Basis.from_euler(degrees * (PI / 180.0))
@@ -170,7 +243,10 @@ func _breathing() -> Dictionary:
 ## Eyes on `look_at_point` as far as a neck can turn; otherwise an idle look around.
 func _turn_head(sk: Skeleton3D, delta: float) -> void:
 	var want := Vector2(sin(_t * 0.23) * 14.0 + sin(_t * 0.61) * 7.0, sin(_t * 0.37) * 4.0) * (1.0 - _walk)
-	if look_at_point != Vector3.INF and head_at != Vector3.INF:
+	if _busy > 0.5:
+		want = Vector2(want.x * 0.35 + 6.0, want.y - float(DOES[_doing]["eyes"]))
+	# At work they look up at whoever is near only now and then.
+	if look_at_point != Vector3.INF and head_at != Vector3.INF and (_busy <= 0.5 or sin(_t * 0.5) > 0.35):
 		var d := sk.global_transform.basis.orthonormalized().inverse() * (look_at_point - head_at)
 		var yaw := rad_to_deg(atan2(d.x, d.z))
 		if absf(yaw) < 105.0:

@@ -4,7 +4,9 @@ extends RefCounted
 ## each part of the day belongs to. Pure data and lookups; NpcRoaming walks it.
 ##
 ## A place: `at` [x, z] on the navmesh, optional `via` points walked in a straight
-## line after it (up some steps, to a door), `look`, `wander` radius, `indoors`.
+## line after it (up some steps, to a door), `look`, `wander` radius, `indoors`; `like`
+## another place: whatever is not given is the same there. In a house the player can enter:
+## `inside` (Homes), and there `spot`, `look`, `pose` and what it `does` (HousePeople).
 
 const DIR := "res://data/schedules"
 
@@ -29,6 +31,9 @@ static func load_for(id: String) -> NpcSchedule:
 	var s := NpcSchedule.new()
 	s._id = id
 	s._places = d["places"]
+	for p: Dictionary in s._places.values():   # the way to one place may be that to another
+		if p.has("like"):
+			p.merge(s._places[p["like"]])
 	s._day = d["day"]
 	s._rain_place = String(d.get("rain_place", ""))
 	s._events = d.get("events", [])
@@ -53,7 +58,8 @@ func place_id(minute: int, raining: bool) -> String:
 
 ## The story needs them somewhere at this minute, or they are in bed: no plans then.
 func is_wanted(minute: int) -> bool:
-	return bool(place(place_id(minute, false)).get("indoors", false)) \
+	var p := place(place_id(minute, false))
+	return bool(p.get("indoors", false)) and not p.has("spot") \
 		or _events.any(func(e): return minute >= int(e["from"]) and minute < int(e["to"]) and StoryState.matches(e["when"]))
 
 func place(id: String) -> Dictionary:

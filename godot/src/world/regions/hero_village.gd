@@ -386,6 +386,11 @@ func _glb_house(path: String, pos: Vector3, yaw_deg: float,
 		plate.visibility_range_end = 9.0
 		plate.position = Vector3(doorx, lo.y + minf(wall_h * 0.68, 2.6), hi.z + 1.0)
 		h.add_child(plate)
+		var signs := HouseSigns.new()
+		signs.home = home
+		signs.door = Vector3(doorx, lo.y + 1.7, hi.z + 0.7)
+		signs.roof = Vector3(lerpf(lo.x, hi.x, 0.3), aabb.size.y * s * 0.93, mid_z)
+		h.add_child(signs)
 
 	# The model's porch and its steps, solid enough to stand on (the drawn ones are
 	# only a picture): a deck, and a ramp over the steps.

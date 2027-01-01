@@ -77,6 +77,7 @@ func _run() -> void:
 	_test_seasons()
 	_test_made_models()
 	_test_home()
+	_test_home_life()
 	_test_growth()
 
 ## Every conversation file: nodes exist, conditions/effects are known, and every
@@ -833,7 +834,7 @@ func _test_home() -> void:
 	_check(Homes.guests("mine").is_empty() and not Together.is_on("haruki_visit"), "not there yet")
 	StoryState.set_doing("haruki", "visit", "x")
 	inside._update()
-	var guest: NpcPrototype = inside._guests.get("haruki")
+	var guest: NpcPrototype = inside.people.bodies.get("haruki")
 	_check(guest != null and Villagers.body("haruki") != guest and guest.dialogue_id == "haruki" and not guest.is_away(), "someone sits in the room")
 	DialogueManager.start("haruki", guest)
 	_check(StoryState.has_flag("seen_room_haruki"), "and has something to say about it")
@@ -849,12 +850,62 @@ func _test_home() -> void:
 	StoryState.set_doing("haruki", "home", "x")
 	_check(Homes.asleep("haruki") == "haruki" and Homes.asleep("mine") == "" and Homes.asleep("") == "", "nobody walks in on a sleeper")
 	inside._update()
-	_check(not inside._guests.has("haruki"), "a guest goes home")
+	_check(not inside.people.bodies.has("haruki"), "a guest goes home")
 	inside.free()
 	for sys: Object in keep:
 		sys.load_save_data(keep[sys])
 	TimeManager.minutes_into_day = minute
 	TimeManager.day_index = day
+
+## Nobody lives in a copy of another house, and those who live in them can get about.
+func _test_home_life() -> void:
+	var minute := TimeManager.minutes_into_day
+	var story: Dictionary = StoryState.get_save_data()
+	var used := {}
+	var many := 0
+	for h: Dictionary in Homes.all():
+		var plan := Homes.plan(h["id"])
+		_check(not used.has(plan.name), "%s has a floor plan of its own" % h["id"])
+		used[plan.name] = true
+		many += 1 if plan.rooms.size() > 1 else 0
+		var pieces := RoomPieces.new()
+		pieces.plan = plan
+		pieces.things = h.get("things", [])
+		add_child(pieces)
+		var people := HousePeople.new()
+		people.plan = plan
+		people.pieces = pieces
+		add_child(people)
+		var door := Vector2(plan.door, plan.size.y * 0.5 - 0.5)
+		for r: Dictionary in plan.rooms:   # from the door, round the furniture, into every room
+			var mid := (r["inner"] as Rect2).get_center()
+			var w := people.way(door, mid)
+			_check(w.size() >= 2 and w[maxi(w.size() - 2, 0)].distance_to(mid) < 1.3, "%s: a way into %s" % [h["id"], r["name"]])
+			_check(w.slice(0, -1).all(func(q): return plan.is_free(q, 0.2)), "%s: not through a wall to %s" % [h["id"], r["name"]])
+		for v: Dictionary in Villagers.all():
+			var s := NpcSchedule.load_for(v["id"])
+			for id: String in s.place_ids():
+				var p := s.place(id)
+				if p.get("inside", "") != h["id"] or not p.has("spot"):
+					continue
+				var to := NpcSchedule.point(p["spot"])
+				var w := people.way(door, to)
+				_check(w.size() >= 2 and w[maxi(w.size() - 2, 0)].distance_to(to) < 0.9 and plan.is_free(to, 0.15), "%s can get to %s (%.1f m short)" % [v["id"], id, w[maxi(w.size() - 2, 0)].distance_to(to)])
+				_check(NpcLife.DOES.has(p["does"]) and bool(p["indoors"]) and p["at"] == s.place("home")["at"], "%s: %s is behind their own door" % [v["id"], id])
+				_check(ResourceLoader.exists("res://assets/meshes/home/held_%s.glb" % NpcLife.DOES[p["does"]]["held"]), "%s has something in hand" % id)
+		people.free()
+		pieces.free()
+	_check(many >= 6, "several houses have more than one room (%d)" % many)
+	# Up, and the house shows it; asleep, and it does not.
+	StoryState.load_save_data({"flags": ["met_haruki"], "quests": {"haruki_supper": "done"}})
+	StoryState.set_doing("haruki", "in_cook", "x")
+	_check(Homes.cooking("haruki") and Homes.has_fire("haruki") and Homes.asleep("haruki") == "", "smoke while Haruki cooks, and the door is open")
+	StoryState.set_doing("haruki", "in_read", "x")
+	_check(not Homes.cooking("haruki") and Homes.has_fire("haruki"), "a light while Haruki reads")
+	StoryState.set_doing("haruki", "home", "x")
+	_check(not Homes.has_fire("haruki") and Homes.asleep("haruki") == "haruki", "dark and shut at bedtime")
+	StoryState.load_save_data(story)
+	TimeManager.minutes_into_day = minute
 
 func _test_seasons() -> void:
 	print("[seasons]")

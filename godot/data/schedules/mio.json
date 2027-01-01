@@ -163,6 +163,62 @@
       ],
       "indoors": true,
       "inside": "mine"
+    },
+    "in_cook": {
+      "like": "home",
+      "inside": "gen_mio",
+      "label": "หุงข้าวอยู่ในครัวที่บ้าน",
+      "spot": [
+        -3.77,
+        2.62
+      ],
+      "look": [
+        -3.77,
+        3.3
+      ],
+      "does": "cook",
+      "say": [
+        "ลุงชอบบ่นว่าเค็ม แต่กินหมดทุกที",
+        "กลิ่นไหม้หรือเปล่า ไม่ใช่เนอะ"
+      ]
+    },
+    "in_eat": {
+      "like": "home",
+      "inside": "gen_mio",
+      "label": "กินข้าวอยู่ที่บ้าน",
+      "spot": [
+        -0.8,
+        0.75
+      ],
+      "look": [
+        -1.8,
+        0.75
+      ],
+      "pose": "ground",
+      "does": "eat",
+      "say": [
+        "นั่งสิ ยังเหลืออีกหม้อ",
+        "กินข้าวพร้อมกันสามคนก็ดีนะ"
+      ]
+    },
+    "in_read": {
+      "like": "home",
+      "inside": "gen_mio",
+      "label": "อ่านหนังสืออยู่ในห้องตัวเอง",
+      "spot": [
+        2.4,
+        -1.7
+      ],
+      "look": [
+        2.4,
+        -0.4
+      ],
+      "pose": "ground",
+      "does": "read",
+      "say": [
+        "เรื่องนี้ตลกมาก เดี๋ยวให้ยืม",
+        "ว้า เข้ามาเงียบ ๆ ตกใจหมด"
+      ]
     }
   },
   "day": [
@@ -171,7 +227,15 @@
       "place": "home"
     },
     {
-      "from": 400,
+      "from": 350,
+      "place": "in_cook"
+    },
+    {
+      "from": 385,
+      "place": "in_eat"
+    },
+    {
+      "from": 410,
       "place": "garden"
     },
     {
@@ -187,6 +251,10 @@
       "place": "garden"
     },
     {
+      "from": 815,
+      "place": "in_read"
+    },
+    {
       "from": 880,
       "place": "river"
     },
@@ -197,6 +265,14 @@
     {
       "from": 1150,
       "place": "eaves"
+    },
+    {
+      "from": 1205,
+      "place": "in_cook"
+    },
+    {
+      "from": 1245,
+      "place": "in_eat"
     },
     {
       "from": 1330,

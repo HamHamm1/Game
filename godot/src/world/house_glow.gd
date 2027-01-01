@@ -4,6 +4,8 @@ extends RefCounted
 ## and the lamps, lit at night; HouseInterior keeps them up to date. And the surfaces all
 ## houses share (tools/furniture/surfaces.py): each house tints them by its corner colours.
 
+const PHOTOS := "res://assets/textures/house/"
+
 const SURFACES := {"wood": 0.7, "plaster": 0.95, "tatami": 0.85, "earth": 0.95, "stone": 0.8, "cloth": 1.0}
 
 static var _surfaces: Dictionary = {}
@@ -24,9 +26,9 @@ static func lamp() -> StandardMaterial3D:
 static func surface(kind: String) -> StandardMaterial3D:
 	if not _surfaces.has(kind):
 		var m := StandardMaterial3D.new()
-		m.albedo_texture = load("res://assets/textures/house/%s.jpg" % kind)
+		m.albedo_texture = load(PHOTOS + kind + ".jpg")
 		m.normal_enabled = true
-		m.normal_texture = load("res://assets/textures/house/%s_normal.png" % kind)
+		m.normal_texture = load(PHOTOS + kind + "_normal.png")
 		m.normal_scale = 0.7
 		m.roughness = SURFACES[kind]
 		m.metallic_specular = 0.15   # no bright slits where light grazes an edge

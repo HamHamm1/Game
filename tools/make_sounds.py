@@ -212,6 +212,17 @@ def splash():
     return fade(x, 0.003, 0.1)
 
 
+def shave():
+    """A plane along a board."""
+    d = t(0.62)
+    return fade(shaped_noise(len(d), band(700, 5200, 3)) * np.sin(np.pi * np.minimum(d / 0.55, 1)) ** 0.7 * slow(len(d), 0.02, 0.35), 0.03, 0.1)
+
+
+def page():
+    d = t(0.34)
+    return fade(shaped_noise(len(d), band(1800, 9000, 3)) * (np.exp(-((d - 0.10) / 0.05) ** 2) + 0.5 * np.exp(-((d - 0.24) / 0.03) ** 2)), 0.01, 0.05)
+
+
 def tap():
     d = t(0.06)
     return fade(np.sin(2 * np.pi * 720 * d) * np.exp(-d * 90) + 0.4 * np.sin(2 * np.pi * 1500 * d) * np.exp(-d * 160), 0.002)
@@ -246,6 +257,8 @@ if __name__ == "__main__":
     write("pickup", tune([587.3, 880.0], 0.09), 0.5)
     write("dish", tune([440.0, 587.3, 659.3, 880.0], 0.13), 0.55)
     write("sizzle", sizzle(), 0.5)
+    write("shave", shave(), 0.45)
+    write("page", page(), 0.35)
     write("plop", plop(), 0.5)
     write("splash", splash(), 0.55)
     write("thud", 0.8 * step_wood(), 0.4)

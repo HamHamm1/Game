@@ -13,6 +13,27 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.24 — Houses that differ, and people living in them `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED.
+
+- Every house has a floor plan of its own (`data/village/rooms.json`, `HousePlan`); seven of
+  the eight have several rooms with sliding doors or curtains between them. The player's own
+  house is unchanged, so saved furniture stays where it was. Same houses outside, no new ground.
+- `tools/furniture/house.py` builds the rooms from that file with wood, plaster, tatami, earth
+  and stone shared by all of them (`surfaces.py`); replaces `room.py`. Thirteen new pieces of
+  furniture (`work.py`): clay stove, loom, workbench, bookcase, desk, shop counter and others.
+- Haruki, Gen and Mio cook, eat, drink tea, read and plane wood indoors, by their schedules
+  (`spot` and `does` of a place). `HousePeople` walks them round walls and furniture, from room
+  to room and in and out of the door; `NpcLife` moves the arm and puts the ladle, bowl, cup,
+  book or plane in the hand. They say something when the player comes near.
+- Outside (`HouseSigns`): smoke from the roof while somebody cooks, lamplight at the door until
+  they go to bed. Inside: the stove burns, steams and crackles; planing and turning pages are
+  new sounds from `tools/make_sounds.py`.
+- Afternoons and evenings in the schedules are a little shorter outdoors for it.
+- Tests: no two houses share a plan, every room and every indoor place can be reached from the
+  front door, and a house shows smoke and light only when it should.
+
 ### Phase 2 M2.23 — A download a phone can manage `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. Game data 767 MB -> about 160 MB; picture memory in the village

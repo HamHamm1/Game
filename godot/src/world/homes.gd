@@ -34,6 +34,14 @@ static func asleep(id: String) -> String:
 			return who
 	return ""
 
+## Someone who lives there is in and awake: the stove is lit, and after dark the house shows
+## a light. `cooking`: there is smoke from the roof.
+static func has_fire(id: String) -> bool:
+	return guests(id).any(func(v): return v["id"] in get_one(id).get("who", []))
+
+static func cooking(id: String) -> bool:
+	return guests(id).any(func(v): return NpcSchedule.load_for(v["id"]).place(StoryState.place_of(v["id"])).get("does", "") == "cook")
+
 ## Villagers whose place right now is inside this house.
 static func guests(id: String) -> Array:
 	return Villagers.all().filter(func(v):

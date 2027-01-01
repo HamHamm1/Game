@@ -59,6 +59,7 @@ var _state: State = State.IDLE
 var _face_target: Vector3 = Vector3.INF
 var _desired_yaw: float = 0.0
 var _talk_timer: float = 0.0
+var _voice: AudioStreamPlayer3D
 ## Someone else to look at for now (Chatter); INF = the player when near.
 var attention: Vector3 = Vector3.INF
 var _straight: Vector3 = Vector3.INF   # set while walking a straight line, off the navmesh
@@ -194,6 +195,18 @@ func is_seated() -> bool:
 func speak(line: String) -> void:
 	if life != null:
 		life.gesture(clampf(line.length() * 0.045, 0.8, 3.0))
+
+## A sound from where they are.
+func sound(id: String, extra_db: float = 0.0) -> void:
+	if _voice == null:
+		_voice = AudioStreamPlayer3D.new()
+		_voice.unit_size = 4.0
+		_voice.position.y = 1.0
+		add_child(_voice)
+	_voice.stream = Sound.effect(id)
+	_voice.volume_db = float(Sound.EFFECTS[id][1]) + extra_db
+	_voice.pitch_scale = randf_range(0.92, 1.08)
+	_voice.play()
 
 func wave() -> void:
 	if life != null:

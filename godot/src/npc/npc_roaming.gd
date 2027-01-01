@@ -89,6 +89,9 @@ func _head_for(id: String) -> void:
 	if first and bool(_spot().get("indoors", false)):
 		_snap()   # not seen going in
 		return
+	if _npc.is_away() and bool(_spot().get("indoors", false)) and _schedule.path_to(id)[-1].is_equal_approx(_at[-1] if not _at.is_empty() else Vector2.INF):
+		_settle()   # only from one room to another
+		return
 	_settled = false
 	_npc.set_away(false)
 	_npc.clear_look()
