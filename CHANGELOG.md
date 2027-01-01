@@ -13,6 +13,33 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.26 — Tetsu opens a shop, Kaede opens the book house `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. Third and fourth of five new villagers; seven people live here now.
+
+- Tetsu, who used to carry goods over the mountain, comes once Fumi's pickle jar is done
+  (`fumi_pickle`) and lives behind the shop in the old storehouse. Kaede, a teacher, comes once
+  the shop is open (`tetsu_shop`) and lives in the book house. The doors are renamed when the
+  player has met them (`later` in `homes.json`).
+- Bodies: `villager_trader.glb` and `villager_teacher.glb`, the owner's villager reshaped and
+  repainted, about 36k triangles each. Each has a day, conversations, a favourite dish, things to
+  do together, two quests, goals and memories; the others talk about them and with them, and the
+  shared meal and the festivals include them.
+- `Shop` (autoload, `data/village/shop.json`) and `ShopPanel`: limited goods a day, one piece of
+  furniture a day at 25 % off, and one thing a day Tetsu pays 40 % more for. Open from the talk or
+  the counter, only while Tetsu is behind it. The village baskets stay as they were.
+- `Library` (autoload, `data/village/books.json`) and `LibraryPanel`: ten short books, one new
+  one a day, each worth skill points; a lesson a day with Kaede; and the record of the village,
+  written from what has happened. Opened from the talk or the bookcases.
+- New ingredients (miso, tofu, red beans) and two dishes with effects of their own: miso soup
+  (cheaper shopping) and sweet bean soup (more from books and lessons; its recipe is in a book).
+- Sota goes to class at noon once there is a teacher: a part of a schedule's day may have a `when`.
+- Villagers can count on an abacus and write with a brush (`does: count`, `write`).
+- The notebook, the shop and the book house share one page layout (`PagePanel`).
+- No new ground, houses or plants.
+- Tests: arrivals, stock, prices that cannot be traded in a circle, books, lessons, saving, and
+  both panels from talk to page; meal and festivals with all seven.
+
 ### Phase 2 M2.25 — Fumi and Sota move in `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. First two of five new villagers; five people live here now.

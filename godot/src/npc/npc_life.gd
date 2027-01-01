@@ -224,7 +224,7 @@ func _work_turn(bone: String) -> Vector3:
 			return {"Spine": Vector3(4, 0, 0), "LeftArm": Vector3(-28 + s * 0.8, 0, 2), "LeftForeArm": Vector3(-60 - k * 14 + sin(_t * 9.0) * 1.2, -24, 0)}.get(bone, Vector3.ZERO)
 		"write":   # down the page, then back up for the next line
 			var k := fposmod(_t, 4.0) / 4.0
-			return {"Spine": Vector3(26, 0, 0), "LeftArm": Vector3(-50 + k * 9 + s * 0.8, 0, 2), "LeftForeArm": Vector3(-34 + k * 6, -20 + sin(_t * 5.0) * 2.5, 0)}.get(bone, Vector3.ZERO)
+			return {"Spine": Vector3(34, 0, 0), "LeftArm": Vector3(-82 + k * 7 + s * 0.8, 0, 2), "LeftForeArm": Vector3(-16 + k * 6, -20 + sin(_t * 5.0) * 2.5, 0)}.get(bone, Vector3.ZERO)
 		"eat", "drink":
 			return {"Spine": Vector3(3, 0, 0), "LeftArm": Vector3(-26 - bite * 20, 0, 3), "LeftForeArm": Vector3(-62 - bite * 52, -18 - bite * 12, 0)}.get(bone, Vector3.ZERO)
 	return Vector3.ZERO
