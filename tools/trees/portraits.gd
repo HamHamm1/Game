@@ -25,6 +25,7 @@ func _initialize() -> void:
 		var tall: float = kit.height(path, 1.0)
 		var n: Node3D = kit.make(path, 0.94 / maxf(tall, maxf(f.x, f.y)))
 		n.rotation_degrees.y = t[1]; vp.add_child(n)
+		for m: ShaderMaterial in load("res://src/world/foliage.gd")._materials.values(): m.set_shader_parameter("wind", 0.0)   # standing still
 		for k in 6: await process_frame
 		await RenderingServer.frame_post_draw
 		var img := vp.get_texture().get_image(); img.convert(Image.FORMAT_RGBA8); img.resize(CELL, CELL, Image.INTERPOLATE_LANCZOS)

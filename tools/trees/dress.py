@@ -13,10 +13,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from make_lite_veg import read_glb, accessor, simplify, VEG
 
 # name: size: (triangles left in the crown under the sprays, sprays, half size of one)
-TREES = {"sakura_large": {"mid": (5000, 1900, .10), "lite": (1300, 420, .15)},
-         "sakura_small": {"mid": (3500, 700, .105), "lite": (1000, 230, .15)},
-         "pine": {"mid": (5000, 2400, .085), "lite": (1300, 480, .135)}}
-SINK = .018
+TREES = {"sakura_large": {"mid": (2200, 2300, .088), "lite": (800, 520, .14)},
+         "sakura_small": {"mid": (1400, 900, .095), "lite": (600, 280, .145)},
+         "pine": {"mid": (2400, 2700, .082), "lite": (900, 600, .135)}}
+SINK = {"pine": .022}
+GAP = {"pine": 0.0, "sakura_large": .48, "sakura_small": .46}                                   # where the noise is lower the crown is open
 N = 56
 
 
@@ -47,6 +48,18 @@ def sky(pos, tri, at, nrm):
     return (out / len(dirs)).astype("f4")
 
 
+def clumps(p, seed=3):
+    """Soft lumps 0..1 through the crown: boughs where high, air where low."""
+    g = np.random.default_rng(seed).random((32, 32, 32)); out = 0
+    for wave, amp in ((.30, .68), (.14, .32)):
+        q = p / wave + 100; i = np.floor(q).astype(int); f = q - i; f = f * f * (3 - 2 * f); v = 0
+        for c in range(8):
+            d = np.array([c & 1, c >> 1 & 1, c >> 2]); w = np.where(d, f, 1 - f).prod(1); k = (i + d) % 32
+            v = v + w * g[k[:, 0], k[:, 1], k[:, 2]]
+        out = out + v * amp
+    return np.clip((out - .5) * 1.7 + .5, 0, 1)
+
+
 def main():
     for name, sizes in TREES.items():
         for size, (left, count, half) in sizes.items():
@@ -66,23 +79,30 @@ def main():
             at = (pos[crown[f]] * w[:, :, None]).sum(1); n = (nrm[crown[f]] * w[:, :, None]).sum(1)
             n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-6
             if pine:                                  # needles stand up from the pads
-                good = n[:, 1] > -.25; at, n, f, w = at[good], n[good], f[good], w[good]
+                good = n[:, 1] > r.uniform(.0, .45, len(n)); at, n, f, w = at[good], n[good], f[good], w[good]
+            gap = GAP[name]; good = clumps(at) > gap; at, n, f, w = at[good], n[good], f[good], w[good]
             pick = [0]; far = np.linalg.norm(at - at[0], axis=1)
             for _ in range(count - 1):
                 i = int(far.argmax()); pick.append(i); far = np.minimum(far, np.linalg.norm(at - at[i], axis=1))
-            at, n = at[pick], n[pick]; tint = (col[crown[f[pick]]] * w[pick][:, :, None]).sum(1)
-            inner = simplify(crown.reshape(-1).copy(), pos, left).reshape(-1, 3)
+            at, n = at[pick], n[pick]
+            lump = clumps(at); at = at + n * ((0 if pine else (lump - gap) * .13) + r.uniform(-.045, .02, len(at)))[:, None].astype("f4")   # boughs stand out
+            crown = crown[clumps(pos[crown].mean(1)) > gap + (0 if pine else .07)]
+            inner = simplify(crown.reshape(-1).copy(), pos, min(left, len(crown))).reshape(-1, 3)
             body = np.concatenate([bark, inner]); used, idx = np.unique(body, return_inverse=True)
-            bp = pos[used] - nrm[used] * SINK * leaf_v[used][:, None]
+            bp = pos[used] - nrm[used] * SINK.get(name, .050) * leaf_v[used][:, None]
             bc = np.c_[col[used], sky(pos, tri, pos[used], nrm[used])]
             m = len(at); corner = np.array([[-1, -1], [1, -1], [1, 1], [-1, 1]], "f4")
             sz = half * r.uniform(.75, 1.25, m)
-            turn = r.uniform(-.45, .45, m) if pine else r.uniform(0, 6.283, m)
+            # the right-hand picture is a sprig: it grows from its place along the crown's outward way
+            # (the shader turns it); every needle picture does. The left one is a ball, turned anyhow.
+            sprig = np.ones(m, bool) if pine else r.random(m) < np.where(n[:, 1] < .05, .62, .34)
+            turn = np.where(sprig, r.uniform(-.5, .5, m), r.uniform(0, 6.283, m))
             co, si = np.cos(turn), np.sin(turn)
-            off = np.stack([corner[None, :, 0] * co[:, None] - corner[None, :, 1] * si[:, None],
-                            corner[None, :, 0] * si[:, None] + corner[None, :, 1] * co[:, None]], 2) * sz[:, None, None]
-            if pine: off[:, :, 1] += sz[:, None] * .45
-            pic = r.integers(0, 2, m)
+            cx, cy = np.broadcast_to(corner[:, 0], (m, 4)), corner[None, :, 1] + np.where(sprig, .62, 0)[:, None]
+            off = np.stack([cx * co[:, None] - cy * si[:, None], cx * si[:, None] + cy * co[:, None]], 2) * sz[:, None, None]
+            pic = r.integers(0, 2, m) if pine else sprig.astype(int)
+            # colour: r = one tint for a whole bough, g = own shade, b = sprig, a = open sky
+            tint = np.stack([clumps(at, 9), r.random(m), sprig * 1.0], 1)
             uv = np.stack([(pic[:, None] + (corner[None, :, 0] * .5 + .5)) * .5, np.broadcast_to(.5 - corner[None, :, 1] * .5, (m, 4))], 2)
             # light on a spray: half its own place on the crown, half the whole crown's roundness
             mid = at.mean(0); ball = (at - mid) / (np.ptp(at, axis=0) * .5); ball /= np.linalg.norm(ball, axis=1, keepdims=True) + 1e-6

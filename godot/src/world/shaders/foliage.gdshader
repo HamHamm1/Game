@@ -5,6 +5,7 @@ shader_type spatial;
 // a crown, light where leaves are thin and the sun is behind them.
 render_mode cull_disabled, world_vertex_coords;
 #include "res://src/world/shaders/clouds.gdshaderinc"
+#include "res://src/world/shaders/wind.gdshaderinc"
 
 uniform float base_y = -0.95;    // the model's lowest point and height (mesh units)
 uniform float tall = 1.9;
@@ -36,9 +37,9 @@ void vertex() {
 	NORMAL = normalize(mix(NORMAL, vec3(0.0, 1.0, 0.0), low * 0.65));
 	cloud = under_clouds(root.xz, TIME);
 	k *= k;
-	float gust = 0.5 + 0.5 * sin(TIME * 0.8 - root.x * 0.19 - root.z * 0.13);
+	float gust = gust_at(root.xz, TIME);
 	float own = sin(TIME * 2.0 + root.x * 1.7 + root.z * 2.3);
-	vec2 push = vec2(0.86, 0.50) * (0.75 * gust + 0.25 * own) * sway * wind;
+	vec2 push = vec2(0.86, 0.50) * (1.15 * gust + 0.25 * own) * sway * wind;
 	float leaf = sin(TIME * 5.5 + dot(VERTEX, vec3(6.0, 4.0, 7.0))) * flutter * (0.35 + wind * gust);
 	vec2 away = root.xz - walker.xz;
 	float near = 1.0 - smoothstep(0.15, 0.95, length(away));

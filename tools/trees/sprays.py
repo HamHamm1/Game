@@ -33,13 +33,15 @@ if kind == "blossom":
     me.transform(Matrix.Translation(-mid))
     wide = max(v.co.length for v in me.vertices)
     me.transform(Matrix.Scale(1 / wide, 4))
-    for half in (0, 1):
-        for i in range(15):
-            a = random.random() * math.tau; r = math.sqrt(random.random()) * .56
-            at = Vector((half * 2 - 1 + r * math.cos(a), r * math.sin(a), random.uniform(-.5, .2)))
-            # the flowers grow towards +Z of the clump: lean it outwards, never away from the eye
-            e = Euler((-at.y * .9 + random.uniform(-.3, .3), (at.x - half * 2 + 1) * .9 + random.uniform(-.3, .3), random.random() * 6.3))
-            put(Matrix.Translation(at) @ e.to_matrix().to_4x4() @ Matrix.Scale(random.uniform(.34, .46), 4))
+    def clump(x, y, z, size, lean):
+        e = Euler((-lean.y * .9 + random.uniform(-.3, .3), lean.x * .9 + random.uniform(-.3, .3), random.random() * 6.3))
+        put(Matrix.Translation((x, y, z)) @ e.to_matrix().to_4x4() @ Matrix.Scale(size, 4))
+    for i in range(8):                                 # left: a loose ball of blossom
+        a = i * 2.4; r = math.sqrt((i + .3) / 8) * .50
+        clump(-1 + r * math.cos(a), r * math.sin(a), random.uniform(-.4, .2), random.uniform(.40, .56), Vector((math.cos(a), math.sin(a))) * r)
+    for i in range(9):                                 # right: a sprig, from the lower edge up, thinner to its end
+        t = i / 8; side = (-1) ** i * (.26 * (1 - t) + .05)
+        clump(1 + side + .10 * math.sin(t * 3), -.62 + t * 1.36, random.uniform(-.2, .2), .46 - .24 * t, Vector((side * 1.6, .2 + t * .4)))
 else:
     bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table()
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
@@ -70,13 +72,16 @@ else:
             for lp in f.loops: u.data[i].uv = lp[uv].uv; i += 1
         nm.materials.append(m); kinds.append(nm)
     for half in (0, 1):
-        for j in range(7):                              # seven little fans on a twig
-            root = Vector((half * 2 - 1 + (j - 3) * .13, -.66 + .10 * math.sin(j * 2.1 + half) + .05 * (3 - abs(j - 3)), (j % 3) * .1))
-            for i in range(85):
-                a = max(-1.45, min(1.45, random.gauss(0, .55))) - (j - 3) * .17
-                size = random.uniform(.5, .98) * (1.0 - .06 * abs(j - 3))
-                mat = Matrix.Translation(root + Vector((0, 0, random.uniform(-.2, .2)))) @ Matrix.Rotation(a, 4, "Z") @ Matrix.Rotation(random.uniform(-.5, .5), 4, "X") @ Matrix.Rotation(random.random() * 6.3, 4, "Y")
-                put(mat @ Matrix.Diagonal((size * .27, size, size * .27, 1)), random.choice(kinds))
+        # tufts along a twig: each a star of needles leaning the way the twig grows
+        spots = [(0, -.55, 0), (-.30, -.42, .55), (.32, -.36, -.5), (-.05, -.12, .1), (-.42, -.02, .6), (.40, .06, -.55), (.03, .22, 0)]
+        if half: spots = [(0, -.55, 0), (.28, -.44, -.6), (-.26, -.24, .45), (.16, -.04, -.2), (-.40, .10, .5), (.40, .18, -.5), (-.04, .26, .1)]
+        for j, (x, y, lean) in enumerate(spots):
+            root = Vector((half * 2 - 1 + x, y - .12, (j % 3) * .15))
+            for i in range(44):
+                a = lean + random.gauss(0, .62); a = max(-1.7, min(1.7, a))
+                size = random.uniform(.44, .66) * math.cos(min(abs(a - lean), 1.2) * .7)
+                mat = Matrix.Translation(root + Vector((0, 0, random.uniform(-.1, .1)))) @ Matrix.Rotation(a, 4, "Z") @ Matrix.Rotation(random.uniform(-.5, .5), 4, "X") @ Matrix.Rotation(random.random() * 6.3, 4, "Y")
+                put(mat @ Matrix.Diagonal((size * .55, size, size * .55, 1)), random.choice(kinds))
 
 w = bpy.data.worlds.new("w"); s.world = w; w.use_nodes = True
 w.node_tree.nodes["Background"].inputs[0].default_value = (1, 1, 1, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .75

@@ -8,9 +8,9 @@ extends Node
 const MOTION := {
 	"grass_clump": [0.09, 0.012, 0.22],
 	"flowers": [0.07, 0.012, 0.16],
-	"sakura_large": [0.10, 0.018, 0.0],
-	"sakura_small": [0.08, 0.016, 0.0],
-	"pine": [0.07, 0.010, 0.0],
+	"sakura_large": [0.66, 0.035, 0.0],
+	"sakura_small": [0.50, 0.032, 0.0],
+	"pine": [0.42, 0.018, 0.0],
 }
 
 const BLOSSOM := "res://assets/meshes/veg/spray_blossom.png"
@@ -90,6 +90,14 @@ static func _colour(path: String) -> void:
 	m.set_shader_parameter("petal", season[kind])
 	m.set_shader_parameter("petal_mix", season[kind + "_mix"] if "sakura" in path or "flowers" in path else 0.0)
 	m.set_shader_parameter("green", season["green"] if not "pine" in path else Color(1, 1, 1))
+
+## The gust passing over a place now, 0..1: the wave of wind.gdshaderinc.
+static func gust(at: Vector3) -> float:
+	var t := Time.get_ticks_msec() * 0.001
+	var along := at.x * 0.86 + at.z * 0.50
+	var across := at.z * 0.86 - at.x * 0.50
+	var a := sin(t * 1.25 - along * 0.20 + sin(across * 0.11 + t * 0.13) * 1.4)
+	return lerpf(0.16, 1.0, smoothstep(-0.7, 1.4, a + sin(t * 0.37 - along * 0.07 + 1.3) * 0.6))
 
 func setup(player: Node3D) -> void:
 	_player = player

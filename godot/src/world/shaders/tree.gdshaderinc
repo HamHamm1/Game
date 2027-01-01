@@ -1,6 +1,7 @@
 // The owner's trees. SPRAYS = the small pictures of blossom or needles over the crown
 // (tools/trees/dress.py); without it, trunk, branches and the inside of the crown.
 #include "res://src/world/shaders/clouds.gdshaderinc"
+#include "res://src/world/shaders/wind.gdshaderinc"
 
 uniform float base_y = -0.95;
 uniform float tall = 1.9;
@@ -14,6 +15,7 @@ uniform float snow = 0.0;
 #ifdef SPRAYS
 uniform sampler2D spray : source_color, filter_linear_mipmap, repeat_disable;
 varying flat float own;
+varying float shine;
 #else
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
 varying vec3 at;
@@ -25,22 +27,36 @@ void vertex() {
 	float size = length(MODEL_MATRIX[1].xyz);
 	float k = clamp((VERTEX.y - root.y - base_y * size) / (tall * size), 0.0, 1.0);
 	cloud = under_clouds(root.xz, TIME);
-	float gust = 0.5 + 0.5 * sin(TIME * 0.8 - root.x * 0.19 - root.z * 0.13);
-	float mine = sin(TIME * 2.0 + root.x * 1.7 + root.z * 2.3);
 	vec3 place = VERTEX;
-	VERTEX.xz += vec2(0.86, 0.50) * (0.75 * gust + 0.25 * mine) * sway * wind * k * k;
+	vec3 here = (place - root) / size;
+	// The wind: the whole tree leans with each gust that crosses the village, its boughs
+	// ride up and down after it, each in its own time, and the sprays shiver on them.
+	float far_out = smoothstep(0.12, 0.85, length(here.xz)) * smoothstep(0.25, 0.6, k);
+	float gust = gust_at(place.xz - vec2(0.86, 0.50) * k * size, TIME);
+	float mine = sin(TIME * 1.7 + root.x * 1.7 + root.z * 2.3);
+	float limb = dot(here, vec3(3.1, 1.3, 2.7)) + root.x * 2.0;
+	float bob = sin(TIME * 2.1 + limb) * 0.6 + sin(TIME * 3.3 + limb * 1.7) * 0.4;
+	vec3 lean = vec3(0.86, 0.0, 0.50) * (gust * 1.5 + mine * 0.3) * k * k;
+	lean += vec3(0.5, 1.0, -0.4) * bob * far_out * (0.35 + 0.95 * gust) * 0.55;
+	lean.y -= gust * far_out * 0.35;
+	VERTEX += lean * sway * wind * size * 0.38;      // big trees swing wider
 #ifdef SPRAYS
-	own = fract(sin(dot(place, vec3(12.9, 78.2, 37.7))) * 437.5);
-	float leaf = sin(TIME * (2.5 + own * 2.0) + dot(place, vec3(3.0, 2.0, 4.0)));
+	shine = gust * wind;
+	own = COLOR.g;
+	float leaf = sin(TIME * (3.2 + own * 2.6) + own * 40.0 + limb * 2.0);
 	vec2 o = UV2 * size;
-	float t = leaf * (0.05 + 0.10 * wind * gust);      // each spray rocks a little
-	o = mat2(vec2(cos(t), sin(t)), vec2(-sin(t), cos(t))) * o;
 	vec3 side = INV_VIEW_MATRIX[0].xyz;
-	vec3 up = normalize(mix(INV_VIEW_MATRIX[1].xyz, vec3(0.0, 1.0, 0.0), needles * 0.6));
+	vec3 up = normalize(mix(INV_VIEW_MATRIX[1].xyz, vec3(0.0, 1.0, 0.0), 0.5));
+	// A sprig grows out of the crown: turn the picture the way the crown faces there.
+	vec2 grow = vec2(dot(NORMAL, side), dot(NORMAL, up) + mix(-0.35, 0.55, needles));
+	grow = mix(vec2(0.0, 1.0), normalize(grow + vec2(0.001, 0.0)), COLOR.b);
+	o = vec2(o.x * grow.y + o.y * grow.x, -o.x * grow.x + o.y * grow.y);
+	float t = (leaf * (0.10 + 0.36 * gust) - gust * 0.34 * dot(side, vec3(0.86, 0.0, 0.50))) * wind * mix(1.0, 0.7, needles);
+	o = mat2(vec2(cos(t), sin(t)), vec2(-sin(t), cos(t))) * o;
 	VERTEX += side * o.x + up * o.y;
-	VERTEX.y += leaf * flutter;
+	VERTEX.y += leaf * flutter * (0.4 + gust);
 #else
-	at = (place - root) / size;
+	at = here;
 #endif
 }
 
@@ -52,21 +68,29 @@ void fragment() {
 	vec4 t = texture(spray, UV);
 	vec2 px = fwidth(UV) * vec2(1024.0, 512.0);
 	float far = clamp(log2(max(max(px.x, px.y), 1.0)) * 0.5, 0.0, 1.0);   // small in the distance: keep it full
-	ALPHA = t.a * (1.0 + far * mix(1.2, 0.7, needles));
+	ALPHA = t.a * (1.0 + far * mix(0.75, 0.30, needles));
 	ALPHA_SCISSOR_THRESHOLD = 0.42;
 	float light = dot(t.rgb, vec3(0.35, 0.50, 0.15));
-	float green = smoothstep(0.0, 0.10, t.g - t.r);
-	vec3 bloom = mix(mix(vec3(0.60, 0.34, 0.37), vec3(1.0, 0.86, 0.86), smoothstep(0.06, 0.48, light)), vec3(0.34, 0.27, 0.16) + light * 0.3, green * 0.5);
-	bloom = mix(bloom, petal * (0.25 + light * 1.1) * mix(1.0, 0.8, green), petal_mix);
-	bloom *= 0.92 + own * 0.16;
-	vec3 pine = mix(vec3(0.028, 0.070, 0.034), vec3(0.155, 0.215, 0.075), clamp(light * 1.7 - 0.22 + (0.5 - UV.y) * 0.45, 0.0, 1.0));
-	pine *= mix(vec3(0.82, 0.96, 1.08), vec3(1.14, 1.03, 0.82), own);
-	c = mix(bloom, pine, needles);
+	float seen = light;
+	light = mix(light, 0.31, far * 0.55 * (1.0 - needles));   // no glitter in the distance
+	float green = smoothstep(0.0, 0.10, t.g - t.r) * (1.0 - far * 0.6);
+	float bough = COLOR.r;                                   // whole boughs differ a little
+	float deep = 1.0 - smoothstep(0.15, 0.75, COLOR.a);
+	vec3 bloom = mix(vec3(0.50, 0.215, 0.275), vec3(1.0, 0.84, 0.855), smoothstep(0.08, 0.50, light));
+	bloom = mix(bloom, bloom * vec3(0.98, 0.74, 0.80), smoothstep(0.35, 0.8, bough) * 0.55 + deep * 0.45);
+	bloom = mix(bloom, vec3(0.20, 0.135, 0.075) + light * vec3(0.20, 0.22, 0.05), green * 0.75);
+	vec3 turned = petal * (0.02 + seen * 1.75) * mix(1.0, 0.75, green) * mix(vec3(0.72, 0.60, 0.80), vec3(1.30, 1.65, 0.95), bough * 0.55 + own * 0.45) * mix(1.0, 0.6, deep);
+	bloom = mix(bloom, turned, petal_mix);
+	bloom *= 0.88 + own * 0.20;
+	float tip = clamp(light * 2.1 - 0.30 + (0.5 - UV.y) * 0.35, 0.0, 1.0);
+	vec3 pine = mix(vec3(0.022, 0.058, 0.034), vec3(0.175, 0.235, 0.075), tip * mix(1.0, 0.45, deep));
+	pine *= mix(vec3(0.78, 0.95, 1.10), vec3(1.22, 1.06, 0.78), bough * 0.7 + own * 0.3);
+	c = mix(bloom, pine, needles) * (1.0 + shine * 0.16);     // a gust turns the leaves' pale side
 	float lie = snow * smoothstep(0.1, 0.8, up_dir.y) * mix(0.9, smoothstep(0.75, 0.35, UV.y), needles);
 	BACKLIGHT = c * mix(0.45, 0.22, needles) * open;
 #else
 	float crown = mix(smoothstep(0.58, 0.68, COLOR.r) * smoothstep(0.50, 0.58, COLOR.b / max(COLOR.r, 0.01)), smoothstep(0.0, 0.03, COLOR.g - COLOR.r), needles);
-	vec3 inner = mix(mix(vec3(0.50, 0.33, 0.35), petal * 0.5, petal_mix), vec3(0.040, 0.070, 0.032), needles);
+	vec3 inner = mix(mix(vec3(0.30, 0.165, 0.18), petal * 0.28, petal_mix), vec3(0.018, 0.036, 0.020), needles);
 	// Bark: long plates with dark cracks between them, pale lichen on the weather side.
 	float turn = atan(at.z, at.x);
 	vec2 b = vec2(turn * 0.45 + at.x * 1.6 + at.z * 1.1, at.y * 0.55);

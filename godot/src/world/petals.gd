@@ -72,6 +72,9 @@ func _ready() -> void:
 	WorldEvents.location_exited.connect(func(): _indoors = false)
 
 func _process(delta: float) -> void:
+	for e in _emitters:                       # a gust carries them off sideways
+		var g := Foliage.gust(e.global_position) * (0.5 + WeatherManager.wind)
+		e.gravity = Vector3(0.03 + 0.62 * g, -0.15 + 0.07 * g, 0.02 + 0.36 * g)
 	_tick -= delta
 	if _tick > 0.0 or _player == null:
 		return

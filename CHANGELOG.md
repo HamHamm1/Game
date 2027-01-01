@@ -13,6 +13,14 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.32 — Open, feathery trees that move in the wind `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. Seen only in renders and a film made on a computer without a graphics card. The user asked for the trees of M2.31 to be adjusted before any build: more beautiful, more detail, moving in the wind.
+
+- **Crowns** (`dress.py`, `sprays.py`): still the owner's trees, dressed with the owner's flowers and grass blades. The smooth ball is gone: boughs stand apart with air and branches between them, sprigs of blossom reach outwards at the edge and hang below, pines are in layers of needle tufts. Boughs differ in tint, the inside is darker. 5-11 thousand triangles near, 2-3 thousand far.
+- **Wind** (`wind.gdshaderinc`): gusts cross the village in waves and take grass, trees and falling petals together (`Foliage.gust`, `Petals`). Trunks lean, boughs ride up and down, sprays shiver. Stronger in rain, nearly still in mist.
+- The woods on the mountains use new pictures of these trees; they do not move.
+
 ### Phase 2 M2.31 — Trees with real blossom and needles, mountains all round `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card; cut-out leaves cost a phone more per pixel than smooth crowns did, how much is unknown. The user said the trees lack detail and asked for mountains around the village so that it does not feel empty.
