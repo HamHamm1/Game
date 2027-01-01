@@ -1,0 +1,36 @@
+{
+  "id": "sota_treasure",
+  "title": "หีบสมบัติของนักสำรวจ",
+  "giver": "sota",
+  "needs": [
+    {
+      "item": "pinecone",
+      "qty": 2,
+      "label": "ลูกสน",
+      "where": "เก็บจากต้นสน"
+    },
+    {
+      "item": "stone",
+      "qty": 1,
+      "label": "หินเกลี้ยง",
+      "where": "เก็บจากกองหิน"
+    },
+    {
+      "item": "flower",
+      "qty": 1,
+      "label": "ดอกไม้ป่า",
+      "where": "เก็บจากกอดอกไม้"
+    }
+  ],
+  "return_text": "เอาไปให้ Sota",
+  "reward": [
+    {
+      "item": "egg",
+      "qty": 1,
+      "label": "ไข่"
+    }
+  ],
+  "affinity": {
+    "sota": 1
+  }
+}

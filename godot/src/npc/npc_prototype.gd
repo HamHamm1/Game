@@ -33,6 +33,9 @@ enum State { IDLE, ROAMING, RESTING, TALKING, WORKING, EATING, SHOPPING, GOING_H
 @export var dialogue_id: String = ""
 @export var interact_verb: String = "TALK"
 @export var walk_speed: float = 1.35
+## Beside a grown-up of 1.7 m, and how far the back is bent (degrees).
+@export var size: float = 1.0
+@export var stoop: float = 0.0
 ## Visual-model forward correction, applied to the ModelRoot container (NOT to the
 ## navigation/character yaw). The imported GLB's front was verified (offscreen
 ## render) to face +Z — the same forward the movement yaw uses — so the correction
@@ -62,6 +65,8 @@ var _talk_timer: float = 0.0
 var _voice: AudioStreamPlayer3D
 ## Someone else to look at for now (Chatter); INF = the player when near.
 var attention: Vector3 = Vector3.INF
+## Where the feet go when sitting down, if the seat itself keeps the body off; INF = here.
+var perch: Vector3 = Vector3.INF
 var _straight: Vector3 = Vector3.INF   # set while walking a straight line, off the navmesh
 
 func _ready() -> void:
@@ -92,6 +97,7 @@ func _build_model() -> void:
 	_model_root = Node3D.new()
 	_model_root.name = "ModelRoot"
 	_model_root.rotation.y = deg_to_rad(model_yaw_deg)
+	_model_root.scale = Vector3.ONE * size
 	add_child(_model_root)
 	_model = packed.instantiate() as Node3D
 	_model_root.add_child(_model)
@@ -102,6 +108,8 @@ func _build_model() -> void:
 	if _skeleton != null:
 		life = NpcLife.new()
 		life.name = "NpcLife"
+		life.size = size
+		life.stoop = stoop
 		_skeleton.add_child(life)
 
 func _build_agent() -> void:
@@ -120,10 +128,10 @@ func _build_collision() -> void:
 	var cs := CollisionShape3D.new()
 	cs.name = "BodyCollision"
 	var cap := CapsuleShape3D.new()
-	cap.radius = 0.28
-	cap.height = 1.6
+	cap.radius = 0.28 * size
+	cap.height = 1.6 * size
 	cs.shape = cap
-	cs.position = Vector3(0.0, 0.8, 0.0)
+	cs.position = Vector3(0.0, 0.8 * size, 0.0)
 	add_child(cs)
 
 func _build_interaction() -> void:
@@ -131,6 +139,15 @@ func _build_interaction() -> void:
 	it.name = "NpcInteractable"
 	it.npc = self
 	add_child(it)
+
+## Name, body and ways from data/villagers.json. Before it enters the tree.
+func become(v: Dictionary) -> void:
+	display_name = v["name"]
+	dialogue_id = v["id"]
+	model = v.get("model", MODEL)
+	walk_speed = float(v["speed"])
+	size = float(v.get("size", 1.0))
+	stoop = float(v.get("stoop", 0.0))
 
 # --- public API (roaming brain + future systems drive these) ----------------
 
@@ -186,7 +203,7 @@ func take_pose(p: NpcLife.Pose, now: bool = false) -> void:
 
 ## Where to look to meet their eyes.
 func head_point() -> Vector3:
-	return life.head_at if life != null and life.head_at != Vector3.INF else global_position + Vector3.UP * 1.55
+	return life.head_at if life != null and life.head_at != Vector3.INF else global_position + Vector3.UP * 1.55 * size
 
 func is_seated() -> bool:
 	return life != null and life.is_seated()
@@ -333,6 +350,9 @@ func _physics_process(delta: float) -> void:
 	if life != null:
 		life.walking = moving
 		life.pace = Vector2(velocity.x, velocity.z).length()
+		var down := life.seated_on_edge()
+		var slide := global_basis.inverse() * (perch - global_position) if perch != Vector3.INF and down > 0.0 else Vector3.ZERO
+		_model_root.position = Vector3(slide.x, 0.0, slide.z) * down + Vector3.UP * life.seat_lift()
 
 	# Auto-end a held conversation when no dialogue system is driving it.
 	if _state == State.TALKING and talk_hold_seconds > 0.0:

@@ -7,7 +7,7 @@ extends Node
 ## A file has ordered `entries` ({when, node}; the first that matches opens the
 ## conversation) and `nodes` ({do, lines, choices | next}). A line is a string, or
 ## a list of {when, text} of which the first match is spoken, or {who, text} when another
-## villager standing by says it. Instead of choices a node
+## villager standing by says it (with `when`: only if it fits). Instead of choices a node
 ## may have `ask` {name, hint, next}: the player types a name.
 
 signal changed()   # new text / choices to show, or the conversation ended
@@ -25,6 +25,7 @@ var live: bool = false   # free conversation: TalkPanel shows LiveTalk instead
 var _npc: NpcPrototype
 var _data: Dictionary = {}
 var _node: Dictionary = {}
+var _lines: Array = []   # of the node, less those whose `when` does not fit
 var _line: int = 0
 var _open: bool = false
 var _cache: Dictionary = {}
@@ -70,7 +71,7 @@ func start(id: String, npc: NpcPrototype) -> bool:
 func advance() -> void:
 	if not _open or live or not choices.is_empty() or not asking.is_empty():
 		return
-	if _line + 1 < (_node["lines"] as Array).size():
+	if _line + 1 < _lines.size():
 		_line += 1
 		_show()
 	elif _node.has("next"):
@@ -129,12 +130,12 @@ func _enter(id: String) -> void:
 		end()
 		return
 	StoryState.apply(_node.get("do", {}))
+	_lines = (_node["lines"] as Array).filter(func(l): return not l is Dictionary or StoryState.matches(l.get("when", {})))
 	_line = 0
 	_show()
 
 func _show() -> void:
-	var lines: Array = _node["lines"]
-	var line: Variant = lines[_line]
+	var line: Variant = _lines[_line]
 	var by: NpcPrototype = _npc if is_instance_valid(_npc) else null
 	if line is Dictionary:
 		speaker = Villagers.name_of(line["who"])
@@ -146,7 +147,7 @@ func _show() -> void:
 		by.speak(text)
 	choices = []
 	asking = {}
-	if _line == lines.size() - 1:
+	if _line == _lines.size() - 1:
 		asking = _node.get("ask", {})
 		for c: Dictionary in _node.get("choices", []):
 			if StoryState.matches(c.get("when", {})):

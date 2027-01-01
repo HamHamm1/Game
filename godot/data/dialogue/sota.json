@@ -1,0 +1,873 @@
+{
+  "id": "sota",
+  "entries": [
+    {
+      "when": {
+        "not_flag": "met_sota"
+      },
+      "node": "first_meet"
+    },
+    {
+      "when": {
+        "quest_ready": "sota_treasure"
+      },
+      "node": "treasure_done"
+    },
+    {
+      "when": {
+        "quest": {
+          "sota_treasure": "active"
+        }
+      },
+      "node": "treasure_remind"
+    },
+    {
+      "when": {
+        "quest_ready": "sota_letter"
+      },
+      "node": "letter_done"
+    },
+    {
+      "when": {
+        "quest": {
+          "sota_letter": "active"
+        }
+      },
+      "node": "letter_remind"
+    },
+    {
+      "when": {
+        "affinity": {
+          "sota": 3
+        },
+        "quest": {
+          "sota_treasure": "done",
+          "sota_letter": "none"
+        },
+        "not_flag": "sota_letter_asked"
+      },
+      "node": "letter_ask"
+    },
+    {
+      "when": {
+        "doing": {
+          "sota": "visit"
+        },
+        "not_flag": "seen_room_sota"
+      },
+      "node": "at_home"
+    },
+    {
+      "when": {
+        "doing": {
+          "sota": "visit"
+        }
+      },
+      "node": "at_home_again"
+    },
+    {
+      "when": {
+        "talked_today": "sota"
+      },
+      "node": "again"
+    },
+    {
+      "node": "greet"
+    }
+  ],
+  "nodes": {
+    "first_meet": {
+      "do": {
+        "set_flag": "met_sota"
+      },
+      "lines": [
+        "หยุด! ตรงนี้เป็นเขตนักสำรวจ ต้องบอกชื่อก่อน... เอ๊ะ พี่ตัวโตนี่ งั้นผ่านได้",
+        "ผมชื่อ Sota แปดขวบ มากับยาย ข้ามสะพานเองเลย ไม่ได้จับมือ ...จับนิดเดียว",
+        "ที่นี่มีลำธารจริง ๆ ด้วยพี่ ไหลตลอดเลย ตอนกลางคืนก็ไหล ผมลุกมาดูแล้ว"
+      ],
+      "next": "hub"
+    },
+    "hub": {
+      "lines": [
+        [
+          {
+            "when": {
+              "affinity": {
+                "sota": 5
+              }
+            },
+            "text": "พี่มาแล้ว! ผมมีเรื่องจะเล่าสามเรื่อง ลืมไปแล้วสองเรื่อง"
+          },
+          {
+            "when": {
+              "quest": {
+                "sota_treasure": "done"
+              }
+            },
+            "text": "หีบสมบัติผมซ่อนไว้แล้วนะ ซ่อนดีจนผมก็หาไม่เจอ"
+          },
+          {
+            "text": "พี่อยากรู้อะไร ผมรู้เยอะนะ"
+          }
+        ]
+      ],
+      "choices": [
+        {
+          "when": {
+            "quest": {
+              "sota_treasure": "none"
+            }
+          },
+          "text": "เล่นอะไรอยู่",
+          "next": "treasure_offer"
+        },
+        {
+          "when": {
+            "flag": "sota_letter_asked",
+            "quest": {
+              "sota_letter": "none"
+            }
+          },
+          "text": "เรื่องห่อของถึงแม่",
+          "next": "letter_offer"
+        },
+        {
+          "when": {
+            "not_flag": "sota_like"
+          },
+          "text": "มาอยู่ที่นี่ชอบไหม",
+          "next": "like"
+        },
+        {
+          "when": {
+            "flag": "sota_like",
+            "affinity": {
+              "sota": 3
+            },
+            "not_flag": "sota_mother"
+          },
+          "text": "คิดถึงแม่ไหม",
+          "next": "mother"
+        },
+        {
+          "when": {
+            "affinity": {
+              "sota": 5
+            },
+            "not_flag": "sota_grow"
+          },
+          "text": "โตขึ้นอยากเป็นอะไร",
+          "next": "grow"
+        },
+        {
+          "when": {
+            "flag": "sota_like"
+          },
+          "text": "เล่นกับใครบ่อยที่สุด",
+          "next": "friends"
+        },
+        {
+          "when": {
+            "can_gift": "sota"
+          },
+          "text": "ทำของกินมาฝาก",
+          "next": "gift"
+        },
+        {
+          "when": {
+            "can_do": "plan:sota"
+          },
+          "text": "ไปเล่นด้วยกันไหม",
+          "next": "together"
+        },
+        {
+          "when": {
+            "season": [
+              "summer"
+            ],
+            "not_flag": "sota_summer"
+          },
+          "text": "เข้าหน้าร้อนแล้วนะ",
+          "next": "season_summer"
+        },
+        {
+          "when": {
+            "season": [
+              "autumn"
+            ],
+            "not_flag": "sota_autumn"
+          },
+          "text": "ใบไม้แดงหมดแล้ว",
+          "next": "season_autumn"
+        },
+        {
+          "when": {
+            "season": [
+              "winter"
+            ],
+            "not_flag": "sota_winter"
+          },
+          "text": "หิมะตกแล้ว",
+          "next": "season_winter"
+        },
+        {
+          "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
+          "next": "@live"
+        },
+        {
+          "text": "ไว้คุยกันใหม่",
+          "next": "bye"
+        }
+      ]
+    },
+    "hub_more": {
+      "lines": [
+        "มีอีกไหม ๆ"
+      ],
+      "choices": [
+        {
+          "when": {
+            "quest": {
+              "sota_treasure": "none"
+            }
+          },
+          "text": "เล่นอะไรอยู่",
+          "next": "treasure_offer"
+        },
+        {
+          "when": {
+            "flag": "sota_letter_asked",
+            "quest": {
+              "sota_letter": "none"
+            }
+          },
+          "text": "เรื่องห่อของถึงแม่",
+          "next": "letter_offer"
+        },
+        {
+          "when": {
+            "not_flag": "sota_like"
+          },
+          "text": "มาอยู่ที่นี่ชอบไหม",
+          "next": "like"
+        },
+        {
+          "when": {
+            "flag": "sota_like",
+            "affinity": {
+              "sota": 3
+            },
+            "not_flag": "sota_mother"
+          },
+          "text": "คิดถึงแม่ไหม",
+          "next": "mother"
+        },
+        {
+          "when": {
+            "affinity": {
+              "sota": 5
+            },
+            "not_flag": "sota_grow"
+          },
+          "text": "โตขึ้นอยากเป็นอะไร",
+          "next": "grow"
+        },
+        {
+          "when": {
+            "flag": "sota_like"
+          },
+          "text": "เล่นกับใครบ่อยที่สุด",
+          "next": "friends"
+        },
+        {
+          "when": {
+            "can_gift": "sota"
+          },
+          "text": "ทำของกินมาฝาก",
+          "next": "gift"
+        },
+        {
+          "when": {
+            "can_do": "plan:sota"
+          },
+          "text": "ไปเล่นด้วยกันไหม",
+          "next": "together"
+        },
+        {
+          "when": {
+            "season": [
+              "summer"
+            ],
+            "not_flag": "sota_summer"
+          },
+          "text": "เข้าหน้าร้อนแล้วนะ",
+          "next": "season_summer"
+        },
+        {
+          "when": {
+            "season": [
+              "autumn"
+            ],
+            "not_flag": "sota_autumn"
+          },
+          "text": "ใบไม้แดงหมดแล้ว",
+          "next": "season_autumn"
+        },
+        {
+          "when": {
+            "season": [
+              "winter"
+            ],
+            "not_flag": "sota_winter"
+          },
+          "text": "หิมะตกแล้ว",
+          "next": "season_winter"
+        },
+        {
+          "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
+          "next": "@live"
+        },
+        {
+          "text": "ไว้คุยกันใหม่",
+          "next": "bye"
+        }
+      ]
+    },
+    "treasure_offer": {
+      "lines": [
+        "ผมเป็นนักสำรวจ! แต่ยังไม่มีสมบัติ นักสำรวจต้องมีหีบสมบัติ ยายให้กล่องมาแล้ว",
+        "ต้องมีลูกสนสองลูก หินเกลี้ยงหนึ่งก้อน ดอกไม้หนึ่งดอก พี่เป็นลูกทีมผมได้ไหม"
+      ],
+      "choices": [
+        {
+          "text": "รับทราบ หัวหน้า",
+          "next": "treasure_yes"
+        },
+        {
+          "text": "ไว้ก่อนนะ",
+          "next": "later"
+        }
+      ]
+    },
+    "treasure_yes": {
+      "do": {
+        "start_quest": "sota_treasure"
+      },
+      "lines": [
+        "เย้! ลูกทีมคนแรกของผมเลย อย่าบอกใครนะว่าอยู่ตรงไหน บอกผมคนเดียว"
+      ]
+    },
+    "later": {
+      "lines": [
+        "ก็ได้... ผมรอได้ รอเก่งมาก"
+      ]
+    },
+    "treasure_remind": {
+      "lines": [
+        "ลูกสนสอง หินหนึ่ง ดอกไม้หนึ่ง ผมจดไว้ที่มือแล้ว ดูสิ"
+      ],
+      "next": "hub"
+    },
+    "treasure_done": {
+      "lines": [
+        "พี่เดินมีเสียงกุกกัก! ใช่สมบัติไหม ใช่ไหม"
+      ],
+      "choices": [
+        {
+          "text": "เปิดดูสิ หัวหน้า",
+          "next": "treasure_thanks"
+        },
+        {
+          "text": "ขอเก็บไว้ก่อน",
+          "next": "later"
+        }
+      ]
+    },
+    "treasure_thanks": {
+      "do": {
+        "complete_quest": "sota_treasure"
+      },
+      "lines": [
+        "โห! หินก้อนนี้มีเส้นด้วย เป็นแผนที่แน่ ๆ",
+        "นี่ส่วนแบ่งของพี่ ไข่หนึ่งฟอง แม่ไก่ของ Mio ให้ผมมา จริง ๆ นะ มันเดินหนีไปเอง ผมถือว่าให้"
+      ],
+      "next": "hub_more"
+    },
+    "like": {
+      "do": {
+        "set_flag": "sota_like"
+      },
+      "lines": [
+        "ชอบ! ในเมืองห้ามวิ่งในทางเดิน ห้ามตะโกน ห้ามเลี้ยงกบ",
+        "ที่นี่ผมวิ่งได้จนสุดแล้วค่อยวิ่งกลับ ไม่มีใครเคาะกำแพงเลย"
+      ],
+      "next": "hub_more"
+    },
+    "mother": {
+      "do": {
+        "set_flag": "sota_mother"
+      },
+      "lines": [
+        "คิดถึงตอนจะหลับ แม่ชอบเอามือวางบนหัวผม หนัก ๆ อุ่น ๆ",
+        "ยายก็ทำให้นะ แต่มือยายเบากว่า ผมไม่ได้บอกยายหรอก เดี๋ยวยายเสียใจ พี่อย่าบอกนะ"
+      ],
+      "next": "hub_more"
+    },
+    "grow": {
+      "do": {
+        "set_flag": "sota_grow"
+      },
+      "lines": [
+        "เมื่อวานอยากเป็นช่างไม้แบบลุง Gen วันนี้อยากเป็นปลา",
+        "ถ้าเป็นปลาไม่ได้ ก็จะเป็นคนที่อยู่ที่นี่นาน ๆ แบบ Haruki ก็ได้"
+      ],
+      "next": "hub_more"
+    },
+    "friends": {
+      "lines": [
+        [
+          {
+            "when": {
+              "flag": "koi_named"
+            },
+            "text": "{koi}ไง! ผมไปเยี่ยมทุกเย็นเลย มันไม่ค่อยพูด แต่ Haruki ก็ไม่ค่อยพูด เลยอยู่ด้วยกันได้"
+          },
+          {
+            "text": "Haruki ผมถามเขาวันละยี่สิบข้อ เขาตอบ อืม สิบแปดข้อ แต่อีกสองข้อดีมากเลย"
+          }
+        ]
+      ],
+      "next": "hub_more"
+    },
+    "letter_ask": {
+      "do": {
+        "set_flag": "sota_letter_asked"
+      },
+      "lines": [
+        "พี่... ผมเขียนจดหมายถึงแม่ได้แล้วนะ ยายสอน มีสี่ตัวที่เขียนกลับด้าน แต่แม่อ่านออก"
+      ],
+      "next": "letter_offer"
+    },
+    "letter_offer": {
+      "lines": [
+        "ผมอยากส่งของไปด้วย ให้แม่รู้ว่าที่นี่เป็นยังไง ของกินที่พี่ทำหนึ่งอย่าง กับดอกไม้สองดอก แม่ไม่เคยกินข้าวฝีมือพี่เลย"
+      ],
+      "choices": [
+        {
+          "text": "ได้เลย เดี๋ยวทำให้",
+          "next": "letter_yes"
+        },
+        {
+          "text": "ไว้ก่อนนะ",
+          "next": "later"
+        }
+      ]
+    },
+    "letter_yes": {
+      "do": {
+        "start_quest": "sota_letter"
+      },
+      "lines": [
+        "เอาแบบที่เดินทางไกลได้นะพี่ ห้ามหก"
+      ]
+    },
+    "letter_remind": {
+      "lines": [
+        "ของกินหนึ่ง ดอกไม้สอง ผมพับกระดาษห่อรอแล้ว พับใหม่สามรอบ"
+      ],
+      "next": "hub"
+    },
+    "letter_done": {
+      "lines": [
+        "ครบแล้วใช่ไหมพี่ ผมล้างมือแล้วนะ พร้อมห่อ"
+      ],
+      "choices": [
+        {
+          "text": "มาห่อด้วยกัน",
+          "next": "letter_thanks"
+        },
+        {
+          "text": "ขอเก็บไว้ก่อน",
+          "next": "later"
+        }
+      ]
+    },
+    "letter_thanks": {
+      "do": {
+        "complete_quest": "sota_letter",
+        "give_piece": "koinobori"
+      },
+      "lines": [
+        "ผมเขียนเพิ่มข้างล่างว่า แม่ครับ คนทำชื่อพี่ พี่เป็นลูกทีมผม",
+        "ยายบอกว่าเดี๋ยวมีพ่อค้าเดินผ่านมา จะฝากเขาไป พี่ว่ากี่วันถึง... สิบวันเหรอ ผมนับถึงสิบได้สบายมาก",
+        "นี่ ธงปลาของผม แม่เย็บให้ตอนผมเกิด ที่นี่ผมมีปลาจริงแล้ว เลยให้พี่เอาไปปัก มันจะได้ว่ายลมที่นี่"
+      ],
+      "next": "hub_more"
+    },
+    "greet": {
+      "lines": [
+        [
+          {
+            "when": {
+              "festival_open": "spring"
+            },
+            "text": "คืนนี้จะลอยกลีบ! ผมเก็บไว้ร้อยยี่สิบกลีบ นับสองรอบ"
+          },
+          {
+            "when": {
+              "festival_open": "summer"
+            },
+            "text": "คืนนี้มีโคม! ลุง Gen ให้ผมถือได้ดวงหนึ่ง ถือเฉย ๆ นะ"
+          },
+          {
+            "when": {
+              "festival_open": "autumn"
+            },
+            "text": "คืนนี้ผมจะไม่หลับ! ยายไม่เชื่อ พี่คอยดูนะ"
+          },
+          {
+            "when": {
+              "festival_open": "winter"
+            },
+            "text": "คืนนี้ได้นอนดึก! ยายสัญญาแล้ว"
+          },
+          {
+            "when": {
+              "festival": "spring"
+            },
+            "text": "ผมยังไม่ง่วง! ไม่ง่วงเลย"
+          },
+          {
+            "when": {
+              "festival": "summer"
+            },
+            "text": "ผมยังไม่ง่วง! ไม่ง่วงเลย"
+          },
+          {
+            "when": {
+              "festival": "autumn"
+            },
+            "text": "ผมยังไม่ง่วง! ไม่ง่วงเลย"
+          },
+          {
+            "when": {
+              "festival": "winter"
+            },
+            "text": "ผมยังไม่ง่วง! ไม่ง่วงเลย"
+          },
+          {
+            "when": {
+              "weather": [
+                "LIGHT_RAIN"
+              ]
+            },
+            "text": "ฝนตก! ยายไม่ให้ออก ผมเลยสำรวจใต้โต๊ะอยู่"
+          },
+          {
+            "when": {
+              "doing": {
+                "sota": "yard"
+              }
+            },
+            "text": "พี่! วิ่งแข่งกันไหม ผมให้พี่เริ่มก่อนก็ได้"
+          },
+          {
+            "when": {
+              "doing": {
+                "sota": "front"
+              }
+            },
+            "text": "ผมเฝ้าบ้านอยู่ ถ้ามีเรือผ่านมาผมจะบอก"
+          },
+          {
+            "when": {
+              "doing": {
+                "sota": "woodpile"
+              }
+            },
+            "text": "ลุง Gen ให้ผมเรียงฟืน ผมเรียงตามความหล่อ"
+          },
+          {
+            "when": {
+              "doing": {
+                "sota": "river"
+              }
+            },
+            "text": "ชู่ว... ผมกำลังเงียบแข่งกับ Haruki ...โอเค แพ้แล้ว"
+          },
+          {
+            "when": {
+              "doing": {
+                "sota": "bridge"
+              }
+            },
+            "text": "พี่ ๆ มองลงไปสิ เงาใหญ่ ๆ นั่นไง เห็นไหม"
+          },
+          {
+            "when": {
+              "doing": {
+                "sota": "hearth"
+              }
+            },
+            "text": "เตานี้กลิ่นดีจัง ผมมายืนเฉย ๆ นะ ไม่ได้รอกินเลย"
+          },
+          {
+            "when": {
+              "doing": {
+                "sota": "in_read"
+              }
+            },
+            "text": "พี่อ่านตัวนี้ออกไหม ผมออกแล้ว แค่ถามดู"
+          },
+          {
+            "when": {
+              "block": [
+                "NIGHT_EARLY",
+                "NIGHT_LATE"
+              ]
+            },
+            "text": "ผมยังไม่ได้นอน ผมแค่หลับตาเดิน"
+          },
+          {
+            "text": "พี่! พี่มาแล้ว!"
+          }
+        ]
+      ],
+      "next": "hub"
+    },
+    "again": {
+      "lines": [
+        [
+          {
+            "when": {
+              "festival_open": "spring"
+            },
+            "text": "คืนนี้จะลอยกลีบ! ผมเก็บไว้ร้อยยี่สิบกลีบ นับสองรอบ"
+          },
+          {
+            "when": {
+              "festival_open": "summer"
+            },
+            "text": "คืนนี้มีโคม! ลุง Gen ให้ผมถือได้ดวงหนึ่ง ถือเฉย ๆ นะ"
+          },
+          {
+            "when": {
+              "festival_open": "autumn"
+            },
+            "text": "คืนนี้ผมจะไม่หลับ! ยายไม่เชื่อ พี่คอยดูนะ"
+          },
+          {
+            "when": {
+              "festival_open": "winter"
+            },
+            "text": "คืนนี้ได้นอนดึก! ยายสัญญาแล้ว"
+          },
+          {
+            "when": {
+              "festival": "spring"
+            },
+            "text": "ผมยังไม่ง่วง! ไม่ง่วงเลย"
+          },
+          {
+            "when": {
+              "festival": "summer"
+            },
+            "text": "ผมยังไม่ง่วง! ไม่ง่วงเลย"
+          },
+          {
+            "when": {
+              "festival": "autumn"
+            },
+            "text": "ผมยังไม่ง่วง! ไม่ง่วงเลย"
+          },
+          {
+            "when": {
+              "festival": "winter"
+            },
+            "text": "ผมยังไม่ง่วง! ไม่ง่วงเลย"
+          },
+          {
+            "text": "พี่อีกแล้ว! ดีเลย เรื่องเมื่อกี้ผมเล่ายังไม่จบ"
+          }
+        ]
+      ],
+      "next": "hub"
+    },
+    "gift": {
+      "do": {
+        "gift_dish": "sota"
+      },
+      "lines": [
+        [
+          {
+            "when": {
+              "gift_is": "onigiri"
+            },
+            "text": "ข้าวปั้น! สามเหลี่ยมด้วย! นักสำรวจทุกคนกินข้าวปั้น"
+          },
+          {
+            "when": {
+              "gift_is": "cherry_sweet"
+            },
+            "text": "หวาน! เชอร์รีหวาน ๆ ผมเก็บเมล็ดไว้ปลูกนะ"
+          },
+          {
+            "text": "ให้ผมเหรอ ทั้งอันเลยเหรอ"
+          }
+        ],
+        [
+          {
+            "when": {
+              "gift_quality": 4
+            },
+            "text": "อร่อยที่สุดในโลก! รวมยายด้วย แต่ห้ามบอกยาย"
+          },
+          {
+            "when": {
+              "gift_quality": 3
+            },
+            "text": "อร่อย! ผมกินหมดก่อนพี่พูดจบอีก"
+          },
+          {
+            "text": "อื้ม ๆ ผมกินได้หมดแหละ ผมกำลังโต"
+          }
+        ]
+      ],
+      "next": "hub_more"
+    },
+    "together": {
+      "lines": [
+        "ไป ๆ ๆ! ไปไหนดีพี่"
+      ],
+      "choices": [
+        {
+          "when": {
+            "can_do": "sota_fish"
+          },
+          "text": "ไปดูปลากัน",
+          "next": "plan_sota_fish"
+        },
+        {
+          "when": {
+            "can_do": "sota_explore"
+          },
+          "text": "ไปสำรวจดงดอกไม้กัน",
+          "next": "plan_sota_explore"
+        },
+        {
+          "when": {
+            "can_do": "sota_visit"
+          },
+          "text": "ไปบ้านฉันไหม",
+          "next": "plan_sota_visit"
+        },
+        {
+          "text": "ไว้ก่อนดีกว่า",
+          "next": "bye"
+        }
+      ]
+    },
+    "plan_sota_fish": {
+      "do": {
+        "plan": "sota_fish"
+      },
+      "lines": [
+        "ผมจะเงียบสุด ๆ เลย เริ่ม... เดี๋ยวนะ ยังไม่เริ่ม เอาเริ่มตอนถึง"
+      ]
+    },
+    "plan_sota_explore": {
+      "do": {
+        "plan": "sota_explore"
+      },
+      "lines": [
+        "ผมนำเอง! พี่คอยดูข้างหลัง เผื่อมีมังกร"
+      ]
+    },
+    "plan_sota_visit": {
+      "do": {
+        "plan": "sota_visit"
+      },
+      "lines": [
+        "บ้านพี่มีห้องลับไหม ไม่มีเหรอ ผมช่วยหาให้ก็ได้"
+      ]
+    },
+    "at_home": {
+      "do": {
+        "set_flag": "seen_room_sota"
+      },
+      "lines": [
+        [
+          {
+            "when": {
+              "comfort": 24
+            },
+            "text": "โห เหมือนในนิทานเลย ผมไม่จับอะไรนะ มองเฉย ๆ"
+          },
+          {
+            "when": {
+              "comfort": 14
+            },
+            "text": "ตรงนี้ซ่อนได้ ตรงนั้นก็ซ่อนได้ บ้านพี่ดีมาก"
+          },
+          {
+            "text": "โล่งดี! กลิ้งได้ตั้งสี่รอบ"
+          }
+        ],
+        "ยายบอกว่าห้ามอยู่จนเขาเบื่อ พี่เบื่อยัง ยังนะ"
+      ],
+      "next": "hub"
+    },
+    "at_home_again": {
+      "lines": [
+        "อีกแป๊บเดียวนะพี่ ผมเกือบเจอห้องลับแล้ว"
+      ],
+      "next": "hub"
+    },
+    "bye": {
+      "lines": [
+        [
+          {
+            "when": {
+              "block": [
+                "NIGHT_EARLY",
+                "NIGHT_LATE"
+              ]
+            },
+            "text": "ฝันถึงปลานะพี่!"
+          },
+          {
+            "text": "บ๊ายบาย! เดี๋ยวผมวิ่งตามไปส่ง... ถึงตรงนี้แหละ"
+          }
+        ]
+      ]
+    },
+    "season_summer": {
+      "do": {
+        "set_flag": "sota_summer"
+      },
+      "lines": [
+        "ผมลงน้ำได้ถึงเข่าแล้ว! ยายผูกเชือกไว้กับเอวผมด้วย เหมือนผมเป็นเรือ"
+      ],
+      "next": "hub_more"
+    },
+    "season_autumn": {
+      "do": {
+        "set_flag": "sota_autumn"
+      },
+      "lines": [
+        "ผมกับ Mio แข่งกันหาใบที่แดงที่สุด Mio ชนะ แต่ผมได้ใบที่เหมือนมือที่สุด"
+      ],
+      "next": "hub_more"
+    },
+    "season_winter": {
+      "do": {
+        "set_flag": "sota_winter"
+      },
+      "lines": [
+        "พี่! หิมะมันเงียบ! ผมนึกว่ามันจะมีเสียง",
+        "ผมเก็บไว้ให้แม่ชามหนึ่ง ตอนนี้เป็นน้ำหิมะแล้ว แต่ก็ยังเป็นของจากหิมะนะ"
+      ],
+      "next": "hub_more"
+    }
+  }
+}

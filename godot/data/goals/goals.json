@@ -421,6 +421,48 @@
     "coins": 60
   },
   {
+    "id": "met_fumi",
+    "label": "ทำความรู้จักกับยาย Fumi",
+    "stat": "flag",
+    "of": "met_fumi",
+    "target": 1,
+    "reward": [
+      {
+        "item": "rice",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "met_sota",
+    "label": "ทำความรู้จักกับ Sota",
+    "stat": "flag",
+    "of": "met_sota",
+    "target": 1,
+    "reward": [
+      {
+        "item": "egg",
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "fumi5",
+    "label": "สนิทกับยาย Fumi ระดับ 5",
+    "stat": "affinity",
+    "of": "fumi",
+    "target": 5,
+    "coins": 60
+  },
+  {
+    "id": "sota5",
+    "label": "สนิทกับ Sota ระดับ 5",
+    "stat": "affinity",
+    "of": "sota",
+    "target": 5,
+    "coins": 60
+  },
+  {
     "id": "meal",
     "label": "กินข้าวด้วยกันทั้งหมู่บ้าน",
     "stat": "quest",

@@ -31,5 +31,30 @@
     ],
     "speed": 1.45,
     "favourite": "sakura_rice"
+  },
+  {
+    "id": "fumi",
+    "name": "Fumi",
+    "model": "res://assets/npc/villager_granny.glb",
+    "at": [
+      -15.0,
+      8.0
+    ],
+    "speed": 0.8,
+    "size": 0.89,
+    "stoop": 13.0,
+    "favourite": "rice_porridge"
+  },
+  {
+    "id": "sota",
+    "name": "Sota",
+    "model": "res://assets/npc/villager_boy.glb",
+    "at": [
+      -13.0,
+      10.0
+    ],
+    "speed": 1.7,
+    "size": 0.74,
+    "favourite": "onigiri"
   }
 ]

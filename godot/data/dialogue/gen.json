@@ -188,6 +188,14 @@
         },
         {
           "when": {
+            "flag": "met_fumi",
+            "not_flag": "gen_newcomers"
+          },
+          "text": "เขียนจดหมายไปหายาย Fumi เหรอ",
+          "next": "newcomers"
+        },
+        {
+          "when": {
             "can_gift": "gen"
           },
           "text": "ทำของกินมาฝาก",
@@ -296,6 +304,14 @@
           },
           "text": "Haruki ตอนเด็กเป็นยังไง",
           "next": "about_haruki"
+        },
+        {
+          "when": {
+            "flag": "met_fumi",
+            "not_flag": "gen_newcomers"
+          },
+          "text": "เขียนจดหมายไปหายาย Fumi เหรอ",
+          "next": "newcomers"
         },
         {
           "when": {
@@ -899,6 +915,24 @@
           "text": "...มีก็ได้"
         },
         {
+          "who": "sota",
+          "text": "ผมเห็นกบ! กบตัวใหญ่",
+          "when": {
+            "doing": {
+              "sota": "bridge"
+            }
+          }
+        },
+        {
+          "who": "fumi",
+          "text": "ทุกคนเห็นของที่ตัวเองคิดถึงทั้งนั้นแหละจ้ะ",
+          "when": {
+            "doing": {
+              "fumi": "bridge"
+            }
+          }
+        },
+        {
           "who": "gen",
           "text": "เธอเห็นเป็นรูปอะไร"
         }
@@ -952,6 +986,16 @@
       "lines": [
         "อืม ไม่หนีไปไหน"
       ]
+    },
+    "newcomers": {
+      "do": {
+        "set_flag": "gen_newcomers"
+      },
+      "lines": [
+        "ก็แค่บอกว่าสะพานซ่อมแล้ว สองบรรทัด",
+        "หลังนั้นลุงเป็นคนทำประตูให้เอง ตอนยังหนุ่ม ปิดไว้นานเสียดายไม้ ...ก็แค่นั้นแหละ"
+      ],
+      "next": "hub_more"
     }
   }
 }

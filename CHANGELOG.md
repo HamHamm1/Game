@@ -13,6 +13,25 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.25 — Fumi and Sota move in `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. First two of five new villagers; five people live here now.
+
+- Grandmother Fumi and her grandson Sota cross the bridge once it is repaired (`gen_bridge`
+  done) and take the empty long house. Until then they are nowhere to be met.
+- Bodies: `villager_granny.glb` and `villager_boy.glb`, the owner's own villager reshaped and
+  repainted (`tools/villagers/run.sh`), about 36k triangles each, same skeleton.
+  `villagers.json` now also gives `size`, `stoop` and `speed`; `NpcPrototype.become()` applies them.
+- Each has a day, conversations, a favourite dish, things to do together, two quests
+  (`fumi_pickle`, `fumi_cloth`, `sota_treasure`, `sota_letter`), goals and memories. Haruki, Gen
+  and Mio talk about them and with them; the shared meal and the festivals include them.
+- Fumi weaves at her loom (`does: weave`). A place may have a `seat`, for benches and stools that
+  are solid: the body slides onto it while sitting down, and short people are lifted to its height.
+- Dialogue lines may have a `when`, so nobody speaks who is not there.
+- No new ground, houses or plants.
+- Tests: they wait for the bridge, each has a body of their own size, every place of theirs can
+  be reached, and the meal and the festivals have room and words for all five.
+
 ### Phase 2 M2.24 — Houses that differ, and people living in them `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED.

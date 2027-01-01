@@ -1,0 +1,24 @@
+{
+  "id": "fumi_cloth",
+  "title": "สีของหมู่บ้าน",
+  "giver": "fumi",
+  "needs": [
+    {
+      "item": "flower",
+      "qty": 4,
+      "label": "ดอกไม้ป่า",
+      "where": "เก็บจากกอดอกไม้"
+    },
+    {
+      "item": "pinecone",
+      "qty": 3,
+      "label": "ลูกสน",
+      "where": "เก็บจากต้นสน"
+    }
+  ],
+  "return_text": "เอาไปให้ยาย Fumi ย้อมด้าย",
+  "reward": [],
+  "affinity": {
+    "fumi": 3
+  }
+}

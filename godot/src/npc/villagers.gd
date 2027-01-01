@@ -1,7 +1,7 @@
 class_name Villagers
 extends RefCounted
 ## Who lives here (data/villagers.json): id, name, body, where the region first puts them,
-## walking speed, favourite dish. Everything else about a villager is found by the id:
+## walking speed, favourite dish, `size` beside a grown-up and `stoop` of the back. Everything else about a villager is found by the id:
 ## data/dialogue, schedules, npc_profiles and activities.
 
 const FILE := "res://data/villagers.json"

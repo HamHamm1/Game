@@ -1,4 +1,4 @@
-# Reshapes and repaints the base into `uncle` or `girl`.
+# Reshapes and repaints the base into `uncle`, `girl`, `granny` or `boy`.
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from base import *; import numpy as np, bmesh
 from PIL import Image; from scipy.ndimage import gaussian_filter; from scipy.sparse import coo_matrix
@@ -71,7 +71,44 @@ if who=='girl':
     hv=co-C; r=np.linalg.norm(hv,axis=1); over=np.clip(r-.122,0,None)*hair*(z>1.66); d-=hv/r[:,None]*over[:,None]*.9
     back=smooth((w[:,4]>.5).astype(float),2)*sm(y,-.035,.0)*sm(z,1.40,1.42); low=(1.60-z).clip(0); drop=back*low*2.0; d[:,2]-=drop
     d[:,1]+=back*(sm(low,.0,.12)*.030+sm(low,.08,.2)*.028); d[:,0]+=back*x*sm(low,.02,.14)*.10
+def legs_at():           # the middle of the nearer leg, measured slice by slice
+    hs=np.arange(.08,.56,.03); best=np.full(n,9.); cx=np.zeros(n); cy=np.zeros(n)
+    for sg in(-1,1):
+        mid=[]
+        for h in hs:
+            q=co[(np.abs(z-h)<.02)&(x*sg>.004)]; lo_,hi_=np.percentile(q[:,:2],[3,97],axis=0); mid.append((lo_+hi_)/2)
+        mid=np.array(mid); mid[1:-1]=(mid[:-2]+mid[1:-1]*2+mid[2:])/4
+        qx=np.interp(z,hs,mid[:,0]); qy=np.interp(z,hs,mid[:,1]); r_=np.hypot(x-qx,y-qy); c=r_<best
+        cx[c]=qx[c]; cy[c]=qy[c]; best[c]=r_[c]
+    return cx,cy
+if who=='granny':
+    up=(1-head)*sm(z,1.05,1.25); d[:,0]-=x*.10*up
+    bell=g(z,.98,.16)*(1-arm); d[:,0]+=x*.13*bell; d[:,1]+=y*.12*bell
+    d[:,0]+=np.sign(x)*arm*.010
+    ff=1-hair; jaw=g(z,1.475,.035)*sm(z,1.42,1.45)*ff; d[:,0]-=(x-FX)*.07*jaw
+    jowl=g(z,1.478,.02)*g(np.abs(x-FX),.040,.018)*ff*front; d[:,0]+=(x-FX)*.07*jowl; d[:,2]-=.004*jowl
+    ck=g(z,1.520,.016)*g(np.abs(x-FX),.042,.020)*ff*front; d[:,1]-=.004*ck
+    nose=g(z,1.515,.014)*g(x-FX,0,.018)*front; d[:,0]-=(x-FX)*.06*nose
+    for ex,ez in EY:       # eyes narrowed by smiling
+        q=np.exp(-(((x-ex)/.022)**2+((z-ez)/.012)**2))*front; d[:,2]-=(z-ez)*.30*q
+    lp=np.exp(-((z-1.485)/.011)**2-((x-FX)/.03)**2)*front; d[:,2]+=.010*lp*np.clip(np.abs(x-FX)/.026,0,1)**2; d[:,1]+=.002*lp
+    # a cloth over the hair: no locks, one smooth round
+    hv=co-C; r=np.linalg.norm(hv,axis=1); top=hair*sm(z,1.555,1.59); d-=hv/np.maximum(r,1e-4)[:,None]*(np.where(r>.110,r-.110,(r-.110)*.35)*top*.94)[:,None]
+if who=='boy':
+    up=(1-head)*(1-arm)*sm(z,.85,1.2); d[:,0]-=x*.10*up; d[:,0]-=np.sign(x)*arm*.022
+    belly=g(z,1.04,.10)*(1-arm); d[:,1]-=.018*belly*sm(-y,-.02,.08)
+    cx,cy=legs_at(); rad=np.hypot(x-cx,y-cy)+1e-4; calf=(reg[:,5]<.3)*(1-sm(z,.455,.475))*sm(z,.095,.13)
+    an=np.arctan2(y-cy,x-cx); want=np.interp(z,[.08,.14,.22,.34,.47],[.033,.033,.040,.050,.050])*(1+np.interp(z,[.15,.32,.45],[0,.16,0])*np.sin(an)); k=calf*(want/rad-1); d[:,0]+=(x-cx)*k; d[:,1]+=(y-cy)*k
+    hem=smooth(np.maximum(w[:,1],0),2)*g(z,.505,.045)*(z>.47); d[:,0]+=(x-cx)*.16*hem; d[:,1]+=(y-cy)*.16*hem
+    ff=1-hair; jaw=g(z,1.470,.035)*sm(z,1.42,1.45)*ff; d[:,0]-=(x-FX)*.10*jaw; d[:,2]+=.010*g(z,1.447,.018)*front*ff
+    ck=g(z,1.505,.018)*g(np.abs(x-FX),.046,.022)*ff; d[:,0]+=(x-FX)*.12*ck; d[:,1]-=.005*ck*front
+    nose=g(z,1.515,.017)*g(x-FX,0,.018)*front; d[:,0]-=(x-FX)*.32*nose; d[:,1]+=.007*nose; d[:,2]+=.003*nose
+    for ex,ez in EY:
+        q=np.exp(-(((x-ex)/.021)**2+((z-ez)/.014)**2))*front; d[:,0]+=(x-ex)*.26*q; d[:,2]+=(z-ez)*.42*q
+    lp=np.exp(-((z-1.485)/.012)**2-((x-FX)/.03)**2)*front; d[:,0]-=(x-FX)*.18*lp
 co2=co+smooth(d,2)
+if who=='boy':           # a child's head on a child's body (the game makes all of it smaller)
+    k=sm(z,1.405,1.47)[:,None]*np.maximum(head,hair)[:,None]; piv=np.array([0,hb[1],1.425]); co2=co2+(co2-piv)*.27*k; co2[:,2]-=.030*k[:,0]
 if who=='girl':   # whatever was pulled along with the hair is hair
     e0=co[ed[:,0]]-co[ed[:,1]]; bmv=drop; hp=vhair=None
     vu=np.zeros((n,2)); lo=np.empty(len(me.loops),int); me.loops.foreach_get('vertex_index',lo); uvd=np.empty(len(lo)*2); me.uv_layers[0].data.foreach_get('uv',uvd); uvd=uvd.reshape(-1,2); vu[lo]=uvd
@@ -87,13 +124,15 @@ def tint(mask,rgb,contrast=1.0,top=1.55):
     return np.clip(np.array(rgb)*q[...,None],0,1)
 O=T.copy(); rng=np.random.default_rng(3); X,Y,Z=P[...,0],P[...,1],P[...,2]
 S={'uncle':{0:((.40,.27,.17),.9),1:((.20,.21,.17),1),3:((.20,.25,.33),.8),5:((.30,.20,.12),1),4:((.47,.46,.44),.55)},
-   'girl':{0:((.60,.30,.31),.8),1:((.25,.20,.24),1),3:((.86,.80,.66),.8),5:((.45,.25,.16),1),4:((.17,.095,.065),.8)}}[who]
+   'girl':{0:((.60,.30,.31),.8),1:((.25,.20,.24),1),3:((.86,.80,.66),.8),5:((.45,.25,.16),1),4:((.17,.095,.065),.8)},
+   'granny':{0:((.62,.60,.56),.7),1:((.27,.24,.27),1),3:((.62,.46,.22),.8),5:((.34,.24,.17),1),4:((.50,.49,.48),.5)},
+   'boy':{0:((.60,.43,.20),.75),1:((.19,.25,.33),.9),3:((.62,.20,.15),.8),5:((.42,.27,.16),1),4:((.13,.085,.065),.9)}}[who]
 eye=(Y<hb[1]-.035)&(Z>1.555)&(Z<1.592)&(np.abs(X)<.055)   # keep the eyes
 for k,(c,p) in S.items():
     mk=(R==k)
     if k==4: mk&=~((Y<-.03)&(((X+.037)/.015)**2+((Z-1.551)/.0075)**2<1.0)|(Y<-.03)&(((X-.026)/.018)**2+((Z-1.551)/.0075)**2<1.0))
     s=gaussian_filter(mk.astype(np.float32),1.0)[...,None]; O=O*(1-s)+tint(R==k,c,p,1.12 if k==4 else 1.55)*s
-if who=='uncle':
+if who in('uncle','granny'):
     skin=(R==2)[...,None]; O=np.where(skin,np.clip(O*np.array([.90,.84,.78]),0,1),O)
     noise=gaussian_filter(rng.random((N,N)),.8); noise=(noise-noise.min())/np.ptp(noise)
     def line(pts,wd,st):
@@ -107,15 +146,63 @@ if who=='uncle':
         line([f(.018,1.520),f(.027,1.508),f(.033,1.494)],.0016,.8); line([f(.020,1.538),f(.032,1.535),f(.042,1.539)],.0014,.55); line([f(.022,1.533),f(.033,1.529),f(.044,1.532)],.0014,.35)
         for q in(-.006,0,.006): line([f(.052,1.549+q*.5),f(.061,1.548+q*1.4)],.0010,.5)
     line([(-.02,1.588),(.0,1.590),(.02,1.588)],.0012,.45); line([(-.012,1.597),(.02,1.598)],.0012,.35)
-    beard=beardf(X,Y,Z)*(R==2)
+    beard=beardf(X,Y,Z)*(R==2)*(who=='uncle')
     O=O*(1-.95*beard[...,None])+(np.array([.50,.49,.46])*(.55+.75*noise[...,None]))*.95*beard[...,None]
 if who=='girl':
     lips=np.exp(-((Z-1.485)/.007)**2-((X-FX)/.024)**4)*(Y<-.03)*(R!=4); O=O*(1-.35*lips[...,None])+np.array([.78,.30,.28])*.35*lips[...,None]
     ch=np.exp(-((Z-1.522)/.012)**2-((np.abs(X-FX)-.042)/.014)**2)*(Y<-.0)*(R==2); O=O*(1-.18*ch[...,None])+np.array([.90,.45,.40])*.18*ch[...,None]
+if who=='granny':
+    for sg in(-1,1):
+        line([(FX+sg*.027,1.478),(FX+sg*.031,1.468)],.0013,.25); line([(FX+sg*.040,1.505),(FX+sg*.045,1.492),(FX+sg*.045,1.480)],.0018,.18)
+    for i in(-2,-1,1,2): line([(FX+i*.006,1.4945),(FX+i*.007,1.500)],.0008,.35)
+    lu=T.mean(-1); lu=np.clip(lu/np.median(lu[R==0]),.45,1.5)[...,None]
+    # a quilted indigo waistcoat over pale sleeves; where the arm is, by distance to its bones
+    AR=np.zeros((N,N),bool)
+    for sd in('Left','Right'):
+        q=[np.array((a.matrix_world@a.data.bones[sd+t].head_local)[:]) for t in('Arm','ForeArm','Hand')]
+        for p0,p1 in zip(q[:-1],q[1:]):
+            t=np.clip(((P-p0)@(p1-p0))/((p1-p0)@(p1-p0)),0.12,1)[...,None]; AR|=np.linalg.norm(P-p0-t*(p1-p0),axis=-1)<.135
+    vest=gaussian_filter(((R==0)&~(AR&(np.abs(X)>np.where(X<0,np.where(Y>.03,.135+.035*(Z<1.08),.160),.172)+.016*(Z<1.16)))).astype(np.float32),1.2)[...,None]
+    u=np.where(np.abs(Y)>np.abs(X),X,Y); quilt=np.minimum(np.abs(((u+Z)/.034)%1-.5),np.abs(((u-Z)/.034)%1-.5))
+    V=np.array([.19,.23,.34])*lu*(1-.28*np.exp(-(quilt/.07)**2))[...,None]; O=O*(1-vest)+V*vest
+    sl=((R==0)[...,None]*(1-vest)); st=(np.abs((Z/.026)%1-.5)<.10)[...,None]*sl; O=O*(1-.35*st)+np.array([.36,.38,.46])*lu*.35*st
+    inn=gaussian_filter(((R==4)&(Z<1.447)&(Z>1.3)).astype(np.float32),1)[...,None]; O=O*(1-inn)+np.array([.14,.16,.24])*inn
+    # the cloth on the head, white spots on faded blue
+    cloth=gaussian_filter(((Z>1.606-.50*np.clip(Y+.045,0,.13))&((R==4)|(Z>1.64)|(Y>.03))).astype(np.float32),1.2)[...,None]
+    th=np.arctan2(X-C[0],-(Y-C[1])); ph=Z/.024; row=np.floor(ph); du=((th*.11/.026+.5*(row%2))%1-.5)*.026; dv=(ph%1-.5)*.024
+    dot=np.clip(1.6-np.hypot(du,dv)/.0035,0,1)[...,None]; soft=np.clip(gaussian_filter(T.mean(-1),6)/.10,.85,1.12)[...,None]
+    O=O*(1-cloth)+(np.array([.40,.50,.60])*(1-dot)+np.array([.88,.87,.82])*dot)*soft*cloth
+if who=='boy':
+    sk=np.median(T[(R==2)&(Z>.9)&(Z<1.45)],axis=0); lu=T.mean(-1); lu=np.clip(lu/np.median(lu[R==1]),.7,1.3)
+    leg=gaussian_filter(((Z<.468)&(Z>.05)&(R==1)).astype(np.float32),1.2)[...,None]; O=O*(1-leg)+np.clip(sk*(.93+.07*lu[...,None]),0,1)*leg
+    hemc=(np.exp(-((Z-.482)/.006)**2)*(R==1))[...,None]; O=O*(1-.45*hemc)
+    st=(np.abs(((Z-1.0)/.085)%1-.5)<.16)*(R==0); O=O*(1-st[...,None]*.9)+np.array([.90,.84,.70])*np.clip(T.mean(-1)/np.median(T.mean(-1)[R==0]),.45,1.12)[...,None]*st[...,None]*.9
+    ch=np.exp(-((Z-1.515)/.013)**2-((np.abs(X-FX)-.042)/.015)**2)*(Y<0)*(R==2); O=O*(1-.28*ch[...,None])+np.array([.92,.45,.38])*.28*ch[...,None]
+    px_,pz_=X-FX-.043,Z-1.507; c_,s_=np.cos(.45),np.sin(.45); pu,pv=px_*c_+pz_*s_,-px_*s_+pz_*c_      # a plaster on the cheek
+    pl=((np.abs(pu)<.0125)&(np.abs(pv)<.0042)&(Y<0)&(R==2)).astype(np.float32); pl=gaussian_filter(pl,.8)[...,None]; O=O*(1-pl)+np.array([.93,.87,.76])*pl
 O=np.clip(O,0,1)
 if who=='girl':
     br=np.exp(-((Z-1.5755)/.0035)**2)*(np.abs(X-.03)<.03)*(Y<-.04)*(R==4); O=O*(1-.0*br[...,None])
 Image.fromarray((O*255).astype(np.uint8)).save(f'{who}.png')
+if who=='granny':         # a bun at the nape, in the colour of her own hair
+    q=(R==4)&(Z>1.50)&(Z<1.56)&(Y>.02)
+    vs=np.median(O[q],axis=0); O8=np.asarray(Image.open(f'{who}.png')).copy()
+    # a free corner of the picture for it: strands wound round
+    from scipy.ndimage import uniform_filter
+    fr=uniform_filter(b['bad'].astype(np.float32),72); fr[:40]=fr[-40:]=0; fr[:,:40]=fr[:,-40:]=0; cy_,cx_=np.unravel_index(np.argmax(fr),fr.shape); print('free',fr.max(),cx_,cy_)
+    yy,xx=np.mgrid[0:64,0:64]; wind=.95+.07*np.sin(yy*.9+2*np.sin(xx*.2))+.05*rng.standard_normal((64,64))
+    O8[cy_-32:cy_+32,cx_-32:cx_+32]=np.clip(vs*wind[...,None]*255,0,255); Image.fromarray(O8).save(f'{who}.png')
+    bm=bmesh.new(); bm.from_mesh(me); uvl=bm.loops.layers.uv[0]; dl=bm.verts.layers.deform.verify(); hi=m.vertex_groups['Head'].index
+    from mathutils import Matrix
+    for cen,rr in((( -.002,.098,1.497),(.043,.036,.040)),):
+        rot=Matrix.Translation([c*100 for c in cen])@Matrix.Rotation(.5,4,'X')@Matrix.Diagonal([r*100 for r in rr]+[1])
+        new=bmesh.ops.create_uvsphere(bm,u_segments=28,v_segments=18,radius=1,matrix=rot)['verts']; inv=rot.inverted()
+        for v in new: v[dl][hi]=1
+        for f in {f for v in new for f in v.link_faces}:
+            f.smooth=True
+            for l in f.loops:
+                c=inv@l.vert.co; l[uvl].uv=((cx_+(.5+.45*c.x-.5)*58)/N,1-(cy_+(.45*c.z)*58)/N)
+    bm.to_mesh(me); bm.free()
 im=bpy.data.images.load(os.path.abspath(f'{who}.png'))   # colour and glow: the base lights itself with its own colours
 for q in me.materials[0].node_tree.nodes:
     if q.type=='TEX_IMAGE': q.image=im

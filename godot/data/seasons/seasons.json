@@ -72,7 +72,9 @@
       "place": {
         "haruki": "river",
         "gen": "river",
-        "mio": "river"
+        "mio": "river",
+        "fumi": "river",
+        "sota": "river"
       }
     }
   },
@@ -147,7 +149,9 @@
       "place": {
         "haruki": "river",
         "gen": "river",
-        "mio": "river"
+        "mio": "river",
+        "fumi": "river",
+        "sota": "river"
       }
     }
   },
@@ -223,7 +227,9 @@
       "place": {
         "haruki": "bridge",
         "gen": "bridge_side",
-        "mio": "bridge"
+        "mio": "bridge",
+        "fumi": "bridge",
+        "sota": "bridge"
       }
     }
   },
@@ -293,7 +299,9 @@
       "place": {
         "haruki": "hearth",
         "gen": "hearth",
-        "mio": "hearth"
+        "mio": "hearth",
+        "fumi": "hearth",
+        "sota": "hearth"
       }
     }
   }

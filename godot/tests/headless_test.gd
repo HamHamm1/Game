@@ -892,7 +892,8 @@ func _test_home_life() -> void:
 				var w := people.way(door, to)
 				_check(w.size() >= 2 and w[maxi(w.size() - 2, 0)].distance_to(to) < 0.9 and plan.is_free(to, 0.15), "%s can get to %s (%.1f m short)" % [v["id"], id, w[maxi(w.size() - 2, 0)].distance_to(to)])
 				_check(NpcLife.DOES.has(p["does"]) and bool(p["indoors"]) and p["at"] == s.place("home")["at"], "%s: %s is behind their own door" % [v["id"], id])
-				_check(ResourceLoader.exists("res://assets/meshes/home/held_%s.glb" % NpcLife.DOES[p["does"]]["held"]), "%s has something in hand" % id)
+				var held := String(NpcLife.DOES[p["does"]]["held"])
+				_check(held == "" or ResourceLoader.exists("res://assets/meshes/home/held_%s.glb" % held), "%s has something in hand" % id)
 		people.free()
 		pieces.free()
 	_check(many >= 6, "several houses have more than one room (%d)" % many)
@@ -923,7 +924,7 @@ func _test_seasons() -> void:
 	TimeManager.day_index = 40
 	Seasons._on_day(40)
 	_check(Seasons.id() == "spring" and Seasons.day_of() == 0 and Seasons.festival_in() == -1 and not Seasons.is_festival(), "the blossom waits for the story")
-	StoryState.load_save_data({"flags": ["story_done", "met_haruki", "met_gen", "met_mio"], "quests": {"haruki_supper": "done"}, "affinity": {"haruki": 5, "gen": 3, "mio": 3}})
+	StoryState.load_save_data({"flags": ["story_done", "met_haruki", "met_gen", "met_mio", "met_fumi", "met_sota"], "quests": {"haruki_supper": "done", "gen_bridge": "done"}, "affinity": {"haruki": 5, "gen": 3, "mio": 3}})
 	Seasons._on_day(40)
 	var order: Array = range(40, 63).map(func(d): return Seasons.season(d)["id"])
 	_check(order[1] == "spring" and order[2] == "summer" and order[7] == "autumn" and order[12] == "winter" and order[17] == "spring" and order[22] == "summer", "summer comes two days later, five days each %s" % [order])
@@ -940,7 +941,7 @@ func _test_seasons() -> void:
 		for n: Dictionary in f["bring"]:
 			ok = ok and (n.get("dish", false) or ItemRegistry.has_definition(StringName(n["item"])))
 		_check(ok, "%s: its things exist" % s["id"])
-	# Each festival: dry, everyone there and apart, held once, spoken by all three.
+	# Each festival: dry, everyone there and apart, held once, spoken by everybody.
 	for i in 4:
 		var day: int = [60, 45, 50, 55][i]
 		var s: Dictionary = Seasons.all()[i]
@@ -956,7 +957,7 @@ func _test_seasons() -> void:
 			_check(at == f["place"][v["id"]], "%s: %s comes" % [s["id"], v["id"]])
 			spots.append(sch.path_to(at)[-1])
 			StoryState.set_doing(v["id"], at, "x")
-		_check(spots[0].distance_to(spots[1]) >= 1.0 and spots[1].distance_to(spots[2]) >= 1.0 and spots[0].distance_to(spots[2]) >= 1.0, "%s: room for all" % s["id"])
+		_check(spots.all(func(a): return spots.filter(func(b): return a.distance_to(b) < 1.0).size() == 1), "%s: room for all" % s["id"])
 		_check(Seasons.as_tasks().size() == 1 and not Seasons.is_ready(s["id"]) and not Seasons.celebrate(s["id"]), "%s: empty hands cannot hold it" % s["id"])
 		for n: Dictionary in f["bring"]:
 			if n.get("dish", false):
@@ -980,7 +981,7 @@ func _test_seasons() -> void:
 				DialogueManager.advance()
 			else:
 				DialogueManager.choose(0)
-		_check(spoke.size() == 3 and Seasons.was_kept() and StoryState.has_flag("fest_" + s["id"]), "%s: held, all speak %s" % [s["id"], spoke.keys()])
+		_check(spoke.size() == Villagers.all().size() and Seasons.was_kept() and StoryState.has_flag("fest_" + s["id"]), "%s: held, all speak %s" % [s["id"], spoke.keys()])
 		_check(Seasons.is_glowing() and Seasons.as_tasks().is_empty() and not Seasons.is_ready(s["id"]) and player.inventory.best_dish() == null, "%s: once, and the food is shared" % s["id"])
 	_check(Seasons.kinds_kept() == 4 and Goals.value(Goals.all().filter(func(g): return g["id"] == "festivals")[0]) == 4, "four festivals make the goal")
 	# What the season gives.
@@ -1023,7 +1024,7 @@ func _test_villagers() -> void:
 			_check(p.is_empty() or (s.place_ids().has(p["place"])
 				and DialogueManager.definition(id)["nodes"][Together.activity(a)["node"]]["do"] == {"plan": a}), "%s: activity '%s'" % [id, a])
 	# Nobody stands where another does at the same time.
-	StoryState.load_save_data({"quests": {"haruki_supper": "done"}})
+	StoryState.load_save_data({"quests": {"haruki_supper": "done", "gen_bridge": "done"}})
 	var crowded: Array[String] = []
 	for m in range(0, 1440, 10):
 		for rain: bool in [false, true]:
@@ -1043,6 +1044,29 @@ func _test_villagers() -> void:
 		StoryState.load_save_data({"quests": {"haruki_supper": state}} if state != "none" else {})
 		_check((NpcSchedule.load_for("gen").place_id(700, false) == "away") == (state != "done")
 			and (NpcSchedule.load_for("mio").place_id(700, true) == "away") == (state != "done"), "supper %s: %s" % [state, "here" if state == "done" else "still away"])
+	# Fumi and Sota wait for a bridge that holds.
+	for state: String in ["none", "active", "done"]:
+		StoryState.load_save_data({"quests": {"haruki_supper": "done"} if state == "none" else {"haruki_supper": "done", "gen_bridge": state}})
+		for id: String in ["fumi", "sota"]:
+			_check((NpcSchedule.load_for(id).place_id(700, false) == "away") == (state != "done")
+				and (NpcSchedule.load_for(id).place_id(700, true) == "away") == (state != "done"), "bridge %s: %s %s" % [state, id, "here" if state == "done" else "not yet"])
+	# A child and a bent old woman on the same skeleton: smaller, and still whole.
+	for id: String in ["fumi", "sota"]:
+		var small := NpcPrototype.new()
+		small.become(Villagers.get_one(id))
+		add_child(small)
+		var size := float(Villagers.get_one(id)["size"])
+		var cap := (small.get_node("BodyCollision") as CollisionShape3D).shape as CapsuleShape3D
+		_check(small.has_animation() and is_equal_approx(small.life.size, size) and is_equal_approx(cap.height, 1.6 * size), "%s has a body of their own size" % id)
+		small.take_pose(NpcLife.Pose.SIT, true)
+		_check(small.life.seat_lift() > 0.0, "%s is lifted onto a bench" % id)
+		small.free()
+	# A line with a `when` is said only if it fits.
+	StoryState.load_save_data({"flags": ["met_haruki"]})
+	DialogueManager.start("mio", null)
+	DialogueManager._enter("meal_eat")
+	_check(DialogueManager._lines.size() == 7, "who is not there says nothing (%d)" % DialogueManager._lines.size())
+	DialogueManager.end()
 	# A task belongs to who asked for it, in the live talk too.
 	StoryState.load_save_data({"quests": {"haruki_supper": "done", "gen_warm": "active"}, "flags": ["met_haruki", "met_gen"], "affinity": {"haruki": 5, "gen": 1, "mio": 1}})
 	TimeManager.minutes_into_day = 600
@@ -1064,7 +1088,7 @@ func _test_villagers() -> void:
 		var liked := StoryState.affinity(v["id"]) - had
 		_check(liked >= 2, "%s likes their favourite (+%d)" % [v["id"], liked])
 	# The village meal: three dishes, everybody at the hearth, everybody speaks.
-	StoryState.load_save_data({"quests": {"haruki_supper": "done", "river_dinner": "done", "mio_basket": "done", "mio_taste": "done", "village_meal": "active"}, "flags": ["met_haruki", "met_gen", "met_mio", "meal_asked"], "affinity": {"haruki": 5, "gen": 3, "mio": 6}})
+	StoryState.load_save_data({"quests": {"haruki_supper": "done", "river_dinner": "done", "mio_basket": "done", "mio_taste": "done", "gen_bridge": "done", "village_meal": "active"}, "flags": ["met_haruki", "met_gen", "met_mio", "met_fumi", "met_sota", "meal_asked"], "affinity": {"haruki": 5, "gen": 3, "mio": 6}})
 	var gather := Villagers.all().all(func(v): return NpcSchedule.load_for(v["id"]).place_id(1100, false) == "hearth")
 	_check(gather, "everybody comes to the hearth")
 	TimeManager.minutes_into_day = 1100
@@ -1085,7 +1109,7 @@ func _test_villagers() -> void:
 			break
 		spoke[DialogueManager.speaker] = true
 		DialogueManager.advance()
-	_check(spoke.size() == 3, "all three speak at the meal %s" % [spoke.keys()])
+	_check(spoke.size() == Villagers.all().size(), "everybody speaks at the meal %s" % [spoke.keys()])
 	_check(_pick_choice("meal_seat"), "and the player answers")
 	_talk_on()
 	_check(StoryState.has_flag("meal_done") and StoryState.quest_state("village_meal") == "done" and player.inventory.total_of(&"stew") == 0, "the meal is eaten")
@@ -1103,7 +1127,7 @@ func _test_villagers() -> void:
 			if k not in StoryState.CONDITIONS: bad.append(t["id"] + " when")
 	_check(bad.is_empty() and ids.size() == Chatter.all().size(), "overheard talk is sound %s" % [bad])
 	# Each exchange can really happen: the places are close, at the same hour of some day.
-	StoryState.load_save_data({"quests": {"haruki_supper": "done"}})
+	StoryState.load_save_data({"quests": {"haruki_supper": "done", "gen_bridge": "done"}})
 	var never: Array[String] = []
 	for t: Dictionary in Chatter.all():
 		var minutes := 0

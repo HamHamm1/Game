@@ -1,0 +1,39 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://c3tppfnm4b266"
+path.s3tc="res://.godot/imported/villager_granny_granny.jpg-6ce01be67ba877b86391f129ac80e0f1.s3tc.ctex"
+path.etc2="res://.godot/imported/villager_granny_granny.jpg-6ce01be67ba877b86391f129ac80e0f1.etc2.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "f23bcdc7ee8b2950e84ce0ea6ac3f78b"
+}
+
+[deps]
+
+source_file="res://assets/npc/villager_granny_granny.jpg"
+dest_files=["res://.godot/imported/villager_granny_granny.jpg-6ce01be67ba877b86391f129ac80e0f1.s3tc.ctex", "res://.godot/imported/villager_granny_granny.jpg-6ce01be67ba877b86391f129ac80e0f1.etc2.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1

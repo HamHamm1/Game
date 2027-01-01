@@ -583,5 +583,281 @@
         "text": "ปีไหนลำธารเงียบ ปีนั้นค่อยห่วง"
       }
     ]
+  },
+  {
+    "id": "front_far",
+    "at": {
+      "fumi": "front",
+      "sota": "front"
+    },
+    "lines": [
+      {
+        "who": "fumi",
+        "text": "เล่นได้ถึงก้อนหินนั้นนะ"
+      },
+      {
+        "who": "sota",
+        "text": "ก้อนไหน"
+      },
+      {
+        "who": "fumi",
+        "text": "ก้อนที่หลานยืนอยู่เลยไปแล้วน่ะ"
+      }
+    ]
+  },
+  {
+    "id": "front_ship",
+    "at": {
+      "fumi": "front",
+      "sota": "front"
+    },
+    "lines": [
+      {
+        "who": "sota",
+        "text": "ยาย เรือจะมาวันไหน"
+      },
+      {
+        "who": "fumi",
+        "text": "ลำธารนี้ไม่มีเรือจ้ะ"
+      },
+      {
+        "who": "sota",
+        "text": "งั้นผมจะทำลำแรก"
+      }
+    ]
+  },
+  {
+    "id": "river_quiet_game",
+    "at": {
+      "haruki": "river",
+      "sota": "river"
+    },
+    "lines": [
+      {
+        "who": "sota",
+        "text": "ปลานอนยังไง"
+      },
+      {
+        "who": "haruki",
+        "text": "ลืมตานอน"
+      },
+      {
+        "who": "sota",
+        "text": "งั้นมันก็เห็นฝันกับเห็นเราพร้อมกันเลยสิ"
+      },
+      {
+        "who": "haruki",
+        "text": "...อืม น่าจะใช่"
+      }
+    ]
+  },
+  {
+    "id": "river_questions",
+    "at": {
+      "haruki": "river",
+      "sota": "river"
+    },
+    "lines": [
+      {
+        "who": "sota",
+        "text": "Haruki ชอบสีอะไร"
+      },
+      {
+        "who": "haruki",
+        "text": "สีน้ำ"
+      },
+      {
+        "who": "sota",
+        "text": "น้ำไม่มีสี"
+      },
+      {
+        "who": "haruki",
+        "text": "นั่นแหละ"
+      }
+    ]
+  },
+  {
+    "id": "wood_count",
+    "at": {
+      "gen": "woodpile",
+      "sota": "woodpile"
+    },
+    "lines": [
+      {
+        "who": "sota",
+        "text": "สี่สิบสาม สี่สิบสี่ ลุงอย่าเพิ่งหยิบ!"
+      },
+      {
+        "who": "gen",
+        "text": "ลุงจะผ่า"
+      },
+      {
+        "who": "sota",
+        "text": "ผ่าแล้วก็ต้องนับใหม่เป็นสองเลยนะ"
+      },
+      {
+        "who": "gen",
+        "text": "...ลุงถึงต้องมีคนช่วยไง"
+      }
+    ]
+  },
+  {
+    "id": "wood_hammer",
+    "at": {
+      "gen": "woodpile",
+      "sota": "woodpile"
+    },
+    "lines": [
+      {
+        "who": "sota",
+        "text": "ผมถือค้อนได้ไหม"
+      },
+      {
+        "who": "gen",
+        "text": "ถือได้ ตอกยังไม่ได้"
+      },
+      {
+        "who": "sota",
+        "text": "ต่างกันยังไง"
+      },
+      {
+        "who": "gen",
+        "text": "นิ้ว"
+      }
+    ]
+  },
+  {
+    "id": "bridge_koi_boy",
+    "at": {
+      "haruki": "bridge",
+      "sota": "bridge"
+    },
+    "lines": [
+      {
+        "who": "sota",
+        "text": "มันอายุเท่าไหร่"
+      },
+      {
+        "who": "haruki",
+        "text": "แก่กว่าฉัน"
+      },
+      {
+        "who": "sota",
+        "text": "แก่กว่ายายไหม"
+      },
+      {
+        "who": "haruki",
+        "text": "อย่าไปถามยายนะ"
+      }
+    ]
+  },
+  {
+    "id": "river_tea",
+    "at": {
+      "fumi": "river",
+      "mio": "river"
+    },
+    "lines": [
+      {
+        "who": "mio",
+        "text": "ยาย สอนฉันทอผ้าได้ไหม"
+      },
+      {
+        "who": "fumi",
+        "text": "ได้จ้ะ นั่งเงียบ ๆ ได้สักชั่วโมงไหมล่ะ"
+      },
+      {
+        "who": "mio",
+        "text": "...มีวิธีอื่นไหม"
+      }
+    ]
+  },
+  {
+    "id": "river_wash",
+    "at": {
+      "fumi": "river",
+      "mio": "river"
+    },
+    "lines": [
+      {
+        "who": "fumi",
+        "text": "ในเมืองหนูทำร้านซักผ้าใช่ไหม"
+      },
+      {
+        "who": "mio",
+        "text": "ใช่! ซักเก่งมาก แต่พับไม่ตรงเลยสักผืน"
+      },
+      {
+        "who": "fumi",
+        "text": "ลมที่นี่ไม่ถือหรอกจ้ะ"
+      }
+    ]
+  },
+  {
+    "id": "hearth_pot",
+    "at": {
+      "fumi": "hearth",
+      "haruki": "hearth"
+    },
+    "lines": [
+      {
+        "who": "fumi",
+        "text": "ยังกินข้าวก้นหม้ออยู่หรือเปล่า"
+      },
+      {
+        "who": "haruki",
+        "text": "ตอนนั้นฉันเอาไปให้ปลา"
+      },
+      {
+        "who": "fumi",
+        "text": "ยายรู้จ้ะ ยายถึงขูดไว้ให้สองส่วน"
+      }
+    ]
+  },
+  {
+    "id": "hearth_letter",
+    "at": {
+      "fumi": "hearth",
+      "gen": "hearth"
+    },
+    "lines": [
+      {
+        "who": "fumi",
+        "text": "จดหมายเธอมีสองบรรทัด"
+      },
+      {
+        "who": "gen",
+        "text": "ก็ครบเรื่องแล้ว"
+      },
+      {
+        "who": "fumi",
+        "text": "ยายอ่านอยู่ทั้งคืนเลยนะ"
+      },
+      {
+        "who": "gen",
+        "text": "...มันมีแค่สองบรรทัด"
+      }
+    ]
+  },
+  {
+    "id": "hearth_hungry",
+    "at": {
+      "mio": "hearth",
+      "sota": "hearth"
+    },
+    "lines": [
+      {
+        "who": "sota",
+        "text": "Mio หิวไหม"
+      },
+      {
+        "who": "mio",
+        "text": "หิวมาก"
+      },
+      {
+        "who": "sota",
+        "text": "งั้นเราสองคนไปยืนใกล้ ๆ หม้อ ทำหน้าเศร้า"
+      }
+    ]
   }
 ]

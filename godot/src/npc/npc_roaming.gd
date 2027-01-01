@@ -162,6 +162,7 @@ func _on_scene_moved(id: String) -> void:
 ## Arrived for good: go in, stand and look, or start strolling.
 func _settle() -> void:
 	_settled = true
+	_npc.perch = Vector3(_spot()["seat"][0], 0.0, _spot()["seat"][1]) if _spot().has("seat") else Vector3.INF
 	StoryState.set_doing(_npc.dialogue_id, _place, String(_spot().get("label", "")))
 	if bool(_spot().get("indoors", false)):
 		_npc.set_away(true)

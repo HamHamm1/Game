@@ -81,10 +81,8 @@ func _welcome(id: String, place: String) -> void:
 	var v := Villagers.get_one(id)
 	var n := NpcPrototype.new()
 	n.name = "Guest_" + id
-	n.display_name = v["name"]
-	n.dialogue_id = id
-	n.model = v.get("model", NpcPrototype.MODEL)
-	n.walk_speed = 1.2
+	n.become(v)
+	n.walk_speed = minf(n.walk_speed, 1.2)
 	_at[id] = place
 	var to := _spot(id)
 	add_child(n)
@@ -143,7 +141,9 @@ func _settle(n: NpcPrototype, now: bool = false) -> void:
 	n.look_at_player(global_position + Vector3(look.x, 0.0, look.y))
 	if now:
 		n.face_now(Vector2(global_position.x + look.x, global_position.z + look.y))
-	n.take_pose(NpcLife.Pose.STAND if p.has("spot") and String(p.get("pose", "")) == "" else NpcLife.Pose.GROUND, now)
+	n.perch = global_position + Vector3(p["seat"][0], 0.0, p["seat"][1]) if p.has("seat") else Vector3.INF
+	var pose := String(p.get("pose", "" if p.has("spot") else "ground"))
+	n.take_pose({"": NpcLife.Pose.STAND, "sit": NpcLife.Pose.SIT}.get(pose, NpcLife.Pose.GROUND), now)
 	if n.life != null:
 		n.life.does = String(p.get("does", ""))
 
@@ -183,6 +183,7 @@ func _live(id: String, n: NpcPrototype, delta: float) -> void:
 			"cook": n.sound("sizzle" if randf() < 0.6 else "step_wood", -6.0); _noise[id] = randf_range(2.5, 6.0)
 			"plane": n.sound("shave", -2.0); _noise[id] = NpcLife.PLANE_TIME
 			"read": n.sound("page", -4.0); _noise[id] = randf_range(9.0, 18.0)
+			"weave": n.sound("step_wood", -8.0); _noise[id] = NpcLife.WEAVE_TIME * 0.5
 			"eat", "drink": n.sound("tap", -6.0); _noise[id] = randf_range(5.0, 9.0)
 			_: _noise[id] = 5.0
 	var who := get_tree().get_first_node_in_group(&"player") as Node3D

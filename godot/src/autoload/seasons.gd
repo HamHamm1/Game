@@ -95,7 +95,8 @@ func celebrate(season_id: String) -> bool:
 	_kept = TimeManager.day_index
 	StoryState.hand_over(season()["festival"]["bring"])
 	for v: Dictionary in Villagers.all():
-		StoryState.grow_closer(v["id"])
+		if Villagers.met(v["id"]):
+			StoryState.grow_closer(v["id"])
 	Goals.count("festivals")
 	StoryState.apply({"set_flag": "fest_" + season_id})
 	WorldEvents.story_changed.emit()

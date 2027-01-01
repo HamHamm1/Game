@@ -75,6 +75,7 @@ Two variants of the SAME character:
 |---|---|---|---|
 | Villager (base) | `godot/assets/npc/villager.glb` | 1 mesh · 29,521 tris · **no skeleton / no animation** · full PBR (4 × 2048² : albedo, normal, roughness, metallic) · centred origin, ~1.9 m | canonical full-fidelity static model (kept for a static/high-detail NPC option) |
 | Villager (rigged) | `godot/assets/npc/villager_walk.glb` | 1 skinned mesh · 26,769 tris · **Skeleton3D, 24 bones** · **1 animation** (`Casual_Walk`) · albedo 2048² only · feet at origin, **1.7 m** | the placed NPC prototype (`src/npc/npc_prototype.tscn`) — real rig + walk animation |
+| Villagers reshaped (Gen, Mio, Fumi, Sota) | `godot/assets/npc/villager_{uncle,girl,granny,boy}.glb` | 1 skinned mesh · ~36k tris each · same 24-bone skeleton and walk clip · albedo only | made from the owner's own rigged villager by `tools/villagers/run.sh`, at the owner's request; same rights as that model |
 
 Source: **owner-provided** Meshy AI original; owner holds rights to use in this
 game. Runtime: used unmodified; the render mesh is never used as a collider (a

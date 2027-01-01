@@ -1,0 +1,31 @@
+{
+  "id": "fumi_pickle",
+  "title": "ไหดองใบแรก",
+  "giver": "fumi",
+  "needs": [
+    {
+      "item": "mushroom",
+      "qty": 3,
+      "label": "เห็ดสน",
+      "where": "เก็บใต้ต้นสน"
+    },
+    {
+      "item": "stone",
+      "qty": 2,
+      "label": "หินเกลี้ยง",
+      "where": "เก็บจากกองหิน"
+    }
+  ],
+  "return_text": "เอาไปให้ยาย Fumi",
+  "reward": [
+    {
+      "item": "rice",
+      "qty": 3,
+      "label": "ข้าวสาร"
+    }
+  ],
+  "affinity": {
+    "fumi": 1,
+    "sota": 1
+  }
+}

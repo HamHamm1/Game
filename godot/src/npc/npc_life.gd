@@ -39,9 +39,13 @@ const DOES := {
 	"read": {"held": "book", "eyes": 20.0},
 	"eat": {"held": "bowl", "eyes": 6.0},
 	"drink": {"held": "cup", "eyes": 2.0},
+	"weave": {"held": "", "eyes": 18.0},
 }
 const PLANE_TIME := 1.6     # seconds for one stroke
+const WEAVE_TIME := 2.4     # seconds there and back
 
+var size: float = 1.0         # of the whole body (NpcPrototype scales the model)
+var stoop: float = 0.0        # degrees the back is bent forward; arms and head stay as they were
 var does: String = ""
 var pose: Pose = Pose.STAND
 var walking: bool = false
@@ -82,6 +86,14 @@ func is_seated() -> bool:
 func rise_time() -> float:
 	return _pose_w * (SIT_TIME if _shown == Pose.SIT else GROUND_TIME)
 
+## A short sitter is lifted onto an edge made for grown-ups, feet off the ground.
+func seat_lift() -> float:
+	return 0.45 * (1.0 - size) * seated_on_edge()
+
+## 0-1: how far down on a bench or the like.
+func seated_on_edge() -> float:
+	return smoothstep(0.0, 1.0, _pose_w) if _shown == Pose.SIT else 0.0
+
 ## Wave, standing or sitting; a walker has other things to do.
 func wave() -> void:
 	if not walking and _wave_at == INF:
@@ -114,7 +126,7 @@ func _process_modification() -> void:
 	var walk := NpcMotion.get_one("walk")
 	var sitting := NpcMotion.get_one("sit")
 	var waving := NpcMotion.get_one("wave")
-	_step = fposmod(_step + delta * pace / (walk.speed * walk.seconds), 1.0) if walking else _step
+	_step = fposmod(_step + delta * pace / (walk.speed * size * walk.seconds), 1.0) if walking else _step
 	var wave_w := 0.0
 	if _wave_at != INF:
 		_wave_at += delta
@@ -152,6 +164,8 @@ func _process_modification() -> void:
 		turned.append(own)
 		var rest_global := sk.get_bone_global_rest(i).basis.orthonormalized()
 		var g := own * rest_global
+		if LEAN.has(id) and stoop > 0.0:
+			g = _basis(Vector3(stoop * LEAN[id], 0, 0)) * g
 		var local := g if parent < 0 else globals[parent].inverse() * g
 		globals.append(g)
 		sk.set_bone_pose_rotation(i, local.get_rotation_quaternion())
@@ -165,6 +179,9 @@ func _process_modification() -> void:
 	if _held != null:
 		_hold(sk)
 
+## How much of the stoop each part of the back has.
+const LEAN := {"Spine02": 0.35, "Spine01": 0.7, "Spine": 1.0}
+
 const WORK_BONES := ["Spine", "LeftArm", "LeftForeArm", "LeftHand"]
 
 ## Start and stop: what is in hand comes and goes with the arm.
@@ -176,7 +193,7 @@ func _work(delta: float) -> void:
 		if _held != null:
 			_held.queue_free()
 			_held = null
-		if _doing != "":
+		if _doing != "" and DOES[_doing]["held"] != "":
 			_held = (load("res://assets/meshes/home/held_%s.glb" % DOES[_doing]["held"]) as PackedScene).instantiate() as Node3D
 			_held.top_level = true
 			add_child(_held)
@@ -196,6 +213,9 @@ func _work_turn(bone: String) -> Vector3:
 		"plane":
 			var k := sin(_t * TAU / PLANE_TIME)
 			return {"Spine": Vector3(33 + k * 5, 0, 0), "LeftArm": Vector3(-52 - k * 14, 0, 0), "LeftForeArm": Vector3(-6 + k * 12, -4, 0)}.get(bone, Vector3.ZERO)
+		"weave":   # the shuttle across and back
+			var k := sin(_t * TAU / WEAVE_TIME)
+			return {"Spine": Vector3(10 + absf(k) * 3, 0, 0), "LeftArm": Vector3(-44, 0, 6 + k * 12), "LeftForeArm": Vector3(-34 - absf(k) * 8, -18 + k * 22, 0)}.get(bone, Vector3.ZERO)
 		"read": return {"Spine": Vector3(4, 0, 0), "LeftArm": Vector3(-30 + s * 0.5, 0, 2), "LeftForeArm": Vector3(-62, -22, 0)}.get(bone, Vector3.ZERO)
 		"eat", "drink":
 			return {"Spine": Vector3(3, 0, 0), "LeftArm": Vector3(-26 - bite * 20, 0, 3), "LeftForeArm": Vector3(-62 - bite * 52, -18 - bite * 12, 0)}.get(bone, Vector3.ZERO)
@@ -216,7 +236,7 @@ func _hold(sk: Skeleton3D) -> void:
 		"plane": lift = 0.02; reach = 0.13
 	var right := Vector3.UP.cross(front).normalized()
 	var b := Basis(right, Vector3.UP, front).rotated(right, deg_to_rad(tip))
-	_held.global_transform = Transform3D(b, hand.origin + along * reach + Vector3.UP * lift)
+	_held.global_transform = Transform3D(b, hand.origin + (along * reach + Vector3.UP * lift) * size)
 
 func _basis(degrees: Vector3) -> Basis:
 	return Basis.from_euler(degrees * (PI / 180.0))

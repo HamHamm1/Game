@@ -884,10 +884,7 @@ func _place_villagers() -> void:
 	for v: Dictionary in Villagers.all():
 		var npc := packed.instantiate() as NpcPrototype
 		npc.name = "NpcPrototype" if v["id"] == "haruki" else "Villager_" + String(v["id"])
-		npc.display_name = v["name"]
-		npc.dialogue_id = v["id"]
-		npc.model = v["model"]
-		npc.walk_speed = float(v["speed"])
+		npc.become(v)
 		var at := NpcSchedule.point(v["at"])
 		npc.position = Vector3(at.x, _g(at.x, at.y), at.y)
 		add_child(npc)
