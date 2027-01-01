@@ -1,0 +1,30 @@
+{
+  "id": "kaede_record",
+  "title": "หน้าแรกของบันทึก",
+  "giver": "kaede",
+  "needs": [
+    {
+      "item": "flower",
+      "qty": 2,
+      "label": "ดอกไม้ป่า",
+      "where": "เก็บจากกอดอกไม้"
+    },
+    {
+      "item": "mushroom",
+      "qty": 1,
+      "label": "เห็ดสน",
+      "where": "เก็บใต้ต้นสน"
+    },
+    {
+      "item": "stone",
+      "qty": 1,
+      "label": "หินเกลี้ยง",
+      "where": "เก็บจากกองหิน"
+    }
+  ],
+  "return_text": "เอาไปให้ Kaede",
+  "reward": [],
+  "affinity": {
+    "kaede": 3
+  }
+}

@@ -20,6 +20,12 @@ static func get_one(id: String) -> Dictionary:
 			return h
 	return {}
 
+## What it says at the door; a house may be called something else `later` in the story.
+static func label(id: String) -> String:
+	var h := get_one(id)
+	var later: Dictionary = h.get("later", {})
+	return String(later["label"] if not later.is_empty() and StoryState.matches(later["when"]) else h["label"])
+
 ## The floor plan inside.
 static func plan(id: String) -> HousePlan:
 	return HousePlan.of(String(get_one(id).get("room", "home")))

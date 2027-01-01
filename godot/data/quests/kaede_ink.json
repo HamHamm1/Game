@@ -1,0 +1,30 @@
+{
+  "id": "kaede_ink",
+  "title": "หมึกจากควันสน",
+  "giver": "kaede",
+  "needs": [
+    {
+      "item": "pinecone",
+      "qty": 3,
+      "label": "ลูกสน",
+      "where": "เก็บจากต้นสน"
+    },
+    {
+      "item": "firewood",
+      "qty": 2,
+      "label": "ฟืน",
+      "where": "ชั้นฟืน"
+    }
+  ],
+  "return_text": "เอาไปให้ Kaede",
+  "reward": [
+    {
+      "item": "bean",
+      "qty": 2,
+      "label": "ถั่วแดง"
+    }
+  ],
+  "affinity": {
+    "kaede": 1
+  }
+}

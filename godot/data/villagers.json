@@ -56,5 +56,29 @@
     "speed": 1.7,
     "size": 0.74,
     "favourite": "onigiri"
+  },
+  {
+    "id": "tetsu",
+    "name": "Tetsu",
+    "model": "res://assets/npc/villager_trader.glb",
+    "at": [
+      -16.0,
+      -8.0
+    ],
+    "speed": 1.25,
+    "size": 1.03,
+    "favourite": "miso_soup"
+  },
+  {
+    "id": "kaede",
+    "name": "Kaede",
+    "model": "res://assets/npc/villager_teacher.glb",
+    "at": [
+      -13.5,
+      -27.0
+    ],
+    "speed": 1.1,
+    "size": 0.96,
+    "favourite": "bean_soup"
   }
 ]

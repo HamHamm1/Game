@@ -373,10 +373,14 @@ func _glb_house(path: String, pos: Vector3, yaw_deg: float,
 		entry.location_scene = interior
 		entry.spawn_name = "PlayerSpawn"
 		entry.home = home
-		entry.prompt = "เข้า" + String(Homes.get_one(home)["label"])
 		trigger.add_child(entry)
 		var plate := Label3D.new()   # whose house, read from close by
-		plate.text = String(Homes.get_one(home)["label"])
+		var name_it := func() -> void:
+			plate.text = Homes.label(home)
+			entry.prompt = "เข้า" + plate.text
+		name_it.call()
+		WorldEvents.story_changed.connect(name_it)
+		plate.tree_exiting.connect(WorldEvents.story_changed.disconnect.bind(name_it))
 		plate.font = load("res://assets/fonts/anuphan_medium.ttf")
 		plate.font_size = 48
 		plate.outline_size = 12

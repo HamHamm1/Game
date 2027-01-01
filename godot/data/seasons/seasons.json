@@ -74,7 +74,9 @@
         "gen": "river",
         "mio": "river",
         "fumi": "river",
-        "sota": "river"
+        "sota": "river",
+        "tetsu": "river",
+        "kaede": "river"
       }
     }
   },
@@ -151,7 +153,9 @@
         "gen": "river",
         "mio": "river",
         "fumi": "river",
-        "sota": "river"
+        "sota": "river",
+        "tetsu": "river",
+        "kaede": "river"
       }
     }
   },
@@ -229,7 +233,9 @@
         "gen": "bridge_side",
         "mio": "bridge",
         "fumi": "bridge",
-        "sota": "bridge"
+        "sota": "bridge",
+        "tetsu": "bridge",
+        "kaede": "bridge"
       }
     }
   },
@@ -301,7 +307,9 @@
         "gen": "hearth",
         "mio": "hearth",
         "fumi": "hearth",
-        "sota": "hearth"
+        "sota": "hearth",
+        "tetsu": "hearth",
+        "kaede": "hearth"
       }
     }
   }

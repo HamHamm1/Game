@@ -184,6 +184,8 @@ func _live(id: String, n: NpcPrototype, delta: float) -> void:
 			"plane": n.sound("shave", -2.0); _noise[id] = NpcLife.PLANE_TIME
 			"read": n.sound("page", -4.0); _noise[id] = randf_range(9.0, 18.0)
 			"weave": n.sound("step_wood", -8.0); _noise[id] = NpcLife.WEAVE_TIME * 0.5
+			"count": n.sound("tap", -8.0); _noise[id] = randf_range(0.5, 2.2)
+			"write": n.sound("page", -9.0); _noise[id] = randf_range(12.0, 20.0)
 			"eat", "drink": n.sound("tap", -6.0); _noise[id] = randf_range(5.0, 9.0)
 			_: _noise[id] = 5.0
 	var who := get_tree().get_first_node_in_group(&"player") as Node3D

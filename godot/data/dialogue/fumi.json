@@ -169,6 +169,14 @@
         },
         {
           "when": {
+            "flag": "met_kaede",
+            "not_flag": "fumi_shopfolk"
+          },
+          "text": "Tetsu บอกว่าตามกลิ่นไหดองมา",
+          "next": "shopfolk"
+        },
+        {
+          "when": {
             "can_gift": "fumi"
           },
           "text": "ทำของกินมาฝาก",
@@ -280,6 +288,14 @@
           },
           "text": "รู้จัก Haruki มานานไหม",
           "next": "about_haruki"
+        },
+        {
+          "when": {
+            "flag": "met_kaede",
+            "not_flag": "fumi_shopfolk"
+          },
+          "text": "Tetsu บอกว่าตามกลิ่นไหดองมา",
+          "next": "shopfolk"
         },
         {
           "when": {
@@ -861,6 +877,16 @@
       },
       "lines": [
         "หิมะแรกของ Sota จ้ะ เขาเก็บใส่ชามไว้จะให้แม่ดู ตื่นมาเหลือแต่น้ำ เขาก็ยังเก็บน้ำไว้"
+      ],
+      "next": "hub_more"
+    },
+    "shopfolk": {
+      "do": {
+        "set_flag": "fumi_shopfolk"
+      },
+      "lines": [
+        "เขาว่าอย่างนั้นเหรอจ้ะ คนขายของปากหวาน ...เดี๋ยวยายตักให้เขาอีกถ้วย",
+        "ครู Kaede มานั่งจดเรื่องเก่าของยายทุกบ่าย ยายเพิ่งรู้ว่าตัวเองมีเรื่องเยอะขนาดนี้"
       ],
       "next": "hub_more"
     }

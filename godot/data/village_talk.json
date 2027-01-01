@@ -859,5 +859,201 @@
         "text": "งั้นเราสองคนไปยืนใกล้ ๆ หม้อ ทำหน้าเศร้า"
       }
     ]
+  },
+  {
+    "id": "bridge_shop",
+    "at": {
+      "gen": "bridge_side",
+      "tetsu": "bridge"
+    },
+    "lines": [
+      {
+        "who": "gen",
+        "text": "มีตะปูไหม"
+      },
+      {
+        "who": "tetsu",
+        "text": "มีทุกอย่างเลยพี่ชาย เข็ม หม้อ กระดุม"
+      },
+      {
+        "who": "gen",
+        "text": "ตะปู"
+      },
+      {
+        "who": "tetsu",
+        "text": "...มี สองร้อยตัว"
+      }
+    ]
+  },
+  {
+    "id": "bridge_creak",
+    "at": {
+      "gen": "bridge_side",
+      "tetsu": "bridge"
+    },
+    "lines": [
+      {
+        "who": "tetsu",
+        "text": "แผ่นที่เจ็ดเสียงเพี้ยน"
+      },
+      {
+        "who": "gen",
+        "text": "ลุงตอกเอง มันไม่เพี้ยน"
+      },
+      {
+        "who": "tetsu",
+        "text": "เพี้ยนแบบเพราะน่ะ"
+      },
+      {
+        "who": "gen",
+        "text": "...เออ"
+      }
+    ]
+  },
+  {
+    "id": "hearth_smell",
+    "at": {
+      "gen": "hearth",
+      "tetsu": "hearth"
+    },
+    "lines": [
+      {
+        "who": "tetsu",
+        "text": "กลิ่นนี้ในเมืองขายได้ห้าเหรียญ"
+      },
+      {
+        "who": "gen",
+        "text": "กลิ่นเนี่ยนะ"
+      },
+      {
+        "who": "tetsu",
+        "text": "ถ้ากินด้วยคิดยี่สิบ"
+      }
+    ]
+  },
+  {
+    "id": "hearth_coins",
+    "at": {
+      "sota": "hearth",
+      "tetsu": "hearth"
+    },
+    "lines": [
+      {
+        "who": "sota",
+        "text": "วันนี้ขายได้เท่าไหร่"
+      },
+      {
+        "who": "tetsu",
+        "text": "เก้าเหรียญ"
+      },
+      {
+        "who": "sota",
+        "text": "เมื่อวานสิบสอง ลุงต้องยิ้มมากกว่านี้นะ"
+      },
+      {
+        "who": "tetsu",
+        "text": "...จ้างเด็กคนนี้เท่าไหร่ดี"
+      }
+    ]
+  },
+  {
+    "id": "hearth_smoke",
+    "at": {
+      "fumi": "hearth",
+      "kaede": "hearth"
+    },
+    "lines": [
+      {
+        "who": "kaede",
+        "text": "ควันมันตามฉันค่ะ"
+      },
+      {
+        "who": "fumi",
+        "text": "ควันชอบคนสวมแว่นจ้ะ"
+      },
+      {
+        "who": "kaede",
+        "text": "จริงเหรอคะ ขอจดไว้นะคะ"
+      },
+      {
+        "who": "fumi",
+        "text": "...ยายล้อเล่นจ้ะ"
+      }
+    ]
+  },
+  {
+    "id": "river_page",
+    "at": {
+      "fumi": "river",
+      "kaede": "river"
+    },
+    "lines": [
+      {
+        "who": "fumi",
+        "text": "อ่านเรื่องอะไรอยู่จ้ะ"
+      },
+      {
+        "who": "kaede",
+        "text": "เรื่องคนที่รอใครสักคนค่ะ"
+      },
+      {
+        "who": "fumi",
+        "text": "เขามาไหม"
+      },
+      {
+        "who": "kaede",
+        "text": "เหลืออีกสามหน้าค่ะ"
+      },
+      {
+        "who": "fumi",
+        "text": "งั้นยายนั่งรอด้วยคนนะ"
+      }
+    ]
+  },
+  {
+    "id": "river_dust",
+    "at": {
+      "haruki": "river",
+      "kaede": "river"
+    },
+    "lines": [
+      {
+        "who": "kaede",
+        "text": "คุณเป็นคนปัดฝุ่นหนังสือใช่ไหมคะ"
+      },
+      {
+        "who": "haruki",
+        "text": "...ลมมั้ง"
+      },
+      {
+        "who": "kaede",
+        "text": "ลมเรียงเล่มตามตัวอักษรด้วยเหรอคะ"
+      },
+      {
+        "who": "haruki",
+        "text": "ลมที่นี่เก่ง"
+      }
+    ]
+  },
+  {
+    "id": "hearth_read",
+    "at": {
+      "mio": "hearth",
+      "kaede": "hearth"
+    },
+    "lines": [
+      {
+        "who": "mio",
+        "text": "เมื่อคืนอ่านถึงไหนแล้ว เขาได้เจอกันไหม"
+      },
+      {
+        "who": "kaede",
+        "text": "ฉันหลับก่อนค่ะ"
+      },
+      {
+        "who": "mio",
+        "text": "ไม่ได้! งั้นเล่าตอนจบแบบเดาก็ได้"
+      }
+    ]
   }
 ]

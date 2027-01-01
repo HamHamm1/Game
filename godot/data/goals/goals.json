@@ -463,6 +463,79 @@
     "coins": 60
   },
   {
+    "id": "met_tetsu",
+    "label": "ทำความรู้จักกับ Tetsu",
+    "stat": "flag",
+    "of": "met_tetsu",
+    "target": 1,
+    "reward": [
+      {
+        "item": "egg",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "met_kaede",
+    "label": "ทำความรู้จักกับ Kaede",
+    "stat": "flag",
+    "of": "met_kaede",
+    "target": 1,
+    "reward": [
+      {
+        "item": "bean",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "tetsu5",
+    "label": "สนิทกับ Tetsu ระดับ 5",
+    "stat": "affinity",
+    "of": "tetsu",
+    "target": 5,
+    "coins": 60
+  },
+  {
+    "id": "kaede5",
+    "label": "สนิทกับ Kaede ระดับ 5",
+    "stat": "affinity",
+    "of": "kaede",
+    "target": 5,
+    "coins": 60
+  },
+  {
+    "id": "shop10",
+    "label": "ซื้อของที่ร้านของ Tetsu 10 ชิ้น",
+    "stat": "count",
+    "of": "bought",
+    "target": 10,
+    "reward": [
+      {
+        "item": "miso",
+        "qty": 2
+      },
+      {
+        "item": "tofu",
+        "qty": 2
+      }
+    ]
+  },
+  {
+    "id": "books3",
+    "label": "อ่านหนังสือในบ้านหนังสือ 3 เล่ม",
+    "stat": "books",
+    "target": 3,
+    "coins": 40
+  },
+  {
+    "id": "books10",
+    "label": "อ่านหนังสือครบทุกเล่ม",
+    "stat": "books",
+    "target": 10,
+    "coins": 200
+  },
+  {
     "id": "meal",
     "label": "กินข้าวด้วยกันทั้งหมู่บ้าน",
     "stat": "quest",

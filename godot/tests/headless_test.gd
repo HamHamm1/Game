@@ -18,6 +18,9 @@ class DummySavable:
 	func load_save_data(d: Dictionary) -> void:
 		value = int(d.get("value", 0))
 
+## The story far enough for everybody to live in the village.
+const EVERYBODY_CAME := {"haruki_supper": "done", "gen_bridge": "done", "fumi_pickle": "done", "tetsu_shop": "done"}
+
 func _ready() -> void:
 	_run()
 	print("\n==== HEADLESS TEST SUMMARY ====")
@@ -79,6 +82,7 @@ func _run() -> void:
 	_test_home()
 	_test_home_life()
 	_test_growth()
+	_test_shop_and_library()
 
 ## Every conversation file: nodes exist, conditions/effects are known, and every
 ## line and choice list always has something to say (no dead ends on a phone).
@@ -891,7 +895,7 @@ func _test_home_life() -> void:
 				var to := NpcSchedule.point(p["spot"])
 				var w := people.way(door, to)
 				_check(w.size() >= 2 and w[maxi(w.size() - 2, 0)].distance_to(to) < 0.9 and plan.is_free(to, 0.15), "%s can get to %s (%.1f m short)" % [v["id"], id, w[maxi(w.size() - 2, 0)].distance_to(to)])
-				_check(NpcLife.DOES.has(p["does"]) and bool(p["indoors"]) and p["at"] == s.place("home")["at"], "%s: %s is behind their own door" % [v["id"], id])
+				_check(NpcLife.DOES.has(p["does"]) and bool(p["indoors"]) and h["who"].any(func(w): return NpcSchedule.load_for(w).place("home")["at"] == p["at"]), "%s: %s is behind the door of that house" % [v["id"], id])
 				var held := String(NpcLife.DOES[p["does"]]["held"])
 				_check(held == "" or ResourceLoader.exists("res://assets/meshes/home/held_%s.glb" % held), "%s has something in hand" % id)
 		people.free()
@@ -924,7 +928,7 @@ func _test_seasons() -> void:
 	TimeManager.day_index = 40
 	Seasons._on_day(40)
 	_check(Seasons.id() == "spring" and Seasons.day_of() == 0 and Seasons.festival_in() == -1 and not Seasons.is_festival(), "the blossom waits for the story")
-	StoryState.load_save_data({"flags": ["story_done", "met_haruki", "met_gen", "met_mio", "met_fumi", "met_sota"], "quests": {"haruki_supper": "done", "gen_bridge": "done"}, "affinity": {"haruki": 5, "gen": 3, "mio": 3}})
+	StoryState.load_save_data({"flags": ["story_done", "met_haruki", "met_gen", "met_mio", "met_fumi", "met_sota", "met_tetsu", "met_kaede"], "quests": EVERYBODY_CAME, "affinity": {"haruki": 5, "gen": 3, "mio": 3}})
 	Seasons._on_day(40)
 	var order: Array = range(40, 63).map(func(d): return Seasons.season(d)["id"])
 	_check(order[1] == "spring" and order[2] == "summer" and order[7] == "autumn" and order[12] == "winter" and order[17] == "spring" and order[22] == "summer", "summer comes two days later, five days each %s" % [order])
@@ -1024,7 +1028,7 @@ func _test_villagers() -> void:
 			_check(p.is_empty() or (s.place_ids().has(p["place"])
 				and DialogueManager.definition(id)["nodes"][Together.activity(a)["node"]]["do"] == {"plan": a}), "%s: activity '%s'" % [id, a])
 	# Nobody stands where another does at the same time.
-	StoryState.load_save_data({"quests": {"haruki_supper": "done", "gen_bridge": "done"}})
+	StoryState.load_save_data({"quests": EVERYBODY_CAME})
 	var crowded: Array[String] = []
 	for m in range(0, 1440, 10):
 		for rain: bool in [false, true]:
@@ -1050,6 +1054,16 @@ func _test_villagers() -> void:
 		for id: String in ["fumi", "sota"]:
 			_check((NpcSchedule.load_for(id).place_id(700, false) == "away") == (state != "done")
 				and (NpcSchedule.load_for(id).place_id(700, true) == "away") == (state != "done"), "bridge %s: %s %s" % [state, id, "here" if state == "done" else "not yet"])
+	# Tetsu follows the smell of Fumi's jar; Kaede comes when the shop sends word.
+	for a: Array in [["tetsu", "fumi_pickle"], ["kaede", "tetsu_shop"]]:
+		for state: String in ["none", "active", "done"]:
+			StoryState.load_save_data({"quests": EVERYBODY_CAME.merged({a[1]: state}, true)})
+			for rain: bool in [false, true]:
+				_check((NpcSchedule.load_for(a[0]).place_id(700, rain) == "away") == (state != "done"), "%s %s: %s %s" % [a[1], state, a[0], "here" if state == "done" else "not yet"])
+	StoryState.load_save_data({"quests": {"haruki_supper": "done", "gen_bridge": "done"}})
+	_check(NpcSchedule.load_for("sota").place_id(800, false) == "in_read", "Sota reads at home while there is no teacher")
+	StoryState.load_save_data({"quests": EVERYBODY_CAME})
+	_check(NpcSchedule.load_for("sota").place_id(800, false) == "in_class" and NpcSchedule.load_for("kaede").place_id(800, false) == "in_class", "and goes to class with one")
 	# A child and a bent old woman on the same skeleton: smaller, and still whole.
 	for id: String in ["fumi", "sota"]:
 		var small := NpcPrototype.new()
@@ -1088,7 +1102,7 @@ func _test_villagers() -> void:
 		var liked := StoryState.affinity(v["id"]) - had
 		_check(liked >= 2, "%s likes their favourite (+%d)" % [v["id"], liked])
 	# The village meal: three dishes, everybody at the hearth, everybody speaks.
-	StoryState.load_save_data({"quests": {"haruki_supper": "done", "river_dinner": "done", "mio_basket": "done", "mio_taste": "done", "gen_bridge": "done", "village_meal": "active"}, "flags": ["met_haruki", "met_gen", "met_mio", "met_fumi", "met_sota", "meal_asked"], "affinity": {"haruki": 5, "gen": 3, "mio": 6}})
+	StoryState.load_save_data({"quests": {"haruki_supper": "done", "river_dinner": "done", "mio_basket": "done", "mio_taste": "done", "gen_bridge": "done", "fumi_pickle": "done", "tetsu_shop": "done", "village_meal": "active"}, "flags": ["met_haruki", "met_gen", "met_mio", "met_fumi", "met_sota", "met_tetsu", "met_kaede", "meal_asked"], "affinity": {"haruki": 5, "gen": 3, "mio": 6}})
 	var gather := Villagers.all().all(func(v): return NpcSchedule.load_for(v["id"]).place_id(1100, false) == "hearth")
 	_check(gather, "everybody comes to the hearth")
 	TimeManager.minutes_into_day = 1100
@@ -1127,7 +1141,7 @@ func _test_villagers() -> void:
 			if k not in StoryState.CONDITIONS: bad.append(t["id"] + " when")
 	_check(bad.is_empty() and ids.size() == Chatter.all().size(), "overheard talk is sound %s" % [bad])
 	# Each exchange can really happen: the places are close, at the same hour of some day.
-	StoryState.load_save_data({"quests": {"haruki_supper": "done", "gen_bridge": "done"}})
+	StoryState.load_save_data({"quests": EVERYBODY_CAME})
 	var never: Array[String] = []
 	for t: Dictionary in Chatter.all():
 		var minutes := 0
@@ -1167,6 +1181,146 @@ func _test_villagers() -> void:
 	TimeManager.minutes_into_day = minute
 	TimeManager.day_index = day_was
 	player.free()
+	for sys: Object in keep:
+		sys.load_save_data(keep[sys])
+
+func _test_shop_and_library() -> void:
+	print("[shop and library]")
+	var keep := {}
+	for sys: Object in [StoryState, Village, Shop, Library, Meals, Skills, Goals]:
+		keep[sys] = sys.get_save_data()
+		sys.load_save_data({})
+	var day_was := TimeManager.day_index
+	TimeManager.day_index = 4
+	var inv := PlayerInventory.new()
+	# Every shelf holds something real, and nothing can be sold back for more.
+	for g: Dictionary in Shop.goods():
+		_check(ItemRegistry.has_definition(StringName(g["item"])) and int(g["stock"]) > 0 and (not g.has("when") or g.has("locked")), "the shop's %s is real" % g["item"])
+		var one := PlayerInventory.new()
+		one.add_item(StringName(g["item"]), 1)
+		var back := roundi(Village.price_of(one.slots()[0]) * 1.25) * (Shop.WANTED if g["item"] in Shop._wanted else 1.0)
+		_check(back <= int(g["price"]), "no coins for carrying %s in a circle (%d for %d)" % [g["item"], back, int(g["price"])])
+	for id: String in Shop._specials:
+		_check(int(Village.piece(id).get("price", 0)) > 0, "the piece of the day '%s' has a price" % id)
+	for id: String in Shop._wanted:
+		_check(ItemRegistry.has_definition(StringName(id)), "Tetsu wants a real thing (%s)" % id)
+	_check(not Shop.is_open(), "closed while Tetsu is elsewhere")
+	StoryState.set_doing("tetsu", "in_shop", "x")
+	_check(Shop.is_open(), "open with Tetsu behind the counter")
+	var rice: Dictionary = Shop.goods()[0]
+	var miso: Dictionary = Shop.goods().filter(func(g): return g["item"] == "miso")[0]
+	_check(Shop.left(miso) == 0 and not Shop.buy(miso, inv), "what has not come yet cannot be bought")
+	StoryState.load_save_data({"quests": {"tetsu_shop": "done"}})
+	_check(Shop.left(miso) == int(miso["stock"]), "and then it comes")
+	var had := Village.coins
+	_check(Shop.buy(rice, inv) and inv.total_of(&"rice") == 1 and Village.coins == had - int(rice["price"]), "rice is bought")
+	Village.coins = 1000
+	for i in 20:
+		Shop.buy(rice, inv)
+	_check(inv.total_of(&"rice") == int(rice["stock"]) and Shop.left(rice) == 0, "until the shelf is empty")
+	var piece: String = Shop.special()["id"]
+	_check(Shop.special_price() < int(Shop.special()["price"]) and Shop.buy_special() and Village.owned(piece) == 1 and not Shop.buy_special(), "one piece a day, for less")
+	var saved: Variant = JSON.parse_string(JSON.stringify(Shop.get_save_data()))
+	Shop.load_save_data({})
+	Shop.load_save_data(saved)
+	_check(Shop.left(rice) == 0 and not Shop.has_special(), "what was bought today survives saving")
+	TimeManager.day_index += 1
+	_check(Shop.left(rice) == int(rice["stock"]) and Shop.has_special(), "new goods in the morning")
+	Village.coins = 0
+	_check(not Shop.buy(rice, inv) and not Shop.buy_special(), "nothing without coins")
+	inv.add_item(StringName(Shop.wanted()), 7, 3 if not Cooking.recipe(Shop.wanted()).is_empty() else 0)
+	var w: ItemInstance = inv.slots().filter(func(s): return String(s.definition_id) == Shop.wanted())[0]
+	var each := Village.price_of(w)
+	var promised := Shop.offer(w, 7)
+	_check(promised > each * 7 and Shop.sell(w, 7, inv) == promised and Village.coins == promised and Village.earned == promised and Shop.wanted_left() == 0, "Tetsu pays more for what is wanted")
+	inv.add_item(StringName(Shop.wanted()), 1, w.quality)
+	_check(Shop.offer(inv.slots().filter(func(s): return String(s.definition_id) == Shop.wanted())[0], 1) == each, "up to a point")
+	inv.add_item(&"miso_soup", 1, 3)
+	Meals.eat(inv.best_dish(), inv)
+	_check(Shop.price(miso) < int(miso["price"]), "miso soup makes a haggler")
+	# The book house.
+	var flags := {}
+	for b: Dictionary in Library.books():
+		flags["read_" + String(b["id"])] = true
+		_check((b["pages"] as Array).size() > 0 and Skills.label_of(b["skill"]) != "" and (not b.has("when") or b.has("locked")), "the book '%s' is whole" % b["id"])
+	_check(flags.size() == Library.books().size() and flags.has("read_sweet"), "every book is its own")
+	var fire: Dictionary = Library.books()[0]
+	var sweet: Dictionary = Library.books().filter(func(b): return b["id"] == "sweet")[0]
+	var xp := Skills.points(fire["skill"])
+	_check(Library.read(fire) and Skills.points(fire["skill"]) == xp + int(fire["points"]), "a book teaches")
+	_check(not Library.read(fire) and not Library.read(sweet) and Skills.points(fire["skill"]) == xp + int(fire["points"]), "one new book a day, and only once")
+	_check(not Cooking.is_known("bean_soup"), "the sweet is not known yet")
+	TimeManager.day_index += 1
+	_check(Library.read(sweet) and Cooking.is_known("bean_soup"), "until its book is read")
+	_check(Library.books().any(func(b): return not Library.is_there(b) and not Library.read(b)), "some shelves fill up later")
+	_check(StoryState.matches({"can_learn": true}) and StoryState.apply({"teach": "fishing"}) and Skills.points("fishing") == Library.LESSON, "a lesson")
+	_check(not StoryState.matches({"can_learn": true}) and not StoryState.apply({"teach": "fishing"}), "once a day")
+	saved = JSON.parse_string(JSON.stringify(Library.get_save_data()))
+	Library.load_save_data({})
+	Library.load_save_data(saved)
+	_check(Library.has_read("fire") and not Library.can_learn() and not Library.can_read_new(), "what was read survives saving")
+	_check(Goals.value({"stat": "books"}) == 2, "books count for a goal")
+	_check(Library.record().is_empty(), "no record before its first page")
+	StoryState.load_save_data({"quests": {"kaede_record": "done"}, "flags": ["met_haruki", "met_kaede"]})
+	var all := "".join(Library.record().map(func(p): return p["text"]))
+	_check("Haruki, Kaede" in all and "2 เล่ม" in all and not "{" in all, "the record tells what has happened")
+	# The panels, and the places that open them.
+	var player := Player.new()
+	add_child(player)
+	player.inventory.add_item(&"stew", 2, 3)
+	var shop := ShopPanel.new()
+	shop.player = player
+	add_child(shop)
+	var library := LibraryPanel.new()
+	add_child(library)
+	for plan_name: String in HouseSpot.IN:
+		var who: String = HouseSpot.IN[plan_name][1]
+		var spot := HouseSpot.new(who)
+		StoryState.load_save_data({})
+		_check(not spot.can_interact(player), "%s: nothing before they have met" % who)
+		StoryState.load_save_data({"flags": ["met_" + who]})
+		_check(spot.can_interact(player), "%s: and then the house is open" % who)
+		var panel: PagePanel = shop if who == "tetsu" else library
+		StoryState.set_doing("tetsu", "hearth", "x")
+		if who == "tetsu":
+			spot.interact(player)
+			panel._process(0.0)
+			_check(not panel.visible, "nobody at the counter, no shop")
+		StoryState.set_doing("tetsu", "in_shop", "x")
+		GameInput._unlock_at_ms = 0   # the short rest after a panel closes
+		spot.interact(player)
+		panel._process(0.0)
+		_check(panel.visible and panel._list.get_child_count() > 0, "%s: the page opens" % who)
+		panel.show_tab(1)
+		_check(panel._list.get_child_count() > 0, "%s: and its other tab" % who)
+		panel.show_tab(0)
+		panel.set_open(false)
+		spot.free()
+		var house: Dictionary = Homes.all().filter(func(h): return who in h.get("who", []))[0]
+		var pieces := RoomPieces.new()
+		pieces.plan = Homes.plan(house["id"])
+		pieces.things = house["things"]
+		add_child(pieces)
+		_check(pieces.find_children("*", "HouseSpot", true, false).size() > 0 or pieces._nodes.values().any(func(n): return n.get_children().any(func(c): return c is HouseSpot)), "%s: there is a place for it in the house" % who)
+		pieces.free()
+	StoryState.load_save_data({"flags": ["met_tetsu"]})
+	StoryState.set_doing("tetsu", "in_shop", "x")
+	DialogueManager.start("tetsu", null)
+	_check(_pick_choice("shop"), "asking Tetsu opens the shop")
+	shop._process(0.0)
+	_check(not shop.visible, "after the talk")
+	DialogueManager.end()
+	GameInput._unlock_at_ms = 0
+	shop._process(0.0)
+	_check(shop.visible and Homes.label("store") == "ร้านของ Tetsu", "then the page is there")
+	shop.set_open(false)
+	StoryState.load_save_data({})
+	_check(Homes.label("store") != "ร้านของ Tetsu", "the door says so only once they have met")
+	StoryState.set_doing("tetsu", "", "")
+	shop.free()
+	library.free()
+	player.free()
+	TimeManager.day_index = day_was
 	for sys: Object in keep:
 		sys.load_save_data(keep[sys])
 

@@ -1,0 +1,12 @@
+{
+  "id": "tofu",
+  "display_name": "Tofu",
+  "label": "เต้าหู้",
+  "category": "ingredient",
+  "stack_size": 30,
+  "base_value": 6,
+  "tags": [
+    "ingredient"
+  ],
+  "text": "เต้าหู้ก้อนนิ่ม แช่น้ำเย็นไว้หลังร้านของ Tetsu"
+}

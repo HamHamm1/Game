@@ -71,6 +71,15 @@ func _ready() -> void:
 	bag.player = player
 	add_child(bag)
 
+	var shop := ShopPanel.new()
+	shop.name = "ShopPanel"
+	shop.player = player
+	add_child(shop)
+
+	var library := LibraryPanel.new()
+	library.name = "LibraryPanel"
+	add_child(library)
+
 	var builder := Builder.new()
 	builder.name = "Builder"
 	builder.player = player

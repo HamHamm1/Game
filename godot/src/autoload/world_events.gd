@@ -49,6 +49,9 @@ signal notice_posted(text: String)
 signal cooking_requested()
 ## The village baskets were opened to sell something.
 signal trade_requested()
+## Tetsu's counter, the shelves of the book house (shown once any talk is over).
+signal shop_requested()
+signal library_requested()
 ## A placed sign wants words.
 signal sign_requested(uid: String)
 ## A placed piece appeared, moved or went ("" = all of them, after loading).

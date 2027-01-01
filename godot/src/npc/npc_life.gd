@@ -40,6 +40,8 @@ const DOES := {
 	"eat": {"held": "bowl", "eyes": 6.0},
 	"drink": {"held": "cup", "eyes": 2.0},
 	"weave": {"held": "", "eyes": 18.0},
+	"count": {"held": "abacus", "eyes": 20.0},
+	"write": {"held": "brush", "eyes": 26.0},
 }
 const PLANE_TIME := 1.6     # seconds for one stroke
 const WEAVE_TIME := 2.4     # seconds there and back
@@ -207,7 +209,7 @@ func _work_turn(bone: String) -> Vector3:
 	var c := cos(_t * 2.6)
 	var bite := maxf(0.0, sin(_t * 0.9)) ** 3.0    # now and then to the mouth
 	if bone == "LeftHand":   # the palm up under what lies in it
-		return Vector3(0, 75, 0) if _doing in ["read", "eat", "drink"] else Vector3.ZERO
+		return Vector3(0, 75, 0) if _doing in ["read", "eat", "drink", "count"] else Vector3.ZERO
 	match _doing:
 		"cook": return {"Spine": Vector3(7, 0, 0), "LeftArm": Vector3(-34 + s * 7, 0, 4 + c * 6), "LeftForeArm": Vector3(-42 - s * 7, -14, 0)}.get(bone, Vector3.ZERO)
 		"plane":
@@ -217,6 +219,12 @@ func _work_turn(bone: String) -> Vector3:
 			var k := sin(_t * TAU / WEAVE_TIME)
 			return {"Spine": Vector3(10 + absf(k) * 3, 0, 0), "LeftArm": Vector3(-44, 0, 6 + k * 12), "LeftForeArm": Vector3(-34 - absf(k) * 8, -18 + k * 22, 0)}.get(bone, Vector3.ZERO)
 		"read": return {"Spine": Vector3(4, 0, 0), "LeftArm": Vector3(-30 + s * 0.5, 0, 2), "LeftForeArm": Vector3(-62, -22, 0)}.get(bone, Vector3.ZERO)
+		"count":   # tilted now and then to clear the beads
+			var k := maxf(0.0, sin(_t * 0.7)) ** 12.0
+			return {"Spine": Vector3(4, 0, 0), "LeftArm": Vector3(-28 + s * 0.8, 0, 2), "LeftForeArm": Vector3(-60 - k * 14 + sin(_t * 9.0) * 1.2, -24, 0)}.get(bone, Vector3.ZERO)
+		"write":   # down the page, then back up for the next line
+			var k := fposmod(_t, 4.0) / 4.0
+			return {"Spine": Vector3(26, 0, 0), "LeftArm": Vector3(-50 + k * 9 + s * 0.8, 0, 2), "LeftForeArm": Vector3(-34 + k * 6, -20 + sin(_t * 5.0) * 2.5, 0)}.get(bone, Vector3.ZERO)
 		"eat", "drink":
 			return {"Spine": Vector3(3, 0, 0), "LeftArm": Vector3(-26 - bite * 20, 0, 3), "LeftForeArm": Vector3(-62 - bite * 52, -18 - bite * 12, 0)}.get(bone, Vector3.ZERO)
 	return Vector3.ZERO

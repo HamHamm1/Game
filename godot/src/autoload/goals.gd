@@ -6,7 +6,7 @@ extends Node
 const FILE := "res://data/goals/goals.json"
 const STATS: Array[String] = ["cooked", "recipes", "best_dish", "fish", "species", "longest",
 	"skill", "affinity", "flag", "quest", "count",
-	"placed", "earned", "found", "festivals", "comfort"]
+	"placed", "earned", "found", "festivals", "comfort", "books"]
 
 var _goals: Array = []
 var _claimed: Dictionary = {}   # id -> true
@@ -42,6 +42,7 @@ func value(g: Dictionary) -> int:
 		"placed": return Village.count_placed(of)
 		"comfort": return Village.comfort()
 		"earned": return Village.earned
+		"books": return Library.read_count()
 		"festivals": return Seasons.kinds_kept()
 		"found": return Cooking.found()
 		"count": return int(_counts.get(of, 0))

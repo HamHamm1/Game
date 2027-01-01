@@ -44,6 +44,8 @@ func _give_use(n: Node3D, p: Dictionary, uid: String, e: Dictionary) -> void:
 	# What is not the player's can be sat on, and gives light; the rest is left alone.
 	if mine or String(p.get("use", "")) in ["rest", "lamp"]:
 		super(n, p, uid, e)
+	elif HouseSpot.IN.get(plan.name, [""])[0] == p["id"]:
+		n.add_child(HouseSpot.new(HouseSpot.IN[plan.name][1]))
 
 func _height_for(p: Dictionary, at: Vector2) -> float:
 	if p.has("wall"):

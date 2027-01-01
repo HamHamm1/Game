@@ -1,5 +1,5 @@
 class_name BagPanel
-extends ModalPanel
+extends PagePanel
 ## The notebook: what the player carries (and may eat), tasks and goals, skills, what
 ## has happened with Haruki (data/journal/memories.json), fish, and recipes. It shows
 ## what other systems know and passes on two wishes: eat this, collect that reward.
@@ -9,48 +9,13 @@ const TABS := ["กระเป๋า", "งาน", "ทักษะ", "เร�
 const CLOSENESS := [[0, "เพิ่งรู้จัก"], [2, "คุ้นเคยกัน"], [4, "เพื่อน"], [8, "เพื่อนสนิท"], [14, "คนสำคัญ"]]
 
 var player: Player
-var _tabs: BoxContainer
-var _title: Label
-var _side: Label          # beside the title
-var _body: BoxContainer
-var _list: VBoxContainer
-var _detail: BoxContainer
-var _tab: int = 0
 var _chosen: ItemInstance
 var _trading: bool = false   # opened at the village baskets
 var _memories: Array = []
 
 func _ready() -> void:
-	build_frame(true)
+	build_page(TABS)
 	_memories = JSON.parse_string(FileAccess.get_file_as_string(MEMORIES))
-	var halves := UiKit.stack(_col, 24, true)
-	halves.size_flags_vertical = Control.SIZE_EXPAND_FILL
-
-	_tabs = UiKit.stack(halves, 6)
-	_tabs.size_flags_horizontal = Control.SIZE_FILL
-	_tabs.custom_minimum_size = Vector2(170, 0)
-	for i in TABS.size():
-		make_button(_tabs, TABS[i], show_tab.bind(i), "Tab").alignment = HORIZONTAL_ALIGNMENT_LEFT
-	var space := Control.new()
-	space.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	space.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_tabs.add_child(space)
-	make_button(_tabs, "ปิด", set_open.bind(false))
-
-	var page := UiKit.stack(halves, 12)
-	var top := UiKit.stack(page, 16, true)
-	_title = UiKit.heading(top, "", UiKit.TITLE)
-	_side = UiKit.label(top, "", UiKit.SMALL, UiKit.MIST)
-	_side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_side.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_side.size_flags_vertical = Control.SIZE_SHRINK_END
-	_body = UiKit.stack(page, 18, true)
-	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_list = make_scroll(_body)
-	_detail = UiKit.card(_body)
-	(_detail.get_parent() as Control).custom_minimum_size = Vector2(330, 0)
-	(_detail.get_parent() as Control).size_flags_horizontal = Control.SIZE_FILL
-	WorldEvents.game_loaded.connect(func(): set_open(false))
 	WorldEvents.trade_requested.connect(_trade)
 
 func _process(_delta: float) -> void:
@@ -69,18 +34,10 @@ func _trade() -> void:
 	set_open(true)
 
 func show_tab(tab: int) -> void:
-	var same := tab == _tab
-	_tab = tab
-	for i in TABS.size():
-		(_tabs.get_child(i) as Button).disabled = i == tab
+	turn_to(tab, TABS[tab])
 	var waiting := Goals.waiting()
 	(_tabs.get_child(1) as Button).text = TABS[1] + (" (%d)" % waiting if waiting > 0 else "")
-	_title.text = TABS[tab]
-	_side.text = ""
-	clear(_list)
-	(_detail.get_parent() as Control).visible = tab == 0
-	if not same:
-		(_list.get_parent().get_parent() as ScrollContainer).scroll_vertical = 0
+	show_detail(tab == 0)
 	match tab:
 		0: _bag()
 		1: _goals()
@@ -88,9 +45,6 @@ func show_tab(tab: int) -> void:
 		3: _story()
 		4: _fish()
 		5: _food()
-
-func _empty(text: String) -> void:
-	UiKit.label(_list, text, UiKit.BODY, UiKit.MIST, true)
 
 # --- bag ---------------------------------------------------------------------
 
@@ -100,19 +54,13 @@ func _bag() -> void:
 	var slots := player.inventory.slots()
 	if _chosen not in slots:
 		_chosen = slots[0] if not slots.is_empty() else null
-	(_detail.get_parent() as Control).visible = _chosen != null
+	show_detail(_chosen != null)
 	if _chosen == null:
 		_empty("ยังไม่มีอะไรเลย ลองดูที่ราวตากปลาหรือโรงเก็บของในหมู่บ้าน")
 		return
 	var grid := make_grid(_list)
 	for inst in slots:
-		var b := make_button(grid, "", _choose.bind(inst), "Card")
-		b.toggle_mode = true
-		b.button_pressed = inst == _chosen
-		b.mouse_filter = Control.MOUSE_FILTER_PASS
-		b.custom_minimum_size = Vector2(0, 78)
-		var row := UiKit.stack(b, 8, true)
-		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
+		var row := choice_card(grid, inst == _chosen, _choose.bind(inst))
 		var name_col := UiKit.stack(row, 2)
 		name_col.alignment = BoxContainer.ALIGNMENT_CENTER
 		UiKit.label(name_col, ItemRegistry.label_of(inst.definition_id)).clip_text = true
@@ -126,7 +74,6 @@ func _choose(inst: ItemInstance) -> void:
 	show_tab(0)
 
 func _show_detail() -> void:
-	clear(_detail)
 	var id := _chosen.definition_id
 	var def := _chosen.definition()
 	UiKit.heading(_detail, ItemRegistry.label_of(id), 27)
@@ -164,12 +111,6 @@ func _sell(qty: int) -> void:
 	WorldEvents.notice_posted.emit("ได้ %d เหรียญ" % Village.sell(_chosen, qty, player.inventory))
 	Sound.play("pickup")
 	show_tab(0)
-
-func _push_down() -> void:
-	var s := Control.new()
-	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	s.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_detail.add_child(s)
 
 func _eat() -> void:
 	if Meals.eat(_chosen, player.inventory):
@@ -339,11 +280,3 @@ func _food() -> void:
 			parts.append("%s x%d" % [ItemRegistry.label_of(StringName(n["item"])), int(n["qty"])])
 		UiKit.label(c, "%s   ทำแล้ว %d ครั้ง" % [",  ".join(parts), Cooking.times_cooked(id)], 21, UiKit.MIST, true)
 		UiKit.label(c, "กินแล้ว: " + String(Meals.effect_of(id)["text"]), 21, UiKit.MOSS, true)
-
-func _on_tap() -> void:
-	set_open(false)
-
-func _unhandled_key_input(event: InputEvent) -> void:
-	if visible and event.is_pressed() and not event.is_echo():
-		set_open(false)
-		get_viewport().set_input_as_handled()

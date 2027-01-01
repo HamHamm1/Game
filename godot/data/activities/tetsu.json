@@ -1,0 +1,91 @@
+[
+  {
+    "id": "tetsu_cook",
+    "when": {
+      "flag": "met_tetsu",
+      "affinity": {
+        "tetsu": 1
+      },
+      "weather": [
+        "CLEAR",
+        "OVERCAST",
+        "MIST"
+      ],
+      "minute_between": [
+        400,
+        1130
+      ]
+    },
+    "text": "ไปทำกับข้าวที่เตาดินด้วยกันตอนนี้",
+    "button": "ไปทำกับข้าวที่เตาดินกัน",
+    "node": "plan_tetsu_cook",
+    "plan": {
+      "place": "hearth",
+      "where": "เตาดิน",
+      "minutes": 150,
+      "goal": "cook",
+      "need": 1,
+      "title": "ทำกับข้าวกับ Tetsu",
+      "goal_text": "ทำอาหารด้วยกัน",
+      "done": "Tetsu: ชิมไปแปดรอบ อร่อยขึ้นทุกรอบเลยน้อง"
+    }
+  },
+  {
+    "id": "tetsu_river",
+    "when": {
+      "flag": "met_tetsu",
+      "affinity": {
+        "tetsu": 1
+      },
+      "weather": [
+        "CLEAR",
+        "OVERCAST",
+        "MIST"
+      ],
+      "minute_between": [
+        400,
+        1080
+      ]
+    },
+    "text": "ไปนั่งริมลำธารด้วยกันตอนนี้",
+    "button": "ไปนั่งริมลำธารกัน",
+    "node": "plan_tetsu_river",
+    "plan": {
+      "place": "river",
+      "where": "ริมลำธาร",
+      "minutes": 110,
+      "goal": "near",
+      "need": 25,
+      "title": "นั่งริมลำธารกับ Tetsu",
+      "goal_text": "อยู่ด้วยกัน (นาที)",
+      "done": "Tetsu: เออ นั่งเฉย ๆ มันดีแบบนี้นี่เอง"
+    }
+  },
+  {
+    "id": "tetsu_visit",
+    "when": {
+      "flag": "met_tetsu",
+      "affinity": {
+        "tetsu": 2
+      },
+      "comfort": 8,
+      "minute_between": [
+        400,
+        1200
+      ]
+    },
+    "text": "ชวนไปนั่งเล่นที่บ้านของคนที่คุยด้วยตอนนี้",
+    "button": "ไปบ้านฉันไหม",
+    "node": "plan_tetsu_visit",
+    "plan": {
+      "place": "visit",
+      "where": "บ้านของฉันทางตะวันออก",
+      "minutes": 110,
+      "goal": "near",
+      "need": 20,
+      "title": "รับ Tetsu ที่บ้าน",
+      "goal_text": "อยู่ด้วยกันในบ้าน (นาที)",
+      "done": "Tetsu: ขอบใจนะน้อง คราวหน้าพี่หิ้วเต้าหู้มาเอง"
+    }
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "id": "miso_soup",
+  "display_name": "Miso soup",
+  "label": "ซุปมิโซะ",
+  "category": "dish",
+  "stack_size": 10,
+  "base_value": 26,
+  "tags": [
+    "dish"
+  ],
+  "text": "ซุปเต้าหู้ร้อน ๆ แบบที่คนเดินทางคิดถึง"
+}

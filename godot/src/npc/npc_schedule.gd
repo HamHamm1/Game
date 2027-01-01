@@ -15,7 +15,7 @@ static var _cache: Dictionary = {}
 
 var _id: String = ""
 var _places: Dictionary = {}
-var _day: Array = []
+var _day: Array = []          # {from, place}, and `when` for a part of it that comes later in the story
 var _rain_place: String = ""
 var _events: Array = []      # the story wants them somewhere: {when, from, to, place}
 
@@ -45,7 +45,7 @@ static func load_for(id: String) -> NpcSchedule:
 func place_id(minute: int, raining: bool) -> String:
 	var id := ""
 	for slot: Dictionary in _day:
-		if minute >= int(slot["from"]):
+		if minute >= int(slot["from"]) and StoryState.matches(slot.get("when", {})):
 			id = String(slot["place"])
 	var plan := Together.place_for(_id) if minute == TimeManager.minutes_into_day else ""
 	if plan != "":

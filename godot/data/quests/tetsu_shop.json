@@ -1,0 +1,35 @@
+{
+  "id": "tetsu_shop",
+  "title": "เปิดร้านวันแรก",
+  "giver": "tetsu",
+  "needs": [
+    {
+      "item": "firewood",
+      "qty": 4,
+      "label": "ฟืน",
+      "where": "ชั้นฟืน"
+    },
+    {
+      "item": "stone",
+      "qty": 2,
+      "label": "หินเกลี้ยง",
+      "where": "เก็บจากกองหิน"
+    }
+  ],
+  "return_text": "เอาไปให้ Tetsu",
+  "reward": [
+    {
+      "item": "miso",
+      "qty": 2,
+      "label": "มิโซะ"
+    },
+    {
+      "item": "tofu",
+      "qty": 2,
+      "label": "เต้าหู้"
+    }
+  ],
+  "affinity": {
+    "tetsu": 1
+  }
+}

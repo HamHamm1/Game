@@ -1,0 +1,12 @@
+{
+  "id": "bean_soup",
+  "display_name": "Sweet bean soup",
+  "label": "ถั่วแดงต้มหวาน",
+  "category": "dish",
+  "stack_size": 10,
+  "base_value": 30,
+  "tags": [
+    "dish"
+  ],
+  "text": "หวานช้า ๆ เหมาะกับหนังสือเล่มหนา"
+}
