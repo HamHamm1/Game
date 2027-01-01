@@ -200,6 +200,13 @@
       "choices": [
         {
           "when": {
+            "favour_to": "mio"
+          },
+          "text": "มีของฝากมาให้",
+          "next": "favour_give"
+        },
+        {
+          "when": {
             "flag": "meal_asked",
             "quest": {
               "village_meal": "none"
@@ -319,6 +326,13 @@
           },
           "text": "หิมะตกแล้ว",
           "next": "season_winter"
+        },
+        {
+          "when": {
+            "favour_from": "mio"
+          },
+          "text": "มีอะไรฝากถึงใครไหม",
+          "next": "favour_ask"
         },
         {
           "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
@@ -337,6 +351,13 @@
       "choices": [
         {
           "when": {
+            "favour_to": "mio"
+          },
+          "text": "มีของฝากมาให้",
+          "next": "favour_give"
+        },
+        {
+          "when": {
             "flag": "meal_asked",
             "quest": {
               "village_meal": "none"
@@ -456,6 +477,13 @@
           },
           "text": "หิมะตกแล้ว",
           "next": "season_winter"
+        },
+        {
+          "when": {
+            "favour_from": "mio"
+          },
+          "text": "มีอะไรฝากถึงใครไหม",
+          "next": "favour_ask"
         },
         {
           "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
@@ -1438,6 +1466,45 @@
       "lines": [
         "ฉันได้ยินมาเก้ารอบแล้ว! พรุ่งนี้ของเขาไม่เหมือนพรุ่งนี้ของเรา",
         "ฉันเลยปลูกหัวไชเท้าเผื่อไว้แถวหนึ่ง ใช้เวลาสองเดือนกว่าจะโต ไม่ได้บอกเขาหรอกนะ"
+      ],
+      "next": "hub_more"
+    },
+    "favour_ask": {
+      "lines": [
+        "{favour_ask}"
+      ],
+      "choices": [
+        {
+          "text": "ได้ เดี๋ยวเอาไปให้",
+          "next": "favour_yes"
+        },
+        {
+          "text": "ไว้ก่อนนะ",
+          "next": "favour_no"
+        }
+      ]
+    },
+    "favour_yes": {
+      "do": {
+        "carry": "mio"
+      },
+      "lines": [
+        "ฝากด้วยนะ! แล้วมาเล่าให้ฟังด้วยว่าเขาทำหน้ายังไง"
+      ],
+      "next": "hub_more"
+    },
+    "favour_no": {
+      "lines": [
+        "ได้เลย ไว้วันหลังนะ"
+      ],
+      "next": "hub_more"
+    },
+    "favour_give": {
+      "do": {
+        "hand_over": "mio"
+      },
+      "lines": [
+        "{favour_give}"
       ],
       "next": "hub_more"
     }

@@ -26,6 +26,7 @@ static func lines(npc: String, profile: Dictionary, memories: Array) -> Array[St
 		if v["id"] != npc and Villagers.met(v["id"]):
 			var at := StoryState.where_is(v["id"])
 			out.append("เขารู้จัก %s แล้ว%s" % [v["name"], " ตอนนี้ %s: %s" % [v["name"], at] if at != "" else ""])
+	out.append_array(Bonds.lines(npc))
 	out.append_array(Together.lines(npc))
 	var seen := {}
 	for e: Dictionary in Village.placed_in(false).values():

@@ -114,6 +114,13 @@
       "choices": [
         {
           "when": {
+            "favour_to": "tetsu"
+          },
+          "text": "มีของฝากมาให้",
+          "next": "favour_give"
+        },
+        {
+          "when": {
             "doing": {
               "tetsu": "in_shop"
             }
@@ -224,6 +231,13 @@
           },
           "text": "หิมะตกแล้ว",
           "next": "season_winter"
+        },
+        {
+          "when": {
+            "favour_from": "tetsu"
+          },
+          "text": "มีอะไรฝากถึงใครไหม",
+          "next": "favour_ask"
         },
         {
           "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
@@ -242,6 +256,13 @@
       "choices": [
         {
           "when": {
+            "favour_to": "tetsu"
+          },
+          "text": "มีของฝากมาให้",
+          "next": "favour_give"
+        },
+        {
+          "when": {
             "doing": {
               "tetsu": "in_shop"
             }
@@ -352,6 +373,13 @@
           },
           "text": "หิมะตกแล้ว",
           "next": "season_winter"
+        },
+        {
+          "when": {
+            "favour_from": "tetsu"
+          },
+          "text": "มีอะไรฝากถึงใครไหม",
+          "next": "favour_ask"
         },
         {
           "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
@@ -887,6 +915,45 @@
       "lines": [
         "ไม่เคยเจอตัว แต่เคยได้ยินเพลงข้ามหุบเขาเมื่อสองปีก่อน พี่จำได้เพราะวันนั้นขายไม่ได้สักชิ้น แต่ไม่เศร้าเลย",
         "คนเดินทางด้วยกันดูออกน้อง รองเท้าเขาแห้งมาหลายวันแล้ว"
+      ],
+      "next": "hub_more"
+    },
+    "favour_ask": {
+      "lines": [
+        "{favour_ask}"
+      ],
+      "choices": [
+        {
+          "text": "ได้ เดี๋ยวเอาไปให้",
+          "next": "favour_yes"
+        },
+        {
+          "text": "ไว้ก่อนนะ",
+          "next": "favour_no"
+        }
+      ]
+    },
+    "favour_yes": {
+      "do": {
+        "carry": "tetsu"
+      },
+      "lines": [
+        "ค่าส่งพี่ติดไว้ก่อนนะน้อง พี่จำแม่น"
+      ],
+      "next": "hub_more"
+    },
+    "favour_no": {
+      "lines": [
+        "ไม่มีปัญหาน้อง ของไม่เน่า"
+      ],
+      "next": "hub_more"
+    },
+    "favour_give": {
+      "do": {
+        "hand_over": "tetsu"
+      },
+      "lines": [
+        "{favour_give}"
       ],
       "next": "hub_more"
     }

@@ -10,10 +10,12 @@ const QUESTS_DIR := "res://data/quests"
 const CONDITIONS: Array[String] = ["quest", "quest_ready", "daily_is", "flag", "not_flag",
 	"affinity", "affinity_below", "talked_today", "block", "not_block", "weather",
 	"can_gift", "not_can_gift", "gift_is", "gift_quality", "doing", "minute_between", "placed", "trip", "can_do",
-	"season", "festival", "festival_open", "festival_ready", "comfort", "can_learn", "hall", "hall_talk"]
+	"season", "festival", "festival_open", "festival_ready", "comfort", "can_learn", "hall", "hall_talk",
+	"bond", "every", "favour_from", "favour_to"]
 const EFFECTS: Array[String] = ["set_flag", "start_quest", "complete_quest", "rest_until", "linger_until", "gift_dish",
 	"trip", "give_piece", "move_to", "koi_rises", "ending", "plan", "celebrate", "sleep_home",
-	"open_shop", "open_books", "teach", "call_hall"]
+	"open_shop", "open_books", "teach", "call_hall",
+	"carry", "hand_over"]
 ## What {word} stands for in any text until the player gives it a name.
 const UNNAMED := {"koi": "ปลาคาร์ป"}
 const NAME_LIMIT := 14
@@ -229,6 +231,8 @@ func give_name(word: String, value: String) -> void:
 func fill(text: String) -> String:
 	for word: String in UNNAMED:
 		text = text.replace("{%s}" % word, String(_names.get(word, UNNAMED[word])))
+	if "{favour_" in text:
+		text = text.replace("{favour_ask}", Bonds.words("ask")).replace("{favour_give}", Bonds.words("give"))
 	return text
 
 func koi_fed_today() -> bool:
@@ -336,6 +340,13 @@ func matches(when: Dictionary) -> bool:
 					ok = ok and trip(npc) == String(v[npc])
 			"can_do": ok = Together.can(String(v))
 			"placed": ok = Village.count_placed() >= int(v)
+			"bond":
+				ok = true
+				for k: String in v:
+					ok = ok and Bonds.level(k) >= int(v[k])
+			"every": ok = posmod(TimeManager.day_index, int(v[0])) == int(v[1])   # [of so many days, which]
+			"favour_from": ok = not Bonds.offer(String(v)).is_empty()
+			"favour_to": ok = String(Bonds.carried().get("to", "")) == String(v)
 			"hall": ok = Hall.state() == String(v)
 			"hall_talk": ok = Hall.talk() == String(v)
 			"can_learn": ok = Library.can_learn() == bool(v)
@@ -374,6 +385,8 @@ func apply(effects: Dictionary) -> bool:
 			"open_shop": WorldEvents.shop_requested.emit()
 			"open_books": WorldEvents.library_requested.emit()
 			"call_hall": ok = Hall.call_everyone() and ok
+			"carry": ok = Bonds.carry(v) and ok
+			"hand_over": ok = Bonds.hand_over(v) and ok
 			"teach": ok = Library.teach(v) and ok
 			"koi_rises": WorldEvents.koi_rose.emit()
 			"celebrate": ok = Seasons.celebrate(v) and ok

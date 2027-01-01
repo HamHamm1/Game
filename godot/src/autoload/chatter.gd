@@ -1,7 +1,7 @@
 extends Node
 ## Chatter — villagers talk to each other (data/village_talk.json). When everyone an
 ## exchange needs has settled at the place it belongs to and the player is near enough to
-## overhear, it is spoken line by line. It changes no story; any conversation of the
+## overhear, it is spoken line by line. It changes no story, only brings them a little closer (Bonds); any conversation of the
 ## player's own ends it.
 ##
 ## An exchange: `at` {villager: place}, optional `when` (StoryState), `lines` [{who, text}].
@@ -82,7 +82,8 @@ func _together(t: Dictionary, near: float) -> bool:
 
 func _say() -> void:
 	var lines: Array = _now["lines"]
-	if _line >= lines.size():
+	if _line >= lines.size():   # heard to the end
+		Bonds.grow_all(_now["at"].keys(), Bonds.HEARD)
 		stop()
 		return
 	var l: Dictionary = lines[_line]

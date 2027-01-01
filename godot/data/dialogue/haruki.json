@@ -675,6 +675,13 @@
       "choices": [
         {
           "when": {
+            "favour_to": "haruki"
+          },
+          "text": "มีของฝากมาให้",
+          "next": "favour_give"
+        },
+        {
+          "when": {
             "flag": "last_asked",
             "quest": {
               "last_night": "none"
@@ -847,6 +854,13 @@
           },
           "text": "หิมะตกแล้ว",
           "next": "season_winter"
+        },
+        {
+          "when": {
+            "favour_from": "haruki"
+          },
+          "text": "มีอะไรฝากถึงใครไหม",
+          "next": "favour_ask"
         },
         {
           "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
@@ -914,6 +928,13 @@
       "choices": [
         {
           "when": {
+            "favour_to": "haruki"
+          },
+          "text": "มีของฝากมาให้",
+          "next": "favour_give"
+        },
+        {
+          "when": {
             "flag": "last_asked",
             "quest": {
               "last_night": "none"
@@ -1086,6 +1107,13 @@
           },
           "text": "หิมะตกแล้ว",
           "next": "season_winter"
+        },
+        {
+          "when": {
+            "favour_from": "haruki"
+          },
+          "text": "มีอะไรฝากถึงใครไหม",
+          "next": "favour_ask"
         },
         {
           "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
@@ -2931,6 +2959,45 @@
       "lines": [
         "บอกว่าคืนเดียว แล้วก็ถามว่าผ้าห่มผืนหนาอยู่ไหน",
         "ฉันไม่ได้ถามว่าจะไปเมื่อไร ...คนที่เคยโดนถามแบบนั้นบ่อย ๆ จะรู้ว่าไม่ควรถาม"
+      ],
+      "next": "hub_more"
+    },
+    "favour_ask": {
+      "lines": [
+        "{favour_ask}"
+      ],
+      "choices": [
+        {
+          "text": "ได้ เดี๋ยวเอาไปให้",
+          "next": "favour_yes"
+        },
+        {
+          "text": "ไว้ก่อนนะ",
+          "next": "favour_no"
+        }
+      ]
+    },
+    "favour_yes": {
+      "do": {
+        "carry": "haruki"
+      },
+      "lines": [
+        "ขอบใจ ไม่ต้องรีบ"
+      ],
+      "next": "hub_more"
+    },
+    "favour_no": {
+      "lines": [
+        "อืม ไว้ก่อนก็ได้"
+      ],
+      "next": "hub_more"
+    },
+    "favour_give": {
+      "do": {
+        "hand_over": "haruki"
+      },
+      "lines": [
+        "{favour_give}"
       ],
       "next": "hub_more"
     }

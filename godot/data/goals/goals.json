@@ -594,5 +594,35 @@
     "stat": "festivals",
     "target": 4,
     "coins": 200
+  },
+  {
+    "id": "favour1",
+    "label": "ส่งของฝากให้คนในหมู่บ้าน",
+    "stat": "count",
+    "of": "favours",
+    "target": 1,
+    "coins": 30
+  },
+  {
+    "id": "favour8",
+    "label": "ส่งของฝากครบ 8 ครั้ง",
+    "stat": "count",
+    "of": "favours",
+    "target": 8,
+    "coins": 120
+  },
+  {
+    "id": "bonds8",
+    "label": "คนในหมู่บ้านเป็นเพื่อนกัน 8 คู่",
+    "stat": "bonds",
+    "target": 8,
+    "coins": 150
+  },
+  {
+    "id": "bonds20",
+    "label": "คนในหมู่บ้านเป็นเพื่อนกัน 20 คู่",
+    "stat": "bonds",
+    "target": 20,
+    "coins": 300
   }
 ]

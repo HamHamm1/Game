@@ -5,13 +5,14 @@ extends PagePanel
 ## what other systems know and passes on two wishes: eat this, collect that reward.
 
 const MEMORIES := "res://data/journal/memories.json"
-const TABS := ["กระเป๋า", "งาน", "ทักษะ", "เรื่องราว", "ปลา", "อาหาร"]
+const TABS := ["กระเป๋า", "งาน", "ทักษะ", "เรื่องราว", "ผู้คน", "ปลา", "อาหาร"]
 const CLOSENESS := [[0, "เพิ่งรู้จัก"], [2, "คุ้นเคยกัน"], [4, "เพื่อน"], [8, "เพื่อนสนิท"], [14, "คนสำคัญ"]]
 
 var player: Player
 var _chosen: ItemInstance
 var _trading: bool = false   # opened at the village baskets
 var _memories: Array = []
+var _who: String = ""        # the villager looked at
 
 func _ready() -> void:
 	build_page(TABS)
@@ -43,8 +44,9 @@ func show_tab(tab: int) -> void:
 		1: _goals()
 		2: _skills()
 		3: _story()
-		4: _fish()
-		5: _food()
+		4: _people()
+		5: _fish()
+		6: _food()
 
 # --- bag ---------------------------------------------------------------------
 
@@ -120,7 +122,7 @@ func _eat() -> void:
 # --- tasks and goals ---------------------------------------------------------
 
 func _goals() -> void:
-	for t: Dictionary in Seasons.as_tasks() + Hall.as_tasks() + StoryState.active_quests():
+	for t: Dictionary in Seasons.as_tasks() + Hall.as_tasks() + Bonds.as_tasks() + StoryState.active_quests():
 		var c := UiKit.card(_list, UiKit.FOLD_LIT)
 		UiKit.heading(c, String(t["title"]), UiKit.HEAD, UiKit.PINK)
 		for n: Dictionary in t["needs"]:
@@ -206,8 +208,8 @@ func _story() -> void:
 		_empty("หน้ากระดาษยังว่างอยู่ ลองข้ามสะพานไปคุยกับคนในหมู่บ้าน")
 		return
 	_year()
-	for v: Dictionary in known:
-		_person(v)
+	if memories().is_empty():
+		_empty("ยังไม่มีเรื่องให้เล่า")
 	for m: Dictionary in memories():
 		var card := UiKit.card(_list)
 		UiKit.heading(card, String(m["title"]))
@@ -228,13 +230,44 @@ func _year() -> void:
 		var when := "คืนนี้" if n == 0 else "พรุ่งนี้" if n == 1 else "อีก %d วัน" % n
 		UiKit.label(c, "%s: %s ที่%s" % [when, f["title"], f["where"]] if not Seasons.was_kept() else "%s ผ่านไปด้วยดี" % f["title"], 21, UiKit.PINK, true)
 
+# --- people ------------------------------------------------------------------
+
+## Who is tied to whom: the web beside the list of one villager's ties.
+func _people() -> void:
+	var known := Villagers.all().filter(func(v): return Villagers.met(v["id"]))
+	if known.is_empty():
+		_empty("ยังไม่รู้จักใครเลย ลองข้ามสะพานไปทักคนในหมู่บ้าน")
+		return
+	if not Villagers.met(_who):
+		_who = known[0]["id"]
+	_side.text = "แตะชื่อเพื่อดูว่าใครสนิทกับใคร"
+	show_detail(true)
+	(_detail.get_parent() as Control).custom_minimum_size.x = 560
+	var web := BondWeb.new(known.map(func(v): return v["id"]), _who)
+	web.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	web.chosen.connect(func(id: String):
+		_who = id
+		show_tab(4)
+		(_list.get_parent().get_parent() as ScrollContainer).scroll_vertical = 0)
+	_detail.add_child(web)
+	_person(Villagers.get_one(_who))
+	for o: Dictionary in Bonds.of(_who):
+		var k := String(o["key"])
+		var c := UiKit.card(_list)
+		var row := UiKit.stack(c, 12, true)
+		UiKit.heading(row, Villagers.name_of(o["id"])).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		UiKit.label(row, Bonds.level_name(k), UiKit.SMALL, BondWeb.COLOURS[Bonds.level(k)])
+		UiKit.label(c, String(Bonds.pairs()[k]["tie"]), UiKit.SMALL, UiKit.MIST, true)
+		UiKit.bar(c, Bonds.progress(k), BondWeb.COLOURS[Bonds.level(k)])
+		UiKit.label(c, Bonds.text(k), 21, UiKit.THREAD, true)
+
 ## How close the player is to one of them, and where they are now.
 func _person(v: Dictionary) -> void:
 	var a := StoryState.affinity(v["id"])
 	var c := UiKit.card(_list, UiKit.FOLD_LIT)
 	var row := UiKit.stack(c, 12, true)
 	UiKit.heading(row, v["name"], 27).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	UiKit.heading(row, closeness(a), UiKit.HEAD, UiKit.PINK)
+	UiKit.heading(row, "กับฉัน: " + closeness(a), 21, UiKit.PINK)
 	var from := 0
 	var to := 0
 	for step: Array in CLOSENESS:

@@ -138,6 +138,7 @@ func begin(tray: Array, inv: PlayerInventory) -> bool:
 		if dishes.has(v["favourite"]):
 			StoryState.grow_closer(v["id"])
 			glad.append(v["name"])
+	Bonds.grow_all(Villagers.all().map(func(v): return v["id"]).filter(func(id): return Villagers.met(id) and _seated(id)), Bonds.SHARED)
 	_log.push_front({"day": _eaten, "title": title, "dishes": dishes.keys()})
 	_log.resize(mini(_log.size(), LOG))
 	_talk = _next_talk()

@@ -84,6 +84,7 @@ func _run() -> void:
 	_test_growth()
 	_test_hall()
 	_test_shop_and_library()
+	_test_bonds()
 
 ## Every conversation file: nodes exist, conditions/effects are known, and every
 ## line and choice list always has something to say (no dead ends on a phone).
@@ -1011,6 +1012,91 @@ func _test_seasons() -> void:
 	WeatherManager.state = weather_was
 	player.free()
 
+func _befriend_all() -> void:
+	var points := {}
+	for k: String in Bonds.pairs():
+		points[k] = 20
+	Bonds.load_save_data({"points": points})
+
+## M2.33 — the villagers know each other.
+func _test_bonds() -> void:
+	print("[bonds]")
+	var keep := {}
+	for sys: Object in [StoryState, Goals, Bonds, Chatter, Together]:
+		keep[sys] = sys.get_save_data()
+		sys.load_save_data({})
+	var minute := TimeManager.minutes_into_day
+	var day_was := TimeManager.day_index
+	var ids: Array = Villagers.all().map(func(v): return v["id"])
+	_check(Bonds.pairs().size() == ids.size() * (ids.size() - 1) / 2, "every two villagers have a bond")
+	for k: String in Bonds.pairs():
+		var p: Dictionary = Bonds.pairs()[k]
+		_check(p["who"].all(func(w): return w in ids) and Bonds.text(k) != "" and int(p["texts"][-1]["level"]) == 3, "%s: words from the first day to the last" % k)
+	for v: String in ids:
+		_check(Bonds.favours().values().filter(func(f): return f["from"] == v).size() >= 2, "%s has things to send" % v)
+	for f: Dictionary in Bonds.favours().values():
+		_check(f["from"] != f["to"] and f["to"] in ids and f["what"] != "" and f["ask"] != "" and f["give"] != "", "favour " + f["id"])
+	# Every bond named in the data exists.
+	var named: Array[String] = []
+	for t: Dictionary in Chatter.all():
+		named.append_array(t.get("when", {}).get("bond", {}).keys())
+	for v: String in ids:
+		for slot: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(NpcSchedule.DIR.path_join(v + ".json")))["day"]:
+			named.append_array(slot.get("when", {}).get("bond", {}).keys())
+	_check(named.size() > 15 and named.all(func(k): return Bonds.pairs().has(k)), "bonds in schedules and talk exist")
+	# Visits begin with friendship, and both are there.
+	StoryState.load_save_data({"quests": EVERYBODY_CAME, "flags": ["hall_open"] + ids.map(func(i): return "met_" + i)})
+	var visits := [["mio", "at_weave", "fumi", "in_weave", 800, 0], ["gen", "at_shop", "tetsu", "in_shop", 900, 0], ["sota", "at_shop", "tetsu", "in_shop", 1000, 1],
+		["kaede", "at_stage", "ren", "in_stage", 1160, 0], ["haruki", "at_books", "kaede", "in_read", 1300, 0], ["haruki", "at_gen", "gen", "in_eat", 1300, 1], ["ren", "at_tea", "fumi", "in_tea", 1240, 0]]
+	for a: Array in visits:
+		TimeManager.day_index = a[5]
+		Bonds.load_save_data({})
+		_check(NpcSchedule.load_for(a[0]).place_id(a[4], false) != a[1], "%s does not visit yet" % a[0])
+		_befriend_all()
+		var s := NpcSchedule.load_for(a[0])
+		var h := NpcSchedule.load_for(a[2])
+		_check(s.place_id(a[4], false) == a[1] and h.place_id(a[4], false) == a[3] and s.place(a[1])["inside"] == h.place(a[3])["inside"], "%s visits %s" % [a[0], a[2]])
+		_check(NpcSchedule.point(s.place(a[1])["spot"]).distance_to(NpcSchedule.point(h.place(a[3])["spot"])) > 0.8, "with room for both")
+	_check(NpcSchedule.load_for("haruki").place_id(1360, false) == "home", "and everybody goes home to bed")
+	# Time together counts at the next dawn.
+	Bonds.load_save_data({})
+	var near: Array = Bonds.together_today()
+	_check(not near.is_empty() and near.size() < 14, "some spend time together, not all %s" % [near])
+	Bonds._on_day(1)
+	_check(Bonds.points(near[0]) == int(Bonds.pairs()[near[0]]["start"]), "not before the day is over")
+	Bonds._on_day(2)
+	_check(near.filter(func(k): return int(Bonds.pairs()[k]["start"]) < 20).all(func(k): return Bonds.points(k) == int(Bonds.pairs()[k]["start"]) + 1), "a day together counts")
+	# A favour: asked, carried, handed over, one a day.
+	Bonds.load_save_data({})
+	TimeManager.day_index = 5
+	_check(DialogueManager.start("gen", null) and _pick_choice("favour_ask") and "…" != DialogueManager.text and "{" not in DialogueManager.text, "Gen has something to send: " + DialogueManager.text)
+	_check(_pick_choice("favour_yes") and not Bonds.carried().is_empty(), "the player takes it")
+	DialogueManager.end()
+	var f := Bonds.carried()
+	_check(Bonds.as_tasks().size() == 1 and Bonds.as_tasks()[0]["title"] != "" and Bonds.offer("mio").is_empty() and not Bonds.hand_over("gen"), "one thing at a time, to the right person")
+	Bonds.load_save_data(JSON.parse_string(JSON.stringify(Bonds.get_save_data())))
+	_check(Bonds.carried() == f and not Bonds.lines(f["to"]).is_empty(), "it is still carried after loading")
+	var k := Bonds.key(f["from"], f["to"])
+	var was := Bonds.points(k)
+	_check(DialogueManager.start(f["to"], null) and _pick_choice("favour_give") and DialogueManager.text == f["give"], "handed over: " + DialogueManager.text)
+	DialogueManager.end()
+	_check(Bonds.points(k) == was + Bonds.FAVOUR and StoryState.affinity(f["to"]) == 1 and Goals.value({"stat": "count", "of": "favours"}) == 1, "it brings all three closer")
+	_check(ids.all(func(i): return Bonds.offer(i).is_empty()), "one a day")
+	TimeManager.day_index += 1
+	_check(Bonds.offer("gen")["id"] != f["id"], "something else the next day")
+	# Levels, and a top.
+	Bonds.load_save_data({})
+	_check(Bonds.level("ren+sota") == 0 and not StoryState.matches({"bond": {"ren+sota": 1}}) and Bonds.friends() == 0, "strangers at first")
+	Bonds.grow_all(["ren", "sota"], 10)
+	_check(StoryState.matches({"bond": {"ren+sota": 2}}) and Bonds.friends() == 1 and is_equal_approx(Bonds.progress("ren+sota"), 0.0), "friends")
+	Bonds.grow("ren+sota", 99)
+	_check(Bonds.points("ren+sota") == 20 and Bonds.progress("ren+sota") == 1.0, "never past the top")
+	_check(Bonds.of("ren").size() == 7 and Bonds.of("ren")[0]["id"] == "sota" and Bonds.lines("ren").size() == 7, "closest first")
+	for sys: Object in keep:
+		sys.load_save_data(keep[sys])
+	TimeManager.minutes_into_day = minute
+	TimeManager.day_index = day_was
+
 func _test_villagers() -> void:
 	print("[villagers]")
 	var keep := {}
@@ -1151,16 +1237,23 @@ func _test_villagers() -> void:
 			if k not in StoryState.CONDITIONS: bad.append(t["id"] + " when")
 	_check(bad.is_empty() and ids.size() == Chatter.all().size(), "overheard talk is sound %s" % [bad])
 	# Each exchange can really happen: the places are close, at the same hour of some day.
-	StoryState.load_save_data({"quests": EVERYBODY_CAME})
+	StoryState.load_save_data({"quests": EVERYBODY_CAME, "flags": ["hall_open"]})
+	var day_then := TimeManager.day_index
+	_befriend_all()
 	var never: Array[String] = []
 	for t: Dictionary in Chatter.all():
 		var minutes := 0
-		for m in range(0, 1440, 10):
+		for m in range(0, 2880, 10):   # two days: some visits are every other day
+			TimeManager.day_index = m / 1440
+			m %= 1440
 			minutes += 10 if t["at"].keys().all(func(id): return NpcSchedule.load_for(id).place_id(m, false) == t["at"][id] or NpcSchedule.load_for(id).place_id(m, true) == t["at"][id]) else 0
 		var pts: Array = t["at"].keys().map(func(id): return NpcSchedule.load_for(id).path_to(t["at"][id])[-1])
 		if minutes < 40 or pts.any(func(a): return pts.any(func(b): return a.distance_to(b) > 6.0)):
 			never.append("%s (%d min)" % [t["id"], minutes])
 	_check(never.is_empty(), "every exchange has its hour %s" % [never])
+	TimeManager.day_index = day_then
+	Bonds.load_save_data({})
+	StoryState.load_save_data({"quests": EVERYBODY_CAME})
 	for v: Dictionary in Villagers.all():
 		StoryState.set_doing(v["id"], "", "")
 	StoryState.set_doing("gen", "woodpile", "x")

@@ -114,6 +114,13 @@
       "choices": [
         {
           "when": {
+            "favour_to": "kaede"
+          },
+          "text": "มีของฝากมาให้",
+          "next": "favour_give"
+        },
+        {
+          "when": {
             "can_learn": true
           },
           "text": "วันนี้ขอเรียนหน่อย",
@@ -234,6 +241,13 @@
           },
           "text": "หิมะตกแล้ว",
           "next": "season_winter"
+        },
+        {
+          "when": {
+            "favour_from": "kaede"
+          },
+          "text": "มีอะไรฝากถึงใครไหม",
+          "next": "favour_ask"
         },
         {
           "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
@@ -252,6 +266,13 @@
       "choices": [
         {
           "when": {
+            "favour_to": "kaede"
+          },
+          "text": "มีของฝากมาให้",
+          "next": "favour_give"
+        },
+        {
+          "when": {
             "can_learn": true
           },
           "text": "วันนี้ขอเรียนหน่อย",
@@ -372,6 +393,13 @@
           },
           "text": "หิมะตกแล้ว",
           "next": "season_winter"
+        },
+        {
+          "when": {
+            "favour_from": "kaede"
+          },
+          "text": "มีอะไรฝากถึงใครไหม",
+          "next": "favour_ask"
         },
         {
           "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
@@ -977,6 +1005,45 @@
       "lines": [
         "ได้สามหน้าแล้วค่ะ สองหน้าเป็นที่ว่าง เขาบอกว่าตรงนั้นสำคัญที่สุด",
         "ฉันเขียนชื่อคนแต่งไว้ ส่วนชื่อเพลงเว้นไว้ก่อนค่ะ"
+      ],
+      "next": "hub_more"
+    },
+    "favour_ask": {
+      "lines": [
+        "{favour_ask}"
+      ],
+      "choices": [
+        {
+          "text": "ได้ เดี๋ยวเอาไปให้",
+          "next": "favour_yes"
+        },
+        {
+          "text": "ไว้ก่อนนะ",
+          "next": "favour_no"
+        }
+      ]
+    },
+    "favour_yes": {
+      "do": {
+        "carry": "kaede"
+      },
+      "lines": [
+        "ขอบคุณค่ะ ฉันตื่นเต้นเหมือนส่งการบ้านเลย"
+      ],
+      "next": "hub_more"
+    },
+    "favour_no": {
+      "lines": [
+        "ไม่เป็นไรค่ะ ไว้สะดวกนะคะ"
+      ],
+      "next": "hub_more"
+    },
+    "favour_give": {
+      "do": {
+        "hand_over": "kaede"
+      },
+      "lines": [
+        "{favour_give}"
       ],
       "next": "hub_more"
     }

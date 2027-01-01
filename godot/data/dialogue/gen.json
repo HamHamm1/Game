@@ -136,6 +136,13 @@
       "choices": [
         {
           "when": {
+            "favour_to": "gen"
+          },
+          "text": "มีของฝากมาให้",
+          "next": "favour_give"
+        },
+        {
+          "when": {
             "quest": {
               "gen_warm": "none"
             }
@@ -253,6 +260,13 @@
           },
           "text": "หิมะตกแล้ว",
           "next": "season_winter"
+        },
+        {
+          "when": {
+            "favour_from": "gen"
+          },
+          "text": "มีอะไรฝากถึงใครไหม",
+          "next": "favour_ask"
         },
         {
           "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
@@ -271,6 +285,13 @@
       "choices": [
         {
           "when": {
+            "favour_to": "gen"
+          },
+          "text": "มีของฝากมาให้",
+          "next": "favour_give"
+        },
+        {
+          "when": {
             "quest": {
               "gen_warm": "none"
             }
@@ -388,6 +409,13 @@
           },
           "text": "หิมะตกแล้ว",
           "next": "season_winter"
+        },
+        {
+          "when": {
+            "favour_from": "gen"
+          },
+          "text": "มีอะไรฝากถึงใครไหม",
+          "next": "favour_ask"
         },
         {
           "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
@@ -1073,6 +1101,45 @@
       "lines": [
         "ก็ดังดี",
         "เมื่อก่อนหมู่บ้านนี้มีคนเล่นแบบนั้นคนหนึ่ง ...ลุงเปิดหน้าต่างทิ้งไว้เพราะร้อน ไม่ใช่เพราะอะไร"
+      ],
+      "next": "hub_more"
+    },
+    "favour_ask": {
+      "lines": [
+        "{favour_ask}"
+      ],
+      "choices": [
+        {
+          "text": "ได้ เดี๋ยวเอาไปให้",
+          "next": "favour_yes"
+        },
+        {
+          "text": "ไว้ก่อนนะ",
+          "next": "favour_no"
+        }
+      ]
+    },
+    "favour_yes": {
+      "do": {
+        "carry": "gen"
+      },
+      "lines": [
+        "อย่าทำหล่น"
+      ],
+      "next": "hub_more"
+    },
+    "favour_no": {
+      "lines": [
+        "ไม่เป็นไร ของมันรอได้"
+      ],
+      "next": "hub_more"
+    },
+    "favour_give": {
+      "do": {
+        "hand_over": "gen"
+      },
+      "lines": [
+        "{favour_give}"
       ],
       "next": "hub_more"
     }

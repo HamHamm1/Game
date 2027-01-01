@@ -114,6 +114,13 @@
       "choices": [
         {
           "when": {
+            "favour_to": "sota"
+          },
+          "text": "มีของฝากมาให้",
+          "next": "favour_give"
+        },
+        {
+          "when": {
             "quest": {
               "sota_treasure": "none"
             }
@@ -225,6 +232,13 @@
           },
           "text": "หิมะตกแล้ว",
           "next": "season_winter"
+        },
+        {
+          "when": {
+            "favour_from": "sota"
+          },
+          "text": "มีอะไรฝากถึงใครไหม",
+          "next": "favour_ask"
         },
         {
           "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
@@ -243,6 +257,13 @@
       "choices": [
         {
           "when": {
+            "favour_to": "sota"
+          },
+          "text": "มีของฝากมาให้",
+          "next": "favour_give"
+        },
+        {
+          "when": {
             "quest": {
               "sota_treasure": "none"
             }
@@ -354,6 +375,13 @@
           },
           "text": "หิมะตกแล้ว",
           "next": "season_winter"
+        },
+        {
+          "when": {
+            "favour_from": "sota"
+          },
+          "text": "มีอะไรฝากถึงใครไหม",
+          "next": "favour_ask"
         },
         {
           "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
@@ -928,6 +956,45 @@
       "lines": [
         "สอน! พี่เขาให้ผมฟังความเงียบก่อน สิบนับ ผมทำได้เจ็ด",
         "ผมตีกลองในศาลาแล้ว มันดังเข้าไปในท้องเลย!"
+      ],
+      "next": "hub_more"
+    },
+    "favour_ask": {
+      "lines": [
+        "{favour_ask}"
+      ],
+      "choices": [
+        {
+          "text": "ได้ เดี๋ยวเอาไปให้",
+          "next": "favour_yes"
+        },
+        {
+          "text": "ไว้ก่อนนะ",
+          "next": "favour_no"
+        }
+      ]
+    },
+    "favour_yes": {
+      "do": {
+        "carry": "sota"
+      },
+      "lines": [
+        "ภารกิจลับนะพี่! ...บอกคนอื่นได้ แต่ให้ทำหน้าลับ ๆ"
+      ],
+      "next": "hub_more"
+    },
+    "favour_no": {
+      "lines": [
+        "โอเค ผมรอเก่ง"
+      ],
+      "next": "hub_more"
+    },
+    "favour_give": {
+      "do": {
+        "hand_over": "sota"
+      },
+      "lines": [
+        "{favour_give}"
       ],
       "next": "hub_more"
     }

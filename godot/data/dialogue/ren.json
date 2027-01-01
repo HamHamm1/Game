@@ -146,6 +146,13 @@
       "choices": [
         {
           "when": {
+            "favour_to": "ren"
+          },
+          "text": "มีของฝากมาให้",
+          "next": "favour_give"
+        },
+        {
+          "when": {
             "hall": "can_call"
           },
           "text": "นัดกินข้าวที่ศาลาใหญ่กันไหม",
@@ -262,6 +269,13 @@
           },
           "text": "หิมะตกแล้ว",
           "next": "season_winter"
+        },
+        {
+          "when": {
+            "favour_from": "ren"
+          },
+          "text": "มีอะไรฝากถึงใครไหม",
+          "next": "favour_ask"
         },
         {
           "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
@@ -280,6 +294,13 @@
       "choices": [
         {
           "when": {
+            "favour_to": "ren"
+          },
+          "text": "มีของฝากมาให้",
+          "next": "favour_give"
+        },
+        {
+          "when": {
             "hall": "can_call"
           },
           "text": "นัดกินข้าวที่ศาลาใหญ่กันไหม",
@@ -396,6 +417,13 @@
           },
           "text": "หิมะตกแล้ว",
           "next": "season_winter"
+        },
+        {
+          "when": {
+            "favour_from": "ren"
+          },
+          "text": "มีอะไรฝากถึงใครไหม",
+          "next": "favour_ask"
         },
         {
           "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
@@ -1052,6 +1080,45 @@
       },
       "lines": [
         "ปกติหน้าหิมะเราจะลงใต้ ปีนี้ทางใต้ต้องรอไปก่อน"
+      ],
+      "next": "hub_more"
+    },
+    "favour_ask": {
+      "lines": [
+        "{favour_ask}"
+      ],
+      "choices": [
+        {
+          "text": "ได้ เดี๋ยวเอาไปให้",
+          "next": "favour_yes"
+        },
+        {
+          "text": "ไว้ก่อนนะ",
+          "next": "favour_no"
+        }
+      ]
+    },
+    "favour_yes": {
+      "do": {
+        "carry": "ren"
+      },
+      "lines": [
+        "ขอบใจ เดินช้า ๆ ก็ได้ มันไม่หนี"
+      ],
+      "next": "hub_more"
+    },
+    "favour_no": {
+      "lines": [
+        "ไม่เป็นไร เรายังอยู่ ...ถึงพรุ่งนี้"
+      ],
+      "next": "hub_more"
+    },
+    "favour_give": {
+      "do": {
+        "hand_over": "ren"
+      },
+      "lines": [
+        "{favour_give}"
       ],
       "next": "hub_more"
     }

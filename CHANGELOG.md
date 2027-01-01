@@ -13,6 +13,16 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.33 — The villagers know each other `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. Not in any build yet.
+
+- **Bonds** (`Bonds` autoload, `data/bonds.json`): all 28 pairs have a tie, points and four levels, with words for each. Grows by an hour spent in one place with at most three people (counted at the next dawn), talk the player hears to the end, hall suppers and festivals, and most by favours. Never falls. Saved.
+- **Favours**: a villager asks the player to take something to another (22 of them, one a day, one at a time); shown as a task, handed over in conversation.
+- **Visits** once two are friends: Mio learns weaving at Fumi's, Gen has tea and Sota counts coins at Tetsu's, Kaede writes songs down at Ren's stage, Haruki reads at Kaede's or eats at Gen's, Ren has tea at Fumi's. 14 new overheard exchanges that wait for a level.
+- **Notebook**: new tab "ผู้คน" with a web of threads (`BondWeb`) and the chosen villager's ties; the cards about people moved there from "เรื่องราว". Four new goals.
+- New StoryState conditions `bond`, `every` (of so many days, which), `favour_from`, `favour_to`; effects `carry`, `hand_over`. The live talk is told how the villager stands with the others.
+
 ### Phase 2 M2.32 — Open, feathery trees that move in the wind `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. Seen only in renders and a film made on a computer without a graphics card. The user asked for the trees of M2.31 to be adjusted before any build: more beautiful, more detail, moving in the wind.

@@ -139,7 +139,7 @@ func _refresh() -> void:
 
 ## The oldest task still open, one line per thing to find.
 func _refresh_task() -> void:
-	var tasks := Together.as_tasks() + Seasons.as_tasks() + Hall.as_tasks() + StoryState.active_quests()
+	var tasks := Together.as_tasks() + Seasons.as_tasks() + Hall.as_tasks() + Bonds.as_tasks() + StoryState.active_quests()
 	_task.visible = not tasks.is_empty()
 	if tasks == _task_state:
 		return

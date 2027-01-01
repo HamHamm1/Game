@@ -56,6 +56,7 @@ func turn_to(tab: int, title: String) -> void:
 
 func show_detail(on: bool) -> void:
 	(_detail.get_parent() as Control).visible = on
+	(_detail.get_parent() as Control).custom_minimum_size.x = 330
 	clear(_detail)
 
 ## A card in a grid that stays pressed while it is the chosen one.

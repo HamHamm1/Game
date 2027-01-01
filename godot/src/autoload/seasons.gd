@@ -97,6 +97,7 @@ func celebrate(season_id: String) -> bool:
 	for v: Dictionary in Villagers.all():
 		if Villagers.met(v["id"]):
 			StoryState.grow_closer(v["id"])
+	Bonds.grow_all(Villagers.all().map(func(v): return v["id"]).filter(Villagers.met), Bonds.SHARED)
 	Goals.count("festivals")
 	StoryState.apply({"set_flag": "fest_" + season_id})
 	WorldEvents.story_changed.emit()

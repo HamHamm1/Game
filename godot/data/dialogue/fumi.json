@@ -114,6 +114,13 @@
       "choices": [
         {
           "when": {
+            "favour_to": "fumi"
+          },
+          "text": "มีของฝากมาให้",
+          "next": "favour_give"
+        },
+        {
+          "when": {
             "quest": {
               "fumi_pickle": "none"
             }
@@ -226,6 +233,13 @@
           },
           "text": "หิมะตกแล้ว",
           "next": "season_winter"
+        },
+        {
+          "when": {
+            "favour_from": "fumi"
+          },
+          "text": "มีอะไรฝากถึงใครไหม",
+          "next": "favour_ask"
         },
         {
           "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
@@ -244,6 +258,13 @@
       "choices": [
         {
           "when": {
+            "favour_to": "fumi"
+          },
+          "text": "มีของฝากมาให้",
+          "next": "favour_give"
+        },
+        {
+          "when": {
             "quest": {
               "fumi_pickle": "none"
             }
@@ -356,6 +377,13 @@
           },
           "text": "หิมะตกแล้ว",
           "next": "season_winter"
+        },
+        {
+          "when": {
+            "favour_from": "fumi"
+          },
+          "text": "มีอะไรฝากถึงใครไหม",
+          "next": "favour_ask"
         },
         {
           "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
@@ -913,6 +941,45 @@
       "lines": [
         "ทอมาห้าสิบปี เพิ่งมีคนบอกว่ามันเป็นเพลง ยายเขินจนทอผิดไปสองแถว",
         "คนที่บอกว่าจะไปทุกวันน่ะ แค่รอให้ใครสักคนบอกว่าอยู่ต่อก็ได้จ้ะ"
+      ],
+      "next": "hub_more"
+    },
+    "favour_ask": {
+      "lines": [
+        "{favour_ask}"
+      ],
+      "choices": [
+        {
+          "text": "ได้ เดี๋ยวเอาไปให้",
+          "next": "favour_yes"
+        },
+        {
+          "text": "ไว้ก่อนนะ",
+          "next": "favour_no"
+        }
+      ]
+    },
+    "favour_yes": {
+      "do": {
+        "carry": "fumi"
+      },
+      "lines": [
+        "ขอบใจจ้ะ เดินดี ๆ นะ"
+      ],
+      "next": "hub_more"
+    },
+    "favour_no": {
+      "lines": [
+        "ไม่เป็นไรจ้ะ ไม่ใช่ของร้อน"
+      ],
+      "next": "hub_more"
+    },
+    "favour_give": {
+      "do": {
+        "hand_over": "fumi"
+      },
+      "lines": [
+        "{favour_give}"
       ],
       "next": "hub_more"
     }
