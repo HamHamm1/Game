@@ -133,6 +133,11 @@ func _ready() -> void:
 	_lighting.setup(_sun, _environment, region_loader, location_loader)
 	add_child(_lighting)
 
+	var reach := SunReach.new()
+	reach.name = "SunReach"
+	reach.setup(_sun, Vector2(-42.0, -54.0), Vector2(44.0, 26.0))
+	add_child(reach)
+
 	# Weather FX (M2.3): exterior rain/mist visuals. Reads WeatherManager +
 	# GraphicsManager; writes no environment/lights. Rain follows the player.
 	_weather_fx = WeatherFX.new()
@@ -279,8 +284,11 @@ func _apply_graphics() -> void:
 	_sun.directional_shadow_mode = int(p["shadow_splits"]) as DirectionalLight3D.ShadowMode
 	_sun.directional_shadow_max_distance = float(p["shadow_max_distance"])
 	_sun.directional_shadow_fade_start = 0.75
-	_sun.shadow_blur = 1.3
-	_sun.shadow_normal_bias = 1.2
+	_sun.shadow_blur = float(p["shadow_blur"])
+	_sun.shadow_normal_bias = 1.6
+	# The engine gives phones hard, jagged edges unless told otherwise.
+	RenderingServer.directional_soft_shadow_filter_set_quality(int(p["shadow_filter"]) as RenderingServer.ShadowQuality)
+	RenderingServer.directional_shadow_atlas_set_size(int(p["shadow_map"]), true)
 	_environment.fog_enabled = bool(p["fog"])
 	_environment.fog_density = float(p["fog_density"])
 	_environment.glow_enabled = bool(p["glow"])

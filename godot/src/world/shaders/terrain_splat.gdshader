@@ -32,6 +32,11 @@ uniform float wet = 0.0;         // rain soaked in
 uniform sampler2D stood : hint_default_black, filter_linear, repeat_disable;
 uniform vec4 stood_area = vec4(0.0, 0.0, 1.0, 1.0);   // x, z, width, depth in metres
 
+// Metres of sunlight between this spot and what stops it (SunReach), as a root of 40.
+uniform sampler2D sun_reach : hint_default_black, filter_linear, repeat_disable;
+uniform vec4 reach_area = vec4(0.0, 0.0, 1.0, 1.0);
+const float SUN_WIDE = 0.018;    // how much an edge spreads for each metre (the sun, a little hazy)
+
 // Hex cell edge (m). Must stay below half the smallest photo height (photo width
 // * ASPECT) or patches would reach the photo edge.
 const float CELL = 0.75;
@@ -183,4 +188,13 @@ void fragment() {
 	ROUGHNESS = mix(dull, 0.06, pool);
 	SPECULAR = mix(max(0.5 * soaked, damp * 0.40 + trod * 0.28), 0.6, pool);
 	METALLIC = 0.0;
+	// A shadow is sharp where its caster stands and soft far from it: look for it a little
+	// to the side, further the longer the light has come. Neighbours look different ways.
+	float way = texture(sun_reach, (world_uv - reach_area.xy) / reach_area.zw).r;
+	float spread = min(way * way * 40.0 * SUN_WIDE, 0.25) * (1.0 - snow);   // plain snow would show the grain
+	if (spread > 0.01) {
+		float turn = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715)))) * 6.2831853;
+		float far = sqrt(fract(turn * 1.7320508 + 0.37 * mod(FRAGCOORD.x + 2.0 * FRAGCOORD.y, 5.0)));
+		LIGHT_VERTEX = VERTEX + (VIEW_MATRIX * vec4(cos(turn) * far * spread, 0.0, sin(turn) * far * spread, 0.0)).xyz;
+	}
 }

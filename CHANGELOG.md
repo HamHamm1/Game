@@ -13,6 +13,14 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.38 — Shadows sharp at the foot, soft further off `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card. Not in any build yet.
+
+- **Phones had hard, jagged shadows**: the engine turns the soft filter off on Android by default; earlier renders here showed the softer desktop setting. Now set for each preset (`shadow_filter`, `shadow_map`, `shadow_blur` in `graphics_manager.gd`); HIGH and ULTRA also get a shadow map twice as fine.
+- **Edges spread with distance** on the ground (`sun_reach.gd`, `terrain_splat.gdshader`): the engine's own way does not work in the phone renderer. How far the sunlight has come from its caster is worked out on another thread whenever the sun has moved 1.5 degrees. Not on snow, where the grain would show.
+- Not covered: shadows that fall on walls, plants and people keep one softness. LOW has no shadows.
+
 ### Phase 2 M2.37 — Golden hour `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card. Not in any build yet.

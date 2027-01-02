@@ -2127,6 +2127,14 @@ func _test_lighting_controller() -> void:
 			_check(false, "the sun never jumps (minute %d)" % m)
 	_check(WindowLight.sun_through(-PI * 0.5, 400) > WindowLight.sun_through(PI * 0.5, 400), "morning sun comes through the east windows")
 	_check(WindowLight.sun_through(PI * 0.5, 1100) > WindowLight.sun_through(-PI * 0.5, 1100), "evening sun through the west ones")
+	# A post of 4 x 5 x 4 m, the sun in the west: the further east, the longer the light has come.
+	var sky := Vector3(-1.0, 0.5, 0.0).normalized()
+	var ways := SunReach.reckon([SunReach.box(Transform3D(Basis.from_scale(Vector3(4, 5, 4)), Vector3(0, GroundSampler.height_at(2, 2), 0)))], sky, Vector2(-5, -5), 60, 30)
+	var row := 14 * 60
+	_check(ways[row + 4] == 0 and ways[row + 50] == 0, "no shadow before the post nor beyond its reach")
+	_check(ways[row + 20] > 0 and ways[row + 28] > ways[row + 20] and ways[row + 34] > ways[row + 28], "a shadow's edge softens away from its caster")
+	for preset: String in ["MEDIUM", "HIGH", "ULTRA"]:
+		_check(int(GraphicsManager.PRESETS[preset]["shadow_filter"]) > 0, "no jagged shadows on %s" % preset)
 	var spots := GroundShade.new(Vector2(-10, -10), Vector2(10, 10))
 	spots.spot(Vector2(2, 3), 1.0, 0.8)
 	spots.box(Transform2D(Vector2(4, 0), Vector2(0, 2), Vector2(-8, -8)), 1.0, 0.6)
