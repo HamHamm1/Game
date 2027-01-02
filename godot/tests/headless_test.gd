@@ -1118,6 +1118,18 @@ func _test_wear() -> void:
 	var twin := fx._twin(plain)
 	_check(twin == fx._twin(plain) and twin.get_shader_parameter("tex") == map and twin.get_shader_parameter("wear_relief") != null and twin.get_shader_parameter("laid") == 0.0, "one aged twin for each material, with its own picture")
 	_check(fx._twin(MaterialLibrary.get_mat(&"stone")).get_shader_parameter("laid") == 1.0, "a plinth is laid of stones")
+	fx._wet = 0.7
+	_check(is_equal_approx(fx._twin(StandardMaterial3D.new()).get_shader_parameter("wet"), 0.7), "a house met in the rain is wet too")
+	var was := Foliage.wet
+	Foliage.material_for("res://assets/meshes/veg/lite/sakura1.glb", AABB(Vector3.ZERO, Vector3.ONE), "body")
+	Foliage.wet = 0.7
+	var bark := 0
+	for path: String in Foliage._materials:
+		if path.ends_with("#body"):
+			bark += 1
+			_check(is_equal_approx(Foliage._materials[path].get_shader_parameter("wet"), 0.7), "rain darkens the bark of %s" % path.get_file())
+	_check(bark > 0, "there is bark to darken")
+	Foliage.wet = was
 	fx.free()
 
 func _test_villagers() -> void:

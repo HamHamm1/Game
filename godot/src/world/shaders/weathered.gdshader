@@ -13,6 +13,8 @@ uniform float bump_depth = 1.0;
 uniform float rough = 1.0;
 uniform float snow = 0.0;
 instance uniform float ground = -100.0;   // the height it stands on
+instance uniform float eaves = 0.0;       // 1 = a house: what is under its roof stays dry
+uniform float wet = 0.0;                  // rain on it (SeasonFx)
 
 varying vec3 face;
 varying vec3 at;
@@ -51,6 +53,7 @@ void fragment() {
 	float dent = 0.0;
 	float wave = 0.0;
 	float joint = 0.0;
+	float sheen = 0.5;
 	if (worn > 0.0) {
 		vec2 p = wear_side(at, n);
 		vec4 w = wear_at(p);
@@ -95,7 +98,26 @@ void fragment() {
 			}
 			NORMAL = normalize(NORMAL - (VIEW_MATRIX * vec4(wear_tilt(tilt, n), 0.0)).xyz * near * worn);
 		}
-		r = clamp(r + (w.y - 0.5) * 0.35 + dust * 0.3 + moss * 0.3, 0.25, 1.0);
+		// How it shines. The models bring nearly one value for a whole house, so what it is
+		// made of is told by its colour: grey-blue tiles are smooth, bare wood and plaster dull.
+		float warm = smoothstep(-0.02, 0.05, c.r - c.b);
+		float tile = (1.0 - warm) * smoothstep(0.2, 0.5, n.y);
+		r = mix(r, mix(0.50, 0.86, warm), 0.65);
+		r += (w.y - 0.5) * 0.60 + (w.x - 0.5) * 0.35 + (w.z - 0.5) * 0.30 * near;
+		// Hands and feet polish boards within reach; dust, moss, cracks and bleached wood are dull.
+		float touched = warm * smoothstep(0.50, 0.66, w.x * 0.5 + w.y * 0.5) * (1.0 - smoothstep(1.1, 1.7, high)) * smoothstep(0.15, 0.4, high);
+		r -= touched * 0.28;
+		r = mix(r, 0.97, clamp(dust * 1.3 + moss + crack * 0.7 + joint * 0.6, 0.0, 1.0));
+		// Rain: roofs run with water, walls only where it splashes or runs down; it gathers in the joints.
+		if (wet > 0.0) {
+			float open = mix(1.0, max(smoothstep(1.9, 2.5, high), 1.0 - smoothstep(0.15, 0.45 + (w.y - 0.5) * 0.3, high)), eaves);
+			float soaked = wet * open * max(smoothstep(-0.1, 0.5, n.y), smoothstep(0.44, 0.62, run) * 0.8) * (1.0 - snow);
+			c *= 1.0 - soaked * mix(0.42, 0.22, tile);
+			float film = soaked * smoothstep(0.35, 0.62, w.y + joint * 0.3 + 0.12);
+			r = mix(r, mix(0.55, 0.12, film), soaked);
+			sheen = mix(sheen, 0.65, film);
+		}
+		r = clamp(r, 0.10, 1.0);
 	}
 	float s = snow * smoothstep(0.38, 0.62, n.y + wave * 0.4);
 	ALBEDO = mix(c, vec3(0.50, 0.54, 0.61), s * 0.95);
@@ -104,4 +126,5 @@ void fragment() {
 	ROUGHNESS = mix(r, 0.95, s);
 	AO = 1.0 - dent * 0.5;
 	METALLIC = 0.0;
+	SPECULAR = mix(sheen, 0.3, s);
 }

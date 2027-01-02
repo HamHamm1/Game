@@ -13,6 +13,15 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.36 — Dull where dusty, bright where wet or polished `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card. Not in any build yet.
+
+- **Houses and things** (`weathered.gdshader`): the roughness maps of the owner's houses are nearly one value (0.56-0.71, spread 0.05), so tiles, wood and plaster shone alike. Now tiles are smoother than bare wood and plaster, boards within reach are polished in places, and dust, moss, cracks and joints are dull.
+- **Rain on houses**: roofs, things in the open and the foot of the walls darken and shine, with film gathering unevenly; what is under the eaves stays dry. Dries with the ground. Tree trunks darken and shine only a little.
+- **Rooms**: boards trodden smooth where there is light and dull under dust, the gold on painted doors shines and the paint does not, lamps show on polished wood. Furniture varies within each piece.
+- **Ground**: dry soil is dull, the bank of the stream damp in places, path stones a little polished.
+
 ### Phase 2 M2.35 — Small dents and grain catch the light `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card; the cost on a phone is unknown. Not in any build yet.

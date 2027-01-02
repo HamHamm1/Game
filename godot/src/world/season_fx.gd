@@ -105,6 +105,8 @@ func _soak(delta: float) -> void:
 		_wet = next
 		TerrainBuilder.material().set_shader_parameter("wet", next)
 		Foliage.wet = next
+		for m: ShaderMaterial in _twins.values():
+			m.set_shader_parameter("wet", next)
 	for m: MeshInstance3D in get_tree().get_nodes_in_group(&"stream_water"):
 		(m.material_override as ShaderMaterial).set_shader_parameter("rain", clampf(rain, 0.0, 1.0))
 
@@ -166,6 +168,8 @@ func _dress() -> void:
 			mi.set_surface_override_material(i, _twin(m))
 			var at := mi.global_position
 			mi.set_instance_shader_parameter("ground", GroundSampler.height_at(at.x, at.z))
+			var roofed := (mi.global_transform.basis * mi.mesh.get_aabb().size).abs().y > 3.0
+			mi.set_instance_shader_parameter("eaves", 1.0 if roofed or plinth else 0.0)
 
 ## LOW keeps the houses as the models came.
 func _age() -> void:
@@ -196,5 +200,6 @@ func _twin(m: BaseMaterial3D) -> ShaderMaterial:
 		s.set_shader_parameter("rough_tex", m.roughness_texture)
 		s.set_shader_parameter("rough", m.roughness)
 		s.set_shader_parameter("snow", _look["snow"])
+		s.set_shader_parameter("wet", maxf(_wet, 0.0))
 		_twins[m] = s
 	return _twins[m]

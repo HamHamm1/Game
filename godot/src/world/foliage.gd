@@ -36,7 +36,7 @@ static var wet: float = 0.0:
 	set(v):
 		wet = v
 		for path: String in _materials:
-			if STONES in path:
+			if STONES in path or path.ends_with("#body"):
 				_materials[path].set_shader_parameter("wet", v)
 
 ## The material for a plant or stone GLB with this mesh box, or null (props).
@@ -64,6 +64,7 @@ static func material_for(path: String, aabb: AABB, part: String = "") -> ShaderM
 			m.set_shader_parameter("spray", load(NEEDLES if species == "pine" else BLOSSOM))
 		elif part == "body":
 			m.shader = load("res://src/world/shaders/tree_wood.gdshader")
+			m.set_shader_parameter("wet", wet)
 			m.set_shader_parameter("wear_map", load(HouseGlow.WEAR))
 			m.set_shader_parameter("wear_relief", load(HouseGlow.RELIEF))
 			m.set_shader_parameter("grain", SoftShade.grain())

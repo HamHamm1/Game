@@ -64,6 +64,7 @@ static func surfaces(plan: HousePlan) -> Dictionary:
 		m.set_shader_parameter("wear_map", load(WEAR))
 		m.set_shader_parameter("wear_relief", load(RELIEF))
 		m.set_shader_parameter("worn", 0.0 if GraphicsManager.preset_name() == "LOW" else 1.0)
+		m.set_shader_parameter("gold", 1.0 if kind == "fusuma" else 0.0)
 		m.set_shader_parameter("age", Vector4(a[0], a[1], a[2], a[3]))
 		m.set_shader_parameter("house", Vector2(absi(Homes.here.hash()) % 97, absi(Homes.here.hash()) % 89) * 0.37)
 		m.set_shader_parameter("panes", at.size())

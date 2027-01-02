@@ -174,7 +174,13 @@ void fragment() {
 		c = mix(c, vec3(0.48, 0.52, 0.59) * mix(0.82, 1.08, fine), s * 0.96);
 	}
 	ALBEDO = c * (1.0 - foot.r * 0.72) * under_clouds(world_uv, TIME);
-	ROUGHNESS = mix(mix(1.0, 0.62, soaked), 0.06, pool);
-	SPECULAR = mix(0.5 * soaked, 0.6, pool);
+	// Dry soil and dust are dull. The bank by the stream is always damp, and feet have
+	// polished the stones of the paths; both only in places.
+	float fine = dot(c, vec3(0.3, 0.55, 0.15));
+	float damp = (wl.a + wh.b * 0.7) * smoothstep(0.38, 0.62, macro) * (1.0 - snow);
+	float trod = (wh.a + wl.b * 0.4) * smoothstep(0.10, 0.30, fine) * (1.0 - snow);
+	float dull = mix(1.0 - damp * 0.48 - trod * 0.30, 0.66 - smoothstep(0.05, 0.25, fine) * 0.22, soaked);
+	ROUGHNESS = mix(dull, 0.06, pool);
+	SPECULAR = mix(max(0.5 * soaked, damp * 0.40 + trod * 0.28), 0.6, pool);
 	METALLIC = 0.0;
 }

@@ -19,6 +19,7 @@ varying float shine;
 #else
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
 uniform sampler2D wear_map : filter_linear_mipmap, repeat_enable;   // tools/make_wear.py
+uniform float wet = 0.0;
 uniform sampler2D wear_relief : filter_linear_mipmap, repeat_enable;
 varying vec3 at;
 varying flat float big;
@@ -121,6 +122,8 @@ void fragment() {
 	float here = texture(grain, side_uv * vec2(3.4, 0.62)).r;
 	vec2 rough_slope = (texture(wear_relief, side_uv * vec2(4.1, 1.5)).ba * 2.0 - 1.0) * 0.5;
 	rough_slope.x += clamp((next - here) * 5.0, -0.7, 0.7);
+	// Fades out where the two sides meet, so no edge shows down the trunk.
+	rough_slope *= smoothstep(0.0, 0.5, abs(part.x - part.y));
 	vec3 tilt = part.x > 0.5 ? vec3(0.0, rough_slope.y, rough_slope.x) : vec3(rough_slope, 0.0);
 	NORMAL = normalize(NORMAL - (VIEW_MATRIX * vec4(tilt, 0.0)).xyz * (1.0 - crown) * clamp(4.0 / -VERTEX.z, 0.0, 1.0));
 #endif
@@ -129,4 +132,12 @@ void fragment() {
 	ALBEDO = c * cloud;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.1;
+#ifndef SPRAYS
+	// Plates are a little smooth, cracks and lichen dull; rain blackens bark and makes it shine.
+	float gloss = crack * (1.0 - moss) * (1.0 - crown);
+	float soaked = wet * (1.0 - crown) * (1.0 - snow);
+	ALBEDO *= 1.0 - soaked * 0.40;
+	ROUGHNESS = mix(0.98 - gloss * 0.26 + (fine - 0.5) * 0.25, 0.84 - gloss * 0.24, soaked);
+	SPECULAR = mix(0.1 + gloss * 0.1, 0.22, soaked);
+#endif
 }
