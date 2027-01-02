@@ -51,6 +51,7 @@ const SWEEP_TIME := 1.9
 
 var size: float = 1.0         # of the whole body (NpcPrototype scales the model)
 var stoop: float = 0.0        # degrees the back is bent forward; arms and head stay as they were
+var steps: StepShade          # the shade under each foot
 var does: String = ""
 var pose: Pose = Pose.STAND
 var walking: bool = false
@@ -185,6 +186,8 @@ func _process_modification() -> void:
 			var hips := low.lerp(p["hips"], sit) + sway
 			sk.set_bone_pose_position(i, rest + hips.lerp(walk.hips(_step), smoothstep(0.0, 1.0, _walk)))
 	head_at = sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Head")).origin
+	if steps != null:
+		steps.follow()
 	if _held != null:
 		_hold(sk)
 

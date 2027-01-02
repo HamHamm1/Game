@@ -10,6 +10,8 @@ uniform sampler2D bumps : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D rough_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float bump_depth = 1.0;
+uniform sampler2D open_sky : hint_default_white, filter_nearest, repeat_disable;   // ShadeMaps: one value a vertex
+uniform float has_sky = 0.0;
 uniform float rough = 1.0;
 uniform float snow = 0.0;
 instance uniform float ground = -100.0;   // the height it stands on
@@ -18,10 +20,12 @@ uniform float wet = 0.0;                  // rain on it (SeasonFx)
 
 varying vec3 face;
 varying vec3 at;
+varying float sky;   // how much sky it sees
 
 void vertex() {
 	face = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	sky = has_sky > 0.0 ? texelFetch(open_sky, ivec2(VERTEX_ID % 256, VERTEX_ID / 256), 0).r : 1.0;
 }
 
 float pick(vec2 p) {
@@ -124,7 +128,9 @@ void fragment() {
 	NORMAL_MAP = texture(bumps, UV).rgb;
 	NORMAL_MAP_DEPTH = bump_depth * (1.0 - s * 0.7);
 	ROUGHNESS = mix(r, 0.95, s);
-	AO = 1.0 - dent * 0.5;
+	// Gaps, corners and the underside of eaves see less of the sky. Sunlight hardly minds.
+	AO = (1.0 - dent * 0.5) * mix(0.38, 1.0, sky);
+	AO_LIGHT_AFFECT = 0.25;
 	METALLIC = 0.0;
 	SPECULAR = mix(sheen, 0.3, s);
 }

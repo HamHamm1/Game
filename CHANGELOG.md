@@ -13,6 +13,15 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.39 — Shade in gaps, corners and under feet `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card. Not in any build yet.
+
+- The phone renderer has no ambient occlusion, so it is worked out beforehand (`tools/bake_shade.py`) from the models, which are not changed: houses, props and yard things have one value for each vertex (`weathered.gdshader`), villagers a picture laid out like their texture. +2 MB at most.
+- Mostly the light of the sky is held back, sunlight only a little, and never below 38 %: no black rims. After `reimport` of a changed model its values must be worked out again; `ShadeMaps` leaves them out when the vertex count differs.
+- **Under each foot** of a villager a small patch that fades as the foot lifts (`step_shade.gd`); the wide patch under the body is fainter.
+- Not covered: trees (shaded in their own shader), river rocks, furniture (has its own).
+
 ### Phase 2 M2.38 — Shadows sharp at the foot, soft further off `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card. Not in any build yet.

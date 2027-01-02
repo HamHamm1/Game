@@ -5,6 +5,7 @@ render_mode unshaded, shadows_disabled, cull_disabled, depth_draw_never;
 uniform float strength = 0.55;
 uniform float soft = 0.16;
 uniform bool oval = false;
+instance uniform float fade = 1.0;
 varying vec2 size;
 
 void vertex() {
@@ -21,5 +22,5 @@ void fragment() {
 		d = 1.0 - smoothstep(0.0, 1.0, length(m));
 	}
 	ALBEDO = vec3(0.025, 0.018, 0.015);
-	ALPHA = d * strength;
+	ALPHA = d * strength * fade;
 }

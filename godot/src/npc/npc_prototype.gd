@@ -106,7 +106,8 @@ func _build_model() -> void:
 	for mi: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
 		for i in mi.mesh.get_surface_count():
 			mi.set_surface_override_material(i, _lit(mi.get_active_material(i)))
-	var shade := SoftShade.under(Vector2(0.85, 0.85) * size, 0.7, true)
+	# Wide and faint under the body; what ties them to the ground is under each foot (StepShade).
+	var shade := SoftShade.under(Vector2(0.95, 0.95) * size, 0.45, true)
 	shade.position.y = 0.025
 	_model_root.add_child(shade)
 	var own := _find_type(_model, "AnimationPlayer")
@@ -118,6 +119,10 @@ func _build_model() -> void:
 		life.size = size
 		life.stoop = stoop
 		_skeleton.add_child(life)
+		life.steps = StepShade.new()
+		life.steps.name = "StepShade"
+		life.steps.setup(_skeleton, size)
+		_model_root.add_child(life.steps)
 
 static var _skins: Dictionary = {}
 
@@ -135,6 +140,9 @@ static func _lit(m: Material) -> Material:
 		s.rim_enabled = true
 		s.rim = 0.2
 		s.rim_tint = 0.6
+		s.ao_texture = ShadeMaps.of_body(m)      # folds, sleeves, under the chin
+		s.ao_enabled = s.ao_texture != null
+		s.ao_light_affect = 0.25
 		_skins[m] = s
 	return _skins[m]
 

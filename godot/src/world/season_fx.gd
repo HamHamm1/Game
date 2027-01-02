@@ -165,7 +165,7 @@ func _dress() -> void:
 				continue
 			if m.albedo_texture == null and not m.vertex_color_use_as_albedo and m != MaterialLibrary.get_mat(&"stone"):
 				continue
-			mi.set_surface_override_material(i, _twin(m))
+			mi.set_surface_override_material(i, _twin(m, ShadeMaps.of_mesh(mi.mesh)))
 			var at := mi.global_position
 			mi.set_instance_shader_parameter("ground", GroundSampler.height_at(at.x, at.z))
 			var roofed := (mi.global_transform.basis * mi.mesh.get_aabb().size).abs().y > 3.0
@@ -184,8 +184,9 @@ static func _is_person(n: Node) -> bool:
 		n = n.get_parent()
 	return false
 
-func _twin(m: BaseMaterial3D) -> ShaderMaterial:
-	if not _twins.has(m):
+func _twin(m: BaseMaterial3D, sky: Texture2D = null) -> ShaderMaterial:
+	var key := [m, sky]      # a lighter copy of a model shares its material, not its vertices
+	if not _twins.has(key):
 		var s := ShaderMaterial.new()
 		s.shader = load(SKIN)
 		s.set_shader_parameter("wear_map", load(HouseGlow.WEAR))
@@ -194,6 +195,8 @@ func _twin(m: BaseMaterial3D) -> ShaderMaterial:
 		s.set_shader_parameter("worn", 0.0 if GraphicsManager.preset_name() == "LOW" else 1.0)
 		s.set_shader_parameter("tex", m.albedo_texture)
 		s.set_shader_parameter("tint", m.albedo_color)
+		s.set_shader_parameter("open_sky", sky)
+		s.set_shader_parameter("has_sky", 1.0 if sky != null else 0.0)
 		s.set_shader_parameter("painted", 1.0 if m.vertex_color_use_as_albedo else 0.0)
 		s.set_shader_parameter("bumps", m.normal_texture)
 		s.set_shader_parameter("bump_depth", m.normal_scale if m.normal_enabled else 0.0)
@@ -201,5 +204,5 @@ func _twin(m: BaseMaterial3D) -> ShaderMaterial:
 		s.set_shader_parameter("rough", m.roughness)
 		s.set_shader_parameter("snow", _look["snow"])
 		s.set_shader_parameter("wet", maxf(_wet, 0.0))
-		_twins[m] = s
-	return _twins[m]
+		_twins[key] = s
+	return _twins[key]

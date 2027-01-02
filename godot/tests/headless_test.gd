@@ -2135,6 +2135,13 @@ func _test_lighting_controller() -> void:
 	_check(ways[row + 20] > 0 and ways[row + 28] > ways[row + 20] and ways[row + 34] > ways[row + 28], "a shadow's edge softens away from its caster")
 	for preset: String in ["MEDIUM", "HIGH", "ULTRA"]:
 		_check(int(GraphicsManager.PRESETS[preset]["shadow_filter"]) > 0, "no jagged shadows on %s" % preset)
+	for path: String in ["houses/house_a", "houses/house_b", "houses/village_house3", "props/prop03", "props/mid/prop03", "yard/well"]:
+		var made := (load("res://assets/meshes/%s.glb" % path) as PackedScene).instantiate()
+		var part := made.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+		_check(ShadeMaps.of_mesh(part.mesh) != null, "%s has its shade, one value a vertex" % path)
+		made.free()
+	_check(ShadeMaps.of_mesh(BoxMesh.new()) == null, "no shade for a mesh nobody worked out")
+	_check(StepShade.nearness(0.0) == 1.0 and StepShade.nearness(0.3) == 0.0 and StepShade.nearness(0.05) < 1.0, "a lifted foot leaves no patch")
 	var spots := GroundShade.new(Vector2(-10, -10), Vector2(10, 10))
 	spots.spot(Vector2(2, 3), 1.0, 0.8)
 	spots.box(Transform2D(Vector2(4, 0), Vector2(0, 2), Vector2(-8, -8)), 1.0, 0.6)
