@@ -85,6 +85,7 @@ func _run() -> void:
 	_test_hall()
 	_test_shop_and_library()
 	_test_bonds()
+	_test_wear()
 
 ## Every conversation file: nodes exist, conditions/effects are known, and every
 ## line and choice list always has something to say (no dead ends on a phone).
@@ -1096,6 +1097,21 @@ func _test_bonds() -> void:
 		sys.load_save_data(keep[sys])
 	TimeManager.minutes_into_day = minute
 	TimeManager.day_index = day_was
+
+## M2.34 — age on houses, things and rooms.
+func _test_wear() -> void:
+	print("[wear]")
+	var map: Texture2D = load(HouseGlow.WEAR)
+	_check(map != null and map.get_image().has_mipmaps(), "the noise is there, with smaller copies for the distance")
+	_check(HouseGlow.AGE.keys() == HouseGlow.SURFACES.keys() and HouseGlow.AGE.values().all(func(a): return a.size() == 4), "every indoor surface knows how it ages")
+	var fx := SeasonFx.new()
+	fx._look = SeasonFx._target()
+	var plain := StandardMaterial3D.new()
+	plain.albedo_texture = map
+	var twin := fx._twin(plain)
+	_check(twin == fx._twin(plain) and twin.get_shader_parameter("tex") == map and twin.get_shader_parameter("laid") == 0.0, "one aged twin for each material, with its own picture")
+	_check(fx._twin(MaterialLibrary.get_mat(&"stone")).get_shader_parameter("laid") == 1.0, "a plinth is laid of stones")
+	fx.free()
 
 func _test_villagers() -> void:
 	print("[villagers]")

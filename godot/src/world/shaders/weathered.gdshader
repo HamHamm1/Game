@@ -1,0 +1,97 @@
+shader_type spatial;
+// The owner's houses and things as they stand outdoors: their own picture, and over it what
+// years leave behind. Mud thrown up at the foot, rain running down the walls, dust, moss on
+// the shaded side and cracks. Each stands elsewhere, so no two look the same. Snow on top.
+#include "res://src/world/shaders/wear.gdshaderinc"
+uniform float painted = 0.0;    // 1 = the model carries its colours in its vertices
+uniform float laid = 0.0;       // 1 = no picture at all: a plinth, laid of cut stones
+uniform sampler2D tex : source_color, hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D bumps : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D rough_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform vec4 tint : source_color = vec4(1.0);
+uniform float bump_depth = 1.0;
+uniform float rough = 1.0;
+uniform float snow = 0.0;
+instance uniform float ground = -100.0;   // the height it stands on
+
+varying vec3 face;
+varying vec3 at;
+
+void vertex() {
+	face = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+float pick(vec2 p) {
+	vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+	q += dot(q, q.yzx + 33.33);
+	return fract((q.x + q.y) * q.z);
+}
+
+// Stones in rows of uneven length: x = tone of this stone, y = how deep in a joint.
+vec2 stones(vec2 p, float wobble) {
+	p += (wobble - 0.5) * 0.035;
+	float row = floor(p.y / 0.17);
+	float along = p.x / 0.46 + pick(vec2(row, 3.0)) * 7.0;
+	float cell = floor(along);
+	float f = along - cell;
+	float a = 0.14 * (pick(vec2(cell, row)) - 0.5);            // the joints are not in line
+	float b = 1.0 + 0.14 * (pick(vec2(cell + 1.0, row)) - 0.5);
+	float stone = cell + (f < a ? -1.0 : (f > b ? 1.0 : 0.0));
+	float side = min(abs(f - a), abs(f - b)) * 0.46;
+	float v = p.y / 0.17 - row;
+	float joint = min(side, min(v, 1.0 - v) * 0.17);
+	return vec2(pick(vec2(stone, row) + 11.0), 1.0 - smoothstep(0.004, 0.016, joint));
+}
+
+void fragment() {
+	vec3 n = normalize(face);
+	vec3 c = texture(tex, UV).rgb * tint.rgb * mix(vec3(1.0), COLOR.rgb, painted);
+	float r = texture(rough_tex, UV).g * rough;
+	float dent = 0.0;
+	float wave = 0.0;
+	if (worn > 0.0) {
+		vec2 p = wear_side(at, n);
+		vec4 w = wear_at(p);
+		wave = (w.y - 0.5) * 0.5;
+		float far = -VERTEX.z;
+		float near = 1.0 - smoothstep(5.0, 14.0, far);
+		float steep = 1.0 - smoothstep(0.25, 0.6, abs(n.y));
+		float up = smoothstep(0.35, 0.8, n.y);
+		float high = at.y - ground;
+		if (laid > 0.0) {
+			vec2 s = n.y > 0.7 ? vec2(0.5, 0.0) : stones(p, w.y);
+			c *= (0.62 + 0.34 * s.x) * mix(vec3(1.03, 1.0, 0.94), vec3(0.94, 0.99, 1.02), s.x);
+			c *= 1.0 - s.y * 0.62;
+			dent = s.y;
+		}
+		float grey = dot(c, vec3(0.3, 0.55, 0.15));
+		// Large: sun-bleached and darker parts. Middle: blotches. Fine: grit, close by.
+		c *= 1.0 + ((w.x - 0.5) * 0.95 + (w.y - 0.5) * 0.55 + (w.z - 0.5) * 0.60 * near) * worn;
+		c = mix(c, vec3(grey) * vec3(1.05, 1.02, 0.97), smoothstep(0.55, 0.8, w.x) * 0.35 * worn);
+		// Rain runs down the walls: the noise drawn out long.
+		float run = texture(wear_map, vec2(p.x * 0.83, p.y * 0.045 + 0.3)).r * 0.6 + texture(wear_map, vec2(p.x * 2.9, p.y * 0.09)).r * 0.4;
+		c *= 1.0 - smoothstep(0.50, 0.72, run) * steep * 0.42 * worn;
+		// Dust and mud: up to the knee, ragged at the top.
+		float mud = (1.0 - smoothstep(0.0, max(0.55 + (w.y - 0.5) * 1.3, 0.12), high)) * steep * step(-50.0, ground);
+		float dust = clamp(mud * 0.62 + up * smoothstep(0.48, 0.70, w.y * 0.7 + w.z * 0.3) * 0.16, 0.0, 1.0);
+		c = mix(c, vec3(0.168, 0.118, 0.072) * (0.7 + 0.6 * w.z), dust * worn);
+		// Moss where the sun seldom comes (north is -z), and low on stone.
+		float shade = clamp(0.35 - n.z * 0.55, 0.0, 1.0);
+		float damp = max(up * shade, (1.0 - smoothstep(0.1, 0.45, high)) * shade * (0.5 + 0.5 * laid));
+		float moss = smoothstep(0.50, 0.66, w.x * 0.35 + w.y * 0.45 + w.z * 0.20 + dent * 0.06) * damp;
+		c = mix(c, vec3(0.072, 0.092, 0.030) * (0.55 + w.z), moss * 0.78 * worn);
+		// Cracks: hardly in dark wood, clear in plaster and stone.
+		float crack = w.w * near * mix(0.35, 0.85, smoothstep(0.06, 0.25, grey)) * (1.0 - moss);
+		c *= 1.0 - crack * 0.72 * worn;
+		dent = max(dent, crack);
+		r = clamp(r + (w.y - 0.5) * 0.35 + dust * 0.3 + moss * 0.3, 0.25, 1.0);
+	}
+	float s = snow * smoothstep(0.38, 0.62, n.y + wave * 0.4);
+	ALBEDO = mix(c, vec3(0.50, 0.54, 0.61), s * 0.95);
+	NORMAL_MAP = texture(bumps, UV).rgb;
+	NORMAL_MAP_DEPTH = bump_depth * (1.0 - s * 0.7);
+	ROUGHNESS = mix(r, 0.95, s);
+	AO = 1.0 - dent * 0.5;
+	METALLIC = 0.0;
+}

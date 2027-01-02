@@ -13,6 +13,15 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.34 — Worn surfaces instead of flat ones `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card; what the extra texture reads cost a phone is unknown. Not in any build yet. No model changed its shape.
+
+- **One noise, three sizes** (`wear.gdshaderinc`, `assets/textures/fx/wear.png`, drawn by `tools/make_wear.py`): large stains, middle blotches, fine grit, plus hairline cracks. The sizes do not divide each other and each is turned, so nothing is seen to repeat.
+- **Outdoors** (`weathered.gdshader`, was `snowed.gdshader`): houses and things wear it all year, by where they stand, so two houses of one model differ. Rain streaks down walls, mud at the foot, a little dust, moss on the shaded side, cracks, bleached parts. The plinths under the houses were one flat grey and are now laid of cut stones. Snow as before. On LOW the models look as they did.
+- **Indoors** (`room.gdshader`, `HouseGlow.AGE`): cracks and damp in plaster, soot high up, dust where nobody walks, scratches in boards; another part of the noise in every house. Off on LOW.
+- **Bark** (`tree.gdshaderinc`): is laid on from two sides in metres. Before, it was wound round the middle of the tree and crooked trunks showed stretched zigzag lines.
+
 ### Phase 2 M2.33 — The villagers know each other `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. Not in any build yet.

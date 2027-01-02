@@ -11,6 +11,9 @@ uniform float depth = 1.0;
 uniform float polish = 0.0;          // how well it mirrors a window
 uniform float mute = 1.0;            // less of its colour
 uniform float wear = 0.25;           // broad lighter and darker places
+#include "res://src/world/shaders/wear.gdshaderinc"
+uniform vec4 age = vec4(0.0);        // cracks, damp and soot, dust, scratches and tread
+uniform vec2 house = vec2(0.0);      // another part of the noise for every house
 uniform sampler2D stood : hint_default_black, filter_linear, repeat_disable;   // RoomShade
 uniform vec4 stood_area = vec4(0.0, 0.0, 1.0, 1.0);
 #include "res://src/world/shaders/daylight.gdshaderinc"
@@ -33,6 +36,30 @@ void fragment() {
 	vec4 t = texture(look, UV);
 	vec3 c = t.rgb * COLOR.rgb * mix(1.0 - wear, 1.0 + wear, patina);
 	c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, mute);
+	float old = 0.0;       // how dull the years have made it
+	float split = 0.0;
+	if (worn > 0.0) {
+		vec4 w = wear_at(flat_uv + house);
+		float near = 1.0 - smoothstep(2.5, 7.0, -VERTEX.z);
+		float wall = 1.0 - smoothstep(0.3, 0.7, abs(up.y));
+		c *= 1.0 + (w.x - 0.5) * 0.55 * (age.y + age.w) + (w.y - 0.5) * 0.30 + (w.z - 0.5) * 0.35 * near;
+		// Damp climbs from the floor with a ragged edge, darkest at the edge; smoke hangs high up.
+		float rise = 0.16 + (w.x - 0.5) * 1.5 + (w.y - 0.5) * 0.5;
+		float damp = wall * age.y * (1.0 - smoothstep(-0.12, 0.06, place.y - rise));
+		float tide = wall * age.y * (1.0 - smoothstep(0.0, 0.035, abs(place.y - rise))) * step(0.02, rise);
+		float soot = age.y * smoothstep(1.7, 3.4, place.y + (w.y - 0.5) * 1.4);
+		c *= 1.0 - damp * 0.20 - tide * 0.13 - soot * 0.30;
+		// Dust lies where nobody walks: in the corners and under the walls.
+		float corner = 1.0 - smoothstep(0.62, 0.95, dot(COLOR.rgb, vec3(0.3, 0.55, 0.15)) * 1.3);
+		float dust = age.z * max(up.y, 0.0) * clamp(corner * 0.5 + smoothstep(0.50, 0.68, w.x * 0.4 + w.y * 0.6) * 0.6, 0.0, 1.0) * (0.5 + w.z);
+		c = mix(c, vec3(0.22, 0.18, 0.13), dust * 0.30);
+		// Scratches: the grit drawn out along one way, only seen close by.
+		float scratch = smoothstep(0.60, 0.74, texture(wear_map, TURN_A * (flat_uv + house) * vec2(0.9, 11.0)).b) * age.w * near * smoothstep(0.45, 0.6, w.y);
+		c *= 1.0 + scratch * 0.22;
+		split = w.w * age.x * (0.35 + 0.65 * near);
+		c *= 1.0 - split * 0.62;
+		old = dust * 0.25 + (w.y - 0.5) * 0.3 * (age.w + 0.3) - scratch * 0.1;
+	}
 	NORMAL_MAP = texture(relief, UV).rgb;
 	NORMAL_MAP_DEPTH = depth;
 	// The furniture's shade: on the floor as it lies, on a wall up to the height of the piece.
@@ -44,7 +71,7 @@ void fragment() {
 	c *= 1.0 - touch * 0.82;
 	vec3 day = room_daylight(COLOR.a) * (1.0 - foot.b * on_floor * 0.68);
 	ALBEDO = c;
-	ROUGHNESS = clamp(rough + (0.5 - t.g) * 0.4 + (patina - 0.5) * 0.25, 0.1, 1.0);
+	ROUGHNESS = clamp(rough + old + (0.5 - t.g) * 0.4 + (patina - 0.5) * 0.25, 0.1, 1.0);
 	SPECULAR = 0.3;
 	AO = mix(1.0, 0.30, house_day.a);
 	AO_LIGHT_AFFECT = 0.0;
@@ -68,7 +95,7 @@ void fragment() {
 				* (1.0 - smoothstep(pane_in[i].z - soft * 1.6, pane_in[i].z + soft * 1.6, abs(hit.y - pane_at[i].y)));
 			shine += vec3(m * pane_in[i].w * lo.x * lo.y);
 		}
-		shine *= graze * polish * (0.55 + 0.9 * (patina * 0.5 + t.g * 0.5));
+		shine *= (1.0 - clamp(old, 0.0, 0.6)) * graze * polish * (0.55 + 0.9 * (patina * 0.5 + t.g * 0.5));
 	}
 	EMISSION = c * day + shine * 2.0 * (1.0 - touch) * house_day.rgb * house_day.a;
 }

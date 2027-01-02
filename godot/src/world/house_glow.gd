@@ -10,6 +10,10 @@ const PHOTOS := "res://assets/textures/house/"
 ## kind -> [roughness, relief, mirrors windows, patina]
 const SURFACES := {"wood": [0.55, 0.6, 0.8, 0.24], "plaster": [0.95, 0.9, 0.0, 0.16], "tatami": [0.8, 0.9, 0.16, 0.16],
 	"earth": [0.95, 1.0, 0.0, 0.30], "stone": [0.7, 1.0, 0.25, 0.25], "cloth": [1.0, 0.6, 0.0, 0.10], "fusuma": [0.75, 0.5, 0.0, 0.06]}
+## kind -> how it ages: [cracks, damp and soot, dust, scratches and tread]
+const AGE := {"wood": [0.25, 0.25, 0.7, 1.0], "plaster": [0.85, 1.0, 0.0, 0.0], "tatami": [0.0, 0.0, 0.25, 0.3],
+	"earth": [0.7, 0.2, 0.8, 0.0], "stone": [0.9, 0.5, 0.8, 0.3], "cloth": [0.0, 0.15, 0.3, 0.0], "fusuma": [0.0, 0.25, 0.0, 0.0]}
+const WEAR := "res://assets/textures/fx/wear.png"
 const MUTE := {"wood": 0.74, "plaster": 0.80, "tatami": 0.76, "earth": 0.75, "stone": 0.8, "cloth": 0.8, "fusuma": 0.72}
 const DAY := &"house_day"
 
@@ -55,6 +59,11 @@ static func surfaces(plan: HousePlan) -> Dictionary:
 		m.set_shader_parameter("polish", v[2] if GraphicsManager.preset_name() != "LOW" else 0.0)
 		m.set_shader_parameter("wear", v[3])
 		m.set_shader_parameter("mute", MUTE[kind])
+		var a: Array = AGE[kind]
+		m.set_shader_parameter("wear_map", load(WEAR))
+		m.set_shader_parameter("worn", 0.0 if GraphicsManager.preset_name() == "LOW" else 1.0)
+		m.set_shader_parameter("age", Vector4(a[0], a[1], a[2], a[3]))
+		m.set_shader_parameter("house", Vector2(absi(Homes.here.hash()) % 97, absi(Homes.here.hash()) % 89) * 0.37)
 		m.set_shader_parameter("panes", at.size())
 		m.set_shader_parameter("pane_at", at)
 		m.set_shader_parameter("pane_in", into)

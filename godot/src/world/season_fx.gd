@@ -1,11 +1,11 @@
 class_name SeasonFx
 extends Node3D
 ## Shows the season on what is already there: recolours the owner's plants and ground
-## through their shaders, lays snow on roofs, thins the grass in winter, and brings out
+## through their shaders, lays age and snow on houses and things, thins the grass in winter, and brings out
 ## fireflies, embers and the festival moon. Adds no new models.
 
 const FIRE := Vector3(0.5, 0.0, 3.4)       # the hearth
-const SKIN := "res://src/world/shaders/snowed.gdshader"
+const SKIN := "res://src/world/shaders/weathered.gdshader"
 const FADE := 0.25                          # of the way per second
 
 var _player: Node3D
@@ -13,8 +13,8 @@ var _look: Dictionary = {}
 var _tick: float = 0.0
 var _flies: CPUParticles3D
 var _embers: CPUParticles3D
-var _snowed: Dictionary = {}               # original material -> its snowed twin
-var _dressed: Array = []                   # [mesh, surface]
+var _twins: Dictionary = {}                # original material -> its weathered twin
+var _dressed: Variant                        # the region whose models wear them
 var _cover: float = -1.0
 var _indoors: bool = false
 var _wet: float = -1.0                     # how soaked the ground is, 0..1
@@ -28,7 +28,8 @@ func _ready() -> void:
 	_embers.position = FIRE + Vector3(0, GroundSampler.height_at(FIRE.x, FIRE.z) + 0.55, 0)
 	WorldEvents.game_loaded.connect(snap)
 	WorldEvents.time_skipped.connect(func(): snap.call_deferred())
-	WorldEvents.placed_changed.connect(func(_u: String): _undress())
+	WorldEvents.placed_changed.connect(func(_u: String): _dress.call_deferred())
+	GraphicsManager.changed.connect(_age)
 	WorldEvents.location_entered.connect(func(_p: String): _indoors = true)
 	WorldEvents.location_exited.connect(func(): _indoors = false)
 	snap()
@@ -90,7 +91,7 @@ func _process(delta: float) -> void:
 			var next: Variant = lerp(_look[k], want[k], FADE)
 			_look[k] = want[k] if _near(next, want[k]) else next
 		_apply()
-	elif _look["snow"] > 0.0 and _dressed.is_empty():
+	elif not is_instance_valid(_dressed) or _dressed != get_tree().get_first_node_in_group(&"stream_region"):
 		_dress()
 	_particles()
 
@@ -117,13 +118,10 @@ func _apply() -> void:
 	var ground := TerrainBuilder.material()
 	ground.set_shader_parameter("snow", _look["snow"])
 	ground.set_shader_parameter("ground_tint", _look["ground"])
-	for m: ShaderMaterial in _snowed.values():
+	for m: ShaderMaterial in _twins.values():
 		m.set_shader_parameter("snow", _look["snow"])
-	if _look["snow"] > 0.0:
-		if _dressed.is_empty():
-			_dress()
-	else:
-		_undress()
+	if not is_instance_valid(_dressed):
+		_dress()
 	if not is_equal_approx(_cover, _look["cover"]):
 		_cover = _look["cover"]
 		for mmi: MultiMeshInstance3D in get_tree().get_nodes_in_group(GlbScatter.GROUP):
@@ -142,29 +140,36 @@ func _particles() -> void:
 		_flies.global_position = Vector3(w.x, w.y + 1.3, w.z - 1.5)
 	_embers.emitting = not _indoors and Seasons.is_glowing() and bool(Seasons.season()["festival"].get("embers", false))
 
-# --- snow on houses and props -------------------------------------------------
+# --- age and snow on houses and props -----------------------------------------
 
-## Swap each textured model material for a twin that whitens what faces the sky: one
-## pass as before, so winter costs nothing extra.
+## Swap each model's material for a twin that ages it (weathered.gdshader) and whitens what
+## faces the sky: one pass as before. May be called again when something new stands there.
 func _dress() -> void:
-	var region := get_tree().get_first_node_in_group(&"stream_region")
+	var region := get_tree().get_first_node_in_group(&"stream_region") if is_inside_tree() else null
 	if region == null:
 		return
+	_dressed = region
 	for mi: MeshInstance3D in region.find_children("*", "MeshInstance3D", true, false):
-		if mi.material_override != null or mi.mesh == null or _is_person(mi):
+		var plinth := mi.material_override == MaterialLibrary.get_mat(&"stone")
+		if plinth:
+			mi.material_override = null
+			mi.set_surface_override_material(0, MaterialLibrary.get_mat(&"stone"))
+		if mi.material_override != null or mi.mesh == null or _is_person(mi) or mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 			continue
 		for i in mi.mesh.get_surface_count():
 			var m := mi.get_active_material(i) as BaseMaterial3D
-			if m == null or (m.albedo_texture == null and not m.vertex_color_use_as_albedo) or m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+			if m == null or m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				continue
+			if m.albedo_texture == null and not m.vertex_color_use_as_albedo and m != MaterialLibrary.get_mat(&"stone"):
 				continue
 			mi.set_surface_override_material(i, _twin(m))
-			_dressed.append([mi, i])
+			var at := mi.global_position
+			mi.set_instance_shader_parameter("ground", GroundSampler.height_at(at.x, at.z))
 
-func _undress() -> void:
-	for d: Array in _dressed:
-		if is_instance_valid(d[0]):
-			(d[0] as MeshInstance3D).set_surface_override_material(d[1], null)
-	_dressed.clear()
+## LOW keeps the houses as the models came.
+func _age() -> void:
+	for m: ShaderMaterial in _twins.values():
+		m.set_shader_parameter("worn", 0.0 if GraphicsManager.preset_name() == "LOW" else 1.0)
 
 static func _is_person(n: Node) -> bool:
 	while n != null:
@@ -174,9 +179,12 @@ static func _is_person(n: Node) -> bool:
 	return false
 
 func _twin(m: BaseMaterial3D) -> ShaderMaterial:
-	if not _snowed.has(m):
+	if not _twins.has(m):
 		var s := ShaderMaterial.new()
 		s.shader = load(SKIN)
+		s.set_shader_parameter("wear_map", load(HouseGlow.WEAR))
+		s.set_shader_parameter("laid", 1.0 if m.albedo_texture == null and not m.vertex_color_use_as_albedo else 0.0)
+		s.set_shader_parameter("worn", 0.0 if GraphicsManager.preset_name() == "LOW" else 1.0)
 		s.set_shader_parameter("tex", m.albedo_texture)
 		s.set_shader_parameter("tint", m.albedo_color)
 		s.set_shader_parameter("painted", 1.0 if m.vertex_color_use_as_albedo else 0.0)
@@ -185,5 +193,5 @@ func _twin(m: BaseMaterial3D) -> ShaderMaterial:
 		s.set_shader_parameter("rough_tex", m.roughness_texture)
 		s.set_shader_parameter("rough", m.roughness)
 		s.set_shader_parameter("snow", _look["snow"])
-		_snowed[m] = s
-	return _snowed[m]
+		_twins[m] = s
+	return _twins[m]

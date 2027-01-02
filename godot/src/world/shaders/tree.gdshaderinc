@@ -18,7 +18,9 @@ varying flat float own;
 varying float shine;
 #else
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
+uniform sampler2D wear_map : filter_linear_mipmap, repeat_enable;   // tools/make_wear.py
 varying vec3 at;
+varying flat float big;
 #endif
 varying vec3 cloud;
 
@@ -57,6 +59,7 @@ void vertex() {
 	VERTEX.y += leaf * flutter * (0.4 + gust);
 #else
 	at = here;
+	big = size;
 #endif
 }
 
@@ -92,18 +95,27 @@ void fragment() {
 	float crown = mix(smoothstep(0.58, 0.68, COLOR.r) * smoothstep(0.50, 0.58, COLOR.b / max(COLOR.r, 0.01)), smoothstep(0.0, 0.03, COLOR.g - COLOR.r), needles);
 	vec3 inner = mix(mix(vec3(0.30, 0.165, 0.18), petal * 0.28, petal_mix), vec3(0.018, 0.036, 0.020), needles);
 	// Bark: long plates with dark cracks between them, pale lichen on the weather side.
-	float turn = atan(at.z, at.x);
-	vec2 b = vec2(turn * 0.45 + at.x * 1.6 + at.z * 1.1, at.y * 0.55);
-	float plate = texture(grain, b * vec2(5.0, 1.0)).r;
-	float fine = texture(grain, b * vec2(17.0, 5.0) + 0.3).r;
-	float crack = smoothstep(0.30, 0.58, plate * 0.65 + fine * 0.35);
-	vec3 bark = mix(vec3(0.045, 0.032, 0.026), mix(vec3(0.20, 0.155, 0.125), vec3(0.25, 0.165, 0.115), needles), crack) * (0.75 + 0.5 * fine);
+	// Laid on from two sides and blended, so a crooked trunk does not drag it out of shape.
+	vec3 gn = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	vec2 part = pow(abs(gn.xz) + 0.01, vec2(5.0));
+	part /= part.x + part.y;
+	vec3 m = at * big;                       // metres
+	vec2 pa = vec2(m.z, m.y);
+	vec2 pb = vec2(m.x + 5.3, m.y);
+	float plate = texture(grain, pa * vec2(3.4, 0.62)).r * part.x + texture(grain, pb * vec2(3.4, 0.62)).r * part.y;
+	vec3 wa = texture(wear_map, pa * vec2(4.1, 1.5)).rgb * part.x + texture(wear_map, pb * vec2(4.1, 1.5)).rgb * part.y;
+	// Cherry bark also has short pale lines lying across it.
+	float across = texture(wear_map, (part.x > 0.5 ? pa : pb) * vec2(0.9, 8.0)).b;
+	float fine = wa.b;
+	float crack = smoothstep(0.24, 0.62, plate * 0.50 + wa.r * 0.28 + fine * 0.22) * (1.0 - wa.g * 0.55);
+	vec3 bark = mix(vec3(0.075, 0.056, 0.046), mix(vec3(0.27, 0.215, 0.18), vec3(0.31, 0.21, 0.15), needles), crack) * (0.55 + 0.9 * fine);
+	bark *= 1.0 + smoothstep(0.60, 0.72, across) * (1.0 - needles) * 0.45 * crack;
 	float moss = smoothstep(0.52, 0.72, texture(grain, at.xz * 0.9 + at.y * 0.6).r) * smoothstep(-0.3, 0.6, up_dir.y + 0.3);
 	bark = mix(bark, vec3(0.20, 0.24, 0.13) * (0.6 + 0.8 * fine), moss * 0.55);
 	c = mix(bark, inner, crown);
 	float lie = snow * smoothstep(0.35, 0.9, up_dir.y);
 	vec3 bump = vec3(dFdx(crack + fine * 0.5), dFdy(crack + fine * 0.5), 0.0);
-	NORMAL = normalize(NORMAL - bump * vec3(0.9, -0.9, 0.0) * (1.0 - crown) * clamp(2.0 / -VERTEX.z, 0.0, 1.0));
+	NORMAL = normalize(NORMAL - bump * vec3(0.45, -0.45, 0.0) * (1.0 - crown) * clamp(2.0 / -VERTEX.z, 0.0, 1.0));
 #endif
 	c *= open * mix(vec3(0.90, 0.96, 1.06), vec3(1.0), COLOR.a);
 	c = mix(c, vec3(0.60, 0.64, 0.70), lie * 0.9);
