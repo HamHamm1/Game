@@ -28,7 +28,7 @@ CHILD = {"Arm": "ForeArm", "ForeArm": "Hand", "UpLeg": "Leg", "Leg": "Foot"}
 
 
 def skeleton():
-    raw = (GAME / "assets/npc/villager_walk_fixed.glb").read_bytes()
+    raw = (GAME.parent / "originals/npc/villager_walk_fixed.glb").read_bytes()
     j = json.loads(raw[20:20 + struct.unpack("<I", raw[12:16])[0]])
     nodes, joints = j["nodes"], j["skins"][0]["joints"]
     up = {c: i for i in joints for c in nodes[i].get("children", [])}

@@ -3,15 +3,17 @@ shader_type spatial;
 // against it. With the sun behind them, sleeves and hair glow at the edge, and skin glows red.
 render_mode cull_disabled, diffuse_lambert_wrap;
 #include "res://src/world/shaders/through.gdshaderinc"
+#include "res://src/world/shaders/eyes.gdshaderinc"
 uniform sampler2D look : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D open_sky : hint_default_white, filter_linear_mipmap, repeat_enable;   // ShadeMaps
 
 void fragment() {
-	vec3 c = texture(look, UV).rgb;
+	float wet;
+	vec3 c = draw_eyes(texture(look, UV).rgb, UV2, 0.0, vec2(0.0), wet);
 	ALBEDO = min(c * 1.06, vec3(0.68));        // faces keep their features in the noon sun
 	ROUGHNESS = 0.35;                          // how far the light wraps around
 	METALLIC = 0.0;
-	SPECULAR = 0.08;
+	SPECULAR = mix(0.08, 0.5, wet);
 	RIM = 0.2;
 	RIM_TINT = 0.6;
 	AO = texture(open_sky, UV).r;

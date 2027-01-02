@@ -1,4 +1,4 @@
-# Reshapes and repaints the base into `uncle`, `girl`, `granny`, `boy`, `trader`, `teacher` or `wanderer`.
+# Reshapes and repaints the base into `haruki` (as he is, but for the eyes), `uncle`, `girl`, `granny`, `boy`, `trader`, `teacher` or `wanderer`.
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from base import *; import numpy as np, bmesh
 from PIL import Image; from scipy.ndimage import gaussian_filter; from scipy.sparse import coo_matrix
@@ -6,6 +6,16 @@ from regions import regions
 who=sys.argv[1]; b,T,R=regions(); P=b['P']; N=2048
 m,a=load(SRC); me=m.data
 hb=a.matrix_world@a.data.bones['Head'].head_local; print('head',hb[:],'neck',(a.matrix_world@a.data.bones['neck'].head_local)[:])
+# The eyes are drawn by the game (person.gdshader), sharp at any distance: here only closed skin.
+from scipy.ndimage import map_coordinates
+EC=((-.038,1.5505),(.0256,1.5505)); fr_=(P[...,1]<-.02)&~b['bad']
+for (ex,ez),rx,rz in zip(((-.037,1.551),(.026,1.551)),(.015,.018),(.0075,.0075)): R[fr_&(((P[...,0]-ex)/rx)**2+((P[...,2]-ez)/rz)**2<1)]=2
+zone=np.zeros((N,N))
+for ex,ez in EC: zone=np.maximum(zone,1-np.clip((np.sqrt(((P[...,0]-ex)/.0185)**2+((P[...,2]-ez-.0015)/.0115)**2)-.85)/.25,0,1))
+zone*=(P[...,1]<-.02)&(R!=4); lum=T.mean(-1); ok=fr_&(zone==0)&(R==2)&(lum>.45)&(np.abs(P[...,2]-1.545)<.06)
+gx=((P[...,0]+.1)*1000); gz=((P[...,2]-1.45)*1000); H=np.zeros((200,200,4)); i_=(np.clip(gz[ok],0,199).astype(int),np.clip(gx[ok],0,199).astype(int))
+np.add.at(H,i_,np.c_[T[ok],np.ones(ok.sum())]); H=np.stack([gaussian_filter(H[...,c],7) for c in range(4)],-1); H=H[...,:3]/np.maximum(H[...,3:],1e-6)
+q=zone>0; fill=np.stack([map_coordinates(H[...,c],[gz[q],gx[q]],order=1,mode='nearest') for c in range(3)],-1); T=T.copy(); T[q]=T[q]*(1-zone[q][:,None])+fill*zone[q][:,None]
 bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-3); 
 uvl=bm.loops.layers.uv[0]; bm.verts.ensure_lookup_table(); n=len(bm.verts); reg=np.zeros((n,6))
 for v in bm.verts:
@@ -23,6 +33,32 @@ def smooth(w,k):
 co=np.empty(n*3); me.vertices.foreach_get('co',co); co=co.reshape(-1,3)*.01
 sm=lambda x,lo,hi: (lambda t:t*t*(3-2*t))(np.clip((x-lo)/(hi-lo),0,1))
 g=lambda x,c,s: np.exp(-((x-c)/s)**2)
+# A lock of the fringe lay across one eye and was one piece with the face. There the face is made
+# like its other side, mirrored: first its shape, then its colours. Above it the hair ends in points.
+from mathutils.bvhtree import BVHTree
+MX=-.0062; li_=np.empty(len(me.loops),int); me.loops.foreach_get('vertex_index',li_); tr=li_.reshape(-1,3); bvh=BVHTree.FromPolygons(co.tolist(),tr.tolist())
+def frontof(x,z): h=bvh.ray_cast((x,-.5,z),(0,1,0))[0]; return h[1] if h else np.nan
+def edge_(x): return np.interp(x,[-.070,-.063,-.057,-.050,-.040,-.028,-.016,-.008],[1.536,1.545,1.556,1.5645,1.5685,1.570,1.568,1.569])
+x,y,z=co.T; near=np.where((x>-.072)&(x<-.006)&(z>1.535)&(z<1.580)&(y<-.02))[0]; W_=np.zeros(n); W_[near]=(sm(x,-.070,-.061)*(1-sm(x,-.016,-.007))*sm(z,1.535,1.541)*(1-sm(z-edge_(x),-.001,.006)))[near]
+for i in near:
+    if W_[i]<=0: continue
+    f0,f1=frontof(x[i],z[i]),frontof(2*MX-x[i],z[i])
+    if f0==f0 and f1==f1: co[i,1]+=W_[i]*(f1+.3*max(0,y[i]-f0)-y[i])
+v0,v1,v2=(co[tr[:,k]] for k in range(3)); back_=(np.cross(v1-v0,v2-v0)[:,1]>0)&(W_[tr].min(1)>.35)     # the underside of that lock
+bm=bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[bm.faces[i] for i in np.where(back_)[0]],context='FACES_ONLY'); bm.to_mesh(me); bm.free(); print('underside',back_.sum())
+li_=np.empty(len(me.loops),int); me.loops.foreach_get('vertex_index',li_)
+X,Z=P[...,0],P[...,2]; F_=np.zeros((420,420,3)); D_=np.full((420,420),9.); q=(P[...,1]<-.02)&~b['bad']&(np.abs(X)<.1)&(Z>1.48)&(Z<1.68); pz=((Z[q]-1.47)*2000).astype(int); px_=((X[q]+.105)*2000).astype(int); o_=np.argsort(-P[...,1][q]); F_[pz[o_],px_[o_]]=T[q][o_]; D_[pz[o_],px_[o_]]=0
+from scipy.ndimage import distance_transform_edt
+F_=F_[tuple(distance_transform_edt(D_>1,return_distances=False,return_indices=True))]
+ph_=(X+.5*(Z-1.56))/.0105; lock=np.abs((ph_%1)-.62)/np.where((ph_%1)<.62,.62,.38); edge=edge_(X)-.0035+.0075*lock*np.interp(X,[-.057,-.050],[0,1])
+isl=fr_&(X<-.009)&(X>-.064)&(Z>1.541)&(Z<1.585); dn_=isl&(Z<edge)&(X>-.0585); up_=isl&(Z>=edge)&(Z<1.580)
+up_|=fr_&(((X-.0605)/.010)**2+((Z-1.5525)/.0085)**2<1)&(R!=4)&(P[...,1]>-.062)
+hc=np.median(T[(R==4)&(Z>1.6)],axis=0); str_=.9+.5*gaussian_filter(np.random.default_rng(5).random(4000),1.2)[np.clip((X+.45*(Z-1.58)+.1)*9000,0,3999).astype(int)]
+new=up_&(R!=4); T[new]=(hc*str_[...,None])[new]; R[up_]=4
+T[dn_]=np.stack([map_coordinates(F_[...,c],[(Z[dn_]-1.47)*2000-.5,(2*MX-X[dn_]+.105)*2000-.5],order=1) for c in range(3)],-1)*(1-.18*np.exp(-(edge[dn_]-Z[dn_])/.0035))[:,None]; R[dn_]=2
+x,y,z=co.T
+u2=np.c_[np.clip((x+.1)/.2,0,1),np.clip((z-1.45)/.2,0,1)]; far=y>-.02; u2[far]=np.where((z[far]>1.60)[:,None],[.5,1.],np.c_[(x[far]>0)*1.,u2[far,1]])     # where on the face: for the shader
+me.uv_layers.new(name='face').data.foreach_set('uv',u2[li_].ravel()); me.uv_layers.active_index=0
 x,y,z=co.T; w=smooth(reg,4); hair=smooth(w[:,4],3)*sm(z,1.36,1.44); coat=smooth(np.maximum(w[:,0],w[:,3]),6); d=np.zeros_like(co)
 head=sm(z,1.42,1.50); arm=sm(np.abs(x),.155,.20)*sm(z,.70,.80)*(1-sm(z,1.36,1.42))
 C=np.array([-.004,.012,1.57]); FX=-.006
@@ -148,7 +184,8 @@ def tint(mask,rgb,contrast=1.0,top=1.55):
     L=T.mean(-1); ref=np.median(L[mask]); q=np.clip((L/ref)**contrast,.25,top)
     return np.clip(np.array(rgb)*q[...,None],0,1)
 O=T.copy(); rng=np.random.default_rng(3); X,Y,Z=P[...,0],P[...,1],P[...,2]
-S={'uncle':{0:((.40,.27,.17),.9),1:((.20,.21,.17),1),3:((.20,.25,.33),.8),5:((.30,.20,.12),1),4:((.47,.46,.44),.55)},
+S={'haruki':{},
+   'uncle':{0:((.40,.27,.17),.9),1:((.20,.21,.17),1),3:((.20,.25,.33),.8),5:((.30,.20,.12),1),4:((.47,.46,.44),.55)},
    'girl':{0:((.60,.30,.31),.8),1:((.25,.20,.24),1),3:((.86,.80,.66),.8),5:((.45,.25,.16),1),4:((.17,.095,.065),.8)},
    'trader':{0:((.40,.15,.11),.85),1:((.21,.20,.19),1),3:((.70,.62,.46),.7),5:((.34,.24,.15),1),4:((.10,.08,.07),.6)},
    'teacher':{0:((.42,.33,.47),.75),1:((.15,.17,.25),1),3:((.66,.52,.24),.8),5:((.26,.17,.14),1),4:((.085,.065,.07),.8)},
@@ -158,7 +195,6 @@ S={'uncle':{0:((.40,.27,.17),.9),1:((.20,.21,.17),1),3:((.20,.25,.33),.8),5:((.3
 eye=(Y<hb[1]-.035)&(Z>1.555)&(Z<1.592)&(np.abs(X)<.055)   # keep the eyes
 for k,(c,p) in S.items():
     mk=(R==k)
-    if k==4: mk&=~((Y<-.03)&(((X+.037)/.015)**2+((Z-1.551)/.0075)**2<1.0)|(Y<-.03)&(((X-.026)/.018)**2+((Z-1.551)/.0075)**2<1.0))
     s=gaussian_filter(mk.astype(np.float32),1.0)[...,None]; O=O*(1-s)+tint(R==k,c,p,1.12 if k==4 else 1.55)*s
 if who in('uncle','granny','trader'):
     skin=(R==2)[...,None]; O=np.where(skin,np.clip(O*np.array([.90,.84,.78] if who!='trader' else [.86,.77,.69]),0,1),O)

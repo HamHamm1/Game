@@ -13,6 +13,26 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.45 — Villagers, step 1 of 15: the eyes `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card. Not in any build yet.
+
+The owner found the people ugly and asked for 15 steps: 1 eyes, 2 brows and mouth, 3 skin, wrinkles and beard,
+4 a face shape for each, 5 hair of Haruki, Ren and Sota, 6 hair of Mio and Kaede, 7 hair of Gen, Fumi and Tetsu,
+8 head, neck and ears, 9 builds (woman, man, old, child), 10 clothes cut like Japanese ones, 11 cloth folds and
+patterns, 12 belts, sandals and things worn, 13 hands and feet, 14 blinking, glances and a mouth that speaks, 15 all eight
+together in the village, speed and size.
+
+- **Eyes** were some 40 texels wide. Now the shader draws them (`eyes.gdshaderinc`) from a second UV that says where on
+  the face a point is: sharp at any distance. Iris, lid, fold, lashes and two lights; own colour and shape for each
+  villager (`eyes` in `villagers.json`).
+- **The fringe** lay across one eye and cut it. That side of the face is now made like the other (`tools/villagers/reshape.py`).
+- **Haruki** has a body of his own made from the owner's (`villager_haruki.glb`, 36k triangles in place of 109k). The
+  owner's file is unchanged, in `originals/npc/`, and no longer goes into the APK.
+- The face keeps more triangles than the rest of the body.
+- Left for later steps: skin showing through the hair at the temples, hard wrinkle lines, a faint seam beside the nose.
+  In the village itself only Haruki has been looked at.
+
 ### Phase 2 M2.44 — ACES film curve, opened shadows, light thrown back by the ground `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card. Not in any build yet.

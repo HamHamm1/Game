@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dcvh6d7r4lbmp"
-path="res://.godot/imported/villager_walk_fixed.glb-2779cb176b950ff502508c120c7eee10.scn"
+uid="uid://bqk1osnwt1vdt"
+path="res://.godot/imported/villager_haruki.glb-147737be8b6b2ab338f8dabad0b58375.scn"
 
 [deps]
 
-source_file="res://assets/npc/villager_walk_fixed.glb"
-dest_files=["res://.godot/imported/villager_walk_fixed.glb-2779cb176b950ff502508c120c7eee10.scn"]
+source_file="res://assets/npc/villager_haruki.glb"
+dest_files=["res://.godot/imported/villager_haruki.glb-147737be8b6b2ab338f8dabad0b58375.scn"]
 
 [params]
 

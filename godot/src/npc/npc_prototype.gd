@@ -1,8 +1,8 @@
 class_name NpcPrototype
 extends CharacterBody3D
-## First high-fidelity NPC — the owner's rigged Meshy villager (`villager_walk.glb`,
-## through a copy whose only change is repaired bone weights: trousers no longer tied
-## to the hands, tools/fix_villager_skin.py). One skinned mesh, 24-bone skeleton; NpcLife
+## First high-fidelity NPC — the owner's rigged Meshy villager (`originals/npc/villager_walk.glb`,
+## through a copy with repaired bone weights, tools/fix_villager_skin.py, and then
+## tools/villagers, which gives everyone eyes of their own). One skinned mesh, 24-bone skeleton; NpcLife
 ## moves it).
 ## This node is the NPC BODY + movement: it wraps the model with a capsule
 ## collider, drives it along a NavigationAgent3D path (grounded on the terrain via
@@ -15,7 +15,7 @@ extends CharacterBody3D
 ## Model is authored feet-at-origin, ~1.7 m, so scale = 1 and the feet sit on the
 ## ground when the node is placed at the terrain height.
 
-const MODEL := "res://assets/npc/villager_walk_fixed.glb"
+const MODEL := "res://assets/npc/villager_haruki.glb"
 
 signal talked(npc: NpcPrototype)          # a player interaction began (future: open dialogue)
 signal talk_started(npc: NpcPrototype)    # entered TALKING (brain pauses roaming)
@@ -36,6 +36,8 @@ enum State { IDLE, ROAMING, RESTING, TALKING, WORKING, EATING, SHOPPING, GOING_H
 ## Beside a grown-up of 1.7 m, and how far the back is bent (degrees).
 @export var size: float = 1.0
 @export var stoop: float = 0.0
+## How the eyes are drawn (eyes.gdshaderinc): `tone`, `shape`, `age`.
+var eyes: Dictionary = {}
 ## Visual-model forward correction, applied to the ModelRoot container (NOT to the
 ## navigation/character yaw). The imported GLB's front was verified (offscreen
 ## render) to face +Z — the same forward the movement yaw uses — so the correction
@@ -105,7 +107,7 @@ func _build_model() -> void:
 	_skeleton = _find_type(_model, "Skeleton3D") as Skeleton3D
 	for mi: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
 		for i in mi.mesh.get_surface_count():
-			mi.set_surface_override_material(i, _lit(mi.get_active_material(i)))
+			mi.set_surface_override_material(i, _lit(mi.get_active_material(i), eyes))
 	# Wide and faint under the body; what ties them to the ground is under each foot (StepShade).
 	var shade := SoftShade.under(Vector2(0.95, 0.95) * size, 0.45, true)
 	shade.position.y = 0.025
@@ -127,7 +129,7 @@ func _build_model() -> void:
 static var _skins: Dictionary = {}
 
 ## Cloth and skin in the light: soft where it turns away, a thin bright edge against it.
-static func _lit(m: Material) -> Material:
+static func _lit(m: Material, eyes: Dictionary) -> Material:
 	if not m is StandardMaterial3D:
 		return m
 	if not _skins.has(m):
@@ -135,6 +137,12 @@ static func _lit(m: Material) -> Material:
 		s.shader = load("res://src/world/shaders/person.gdshader")
 		s.set_shader_parameter("look", (m as StandardMaterial3D).albedo_texture)
 		s.set_shader_parameter("open_sky", ShadeMaps.of_body(m))      # folds, sleeves, under the chin
+		if not eyes.is_empty():
+			var t: Array = eyes["tone"]
+			var e: Array = eyes["shape"]
+			s.set_shader_parameter("eye_tone", Vector3(t[0], t[1], t[2]))
+			s.set_shader_parameter("eye_shape", Vector4(e[0], e[1], e[2], e[3]))
+			s.set_shader_parameter("eye_age", float(eyes["age"]))
 		_skins[m] = s
 	return _skins[m]
 
@@ -174,6 +182,7 @@ func become(v: Dictionary) -> void:
 	walk_speed = float(v["speed"])
 	size = float(v.get("size", 1.0))
 	stoop = float(v.get("stoop", 0.0))
+	eyes = v.get("eyes", {})
 
 # --- public API (roaming brain + future systems drive these) ----------------
 

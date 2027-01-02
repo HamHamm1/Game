@@ -2147,7 +2147,9 @@ func _test_lighting_controller() -> void:
 	_check(thru.x > thru.z and thru.x > 0.0, "warm evening light comes through leaves and cloth")
 	_check(RegionLightingController.through_light(evening, true, 1095) == Vector4.ZERO and RegionLightingController.through_light(LightingProfile.exterior_at(0), false, 0) == Vector4.ZERO, "none indoors, none from the moon")
 	var boy := (load("res://assets/npc/villager_boy.glb") as PackedScene).instantiate()
-	var coat := NpcPrototype._lit((boy.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).get_active_material(0)) as ShaderMaterial
+	var coat := NpcPrototype._lit((boy.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).get_active_material(0), Villagers.get_one("sota")["eyes"]) as ShaderMaterial
+	_check(coat.get_shader_parameter("eye_shape") is Vector4 and Villagers.all().all(func(v: Dictionary): return v.has("eyes")), "everyone has eyes of their own")
+	_check(coat.shader.get_shader_uniform_list().any(func(u: Dictionary): return u["name"] == "eye_tone"), "the villagers' shader compiles, eyes and all")
 	_check(coat != null and coat.get_shader_parameter("look") != null and coat.get_shader_parameter("open_sky") != null, "a villager is lit by the village, not from within")
 	boy.free()
 	var eye := Transform3D(Basis.from_euler(Vector3(-0.3, 0.8, 0.0)), Vector3(3.0, 2.0, 5.0))
@@ -2735,13 +2737,13 @@ func _test_village_grounding() -> void:
 ## Interactable, feet grounded at y=0, and is placed exactly once in the village.
 func _test_npc_prototype() -> void:
 	# The rigged source model actually carries a skeleton + a usable animation.
-	var rigged := (load("res://assets/npc/villager_walk_fixed.glb") as PackedScene).instantiate()
+	var rigged := (load("res://assets/npc/villager_haruki.glb") as PackedScene).instantiate()
 	var sk := _first_of(rigged, "Skeleton3D") as Skeleton3D
 	var ap := _first_of(rigged, "AnimationPlayer") as AnimationPlayer
 	_check(sk != null and sk.get_bone_count() > 0, "NPC rigged GLB has a skeleton with bones")
 	_check(ap != null and ap.get_animation_list().size() > 0, "NPC rigged GLB has at least one animation")
 	# The other villagers' bodies move with the same bones and walk, at a phone's weight.
-	for id in ["uncle", "girl"]:
+	for id in ["haruki", "uncle", "girl", "granny", "boy", "trader", "teacher", "wanderer"]:
 		var other := (load("res://assets/npc/villager_%s.glb" % id) as PackedScene).instantiate()
 		var bones := _first_of(other, "Skeleton3D") as Skeleton3D
 		var clips := _first_of(other, "AnimationPlayer") as AnimationPlayer
@@ -2753,6 +2755,8 @@ func _test_npc_prototype() -> void:
 		var tris := 0
 		for mi in _nodes_of(other, "MeshInstance3D"):
 			tris += (mi as MeshInstance3D).mesh.get_faces().size() / 3
+		_check(_nodes_of(other, "MeshInstance3D").any(func(mi): return not (mi as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2] == null),
+			"villager %s says where on the face a point is, for the eyes" % id)
 		_check(tris > 10000 and tris < 40000, "villager %s is light enough (%d triangles)" % [id, tris])
 		other.free()
 	rigged.free()

@@ -2,7 +2,8 @@
   {
     "id": "haruki",
     "name": "Haruki",
-    "model": "res://assets/npc/villager_walk_fixed.glb",
+    "model": "res://assets/npc/villager_haruki.glb",
+    "eyes": {"tone": [0.085, 0.04, 0.02], "shape": [1.03, 1.0, 0.05, 0.45], "age": 0},
     "at": [
       4.6,
       4.2
@@ -14,6 +15,7 @@
     "id": "gen",
     "name": "Gen",
     "model": "res://assets/npc/villager_uncle.glb",
+    "eyes": {"tone": [0.075, 0.045, 0.03], "shape": [0.96, 0.78, -0.05, 0.1], "age": 0.9},
     "at": [
       3.0,
       -7.0
@@ -25,6 +27,7 @@
     "id": "mio",
     "name": "Mio",
     "model": "res://assets/npc/villager_girl.glb",
+    "eyes": {"tone": [0.13, 0.058, 0.024], "shape": [1.04, 1.1, 0.07, 1.0], "age": 0},
     "at": [
       2.0,
       -8.4
@@ -36,6 +39,7 @@
     "id": "fumi",
     "name": "Fumi",
     "model": "res://assets/npc/villager_granny.glb",
+    "eyes": {"tone": [0.06, 0.04, 0.03], "shape": [0.96, 0.68, -0.04, 0.2], "age": 1},
     "at": [
       -15.0,
       8.0
@@ -49,6 +53,7 @@
     "id": "sota",
     "name": "Sota",
     "model": "res://assets/npc/villager_boy.glb",
+    "eyes": {"tone": [0.1, 0.045, 0.02], "shape": [1.0, 1.1, 0.02, 0.5], "age": 0},
     "at": [
       -13.0,
       10.0
@@ -61,6 +66,7 @@
     "id": "tetsu",
     "name": "Tetsu",
     "model": "res://assets/npc/villager_trader.glb",
+    "eyes": {"tone": [0.06, 0.03, 0.016], "shape": [0.97, 0.84, 0.06, 0.3], "age": 0.4},
     "at": [
       -16.0,
       -8.0
@@ -73,6 +79,7 @@
     "id": "kaede",
     "name": "Kaede",
     "model": "res://assets/npc/villager_teacher.glb",
+    "eyes": {"tone": [0.05, 0.036, 0.036], "shape": [1.04, 0.96, 0.12, 0.9], "age": 0},
     "at": [
       -13.5,
       -27.0
@@ -85,6 +92,7 @@
     "id": "ren",
     "name": "Ren",
     "model": "res://assets/npc/villager_wanderer.glb",
+    "eyes": {"tone": [0.085, 0.075, 0.04], "shape": [1.05, 0.84, 0.03, 0.6], "age": 0},
     "at": [
       15.2,
       -11.2
