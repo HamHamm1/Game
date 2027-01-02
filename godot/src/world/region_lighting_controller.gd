@@ -128,6 +128,13 @@ func _refresh() -> void:
 		_read_context_from(_region_loader.active() if _region_loader != null else null)
 	_apply_current()
 
+## What can shine through leaves and cloth (through.gdshaderinc): nothing indoors or from the moon.
+static func through_light(p: LightingProfile, interior: bool, minute: int) -> Vector4:
+	if interior:
+		return Vector4.ZERO
+	var c := p.sun_color.srgb_to_linear() * p.sun_energy * (1.0 - NightLamps.strength(minute))
+	return Vector4(c.r, c.g, c.b, 0.0)
+
 ## Read the optional per-scene data tags (no error if absent).
 func _read_context_from(node: Node) -> void:
 	_category = _tag_string(node, "lighting_category")
@@ -172,6 +179,10 @@ func apply_for_minute(minute: int) -> void:
 	_sun.rotation_degrees = Vector3(p.sun_pitch_deg, p.sun_yaw_deg, 0.0)
 	_sun.light_energy = p.sun_energy
 	_sun.light_color = p.sun_color
+	var way := Basis.from_euler(Vector3(deg_to_rad(p.sun_pitch_deg), deg_to_rad(p.sun_yaw_deg), 0.0)).z
+	RenderingServer.global_shader_parameter_set(&"sun_way", Vector4(way.x, way.y, way.z,
+		0.30 if _interior else lerpf(0.34, 0.13, NightLamps.strength(minute))))
+	RenderingServer.global_shader_parameter_set(&"sun_tint", through_light(p, _interior, minute))
 	_environment.ambient_light_color = p.ambient_color
 	_environment.ambient_light_energy = p.ambient_energy
 	# Outdoors half the fill comes from the sky itself: blue from above, warm from the ground.

@@ -13,6 +13,14 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.40 — Light through thin things; villagers no longer glow `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card. Not in any build yet.
+
+- **Found: villagers lit themselves.** Their model files carry their own picture as emission, so they were as bright at night and in the shade as at noon, and looked flat and pasted on. They now have their own shader (`person.gdshader`) and take the light of the place, with a little added so a face can be read.
+- **Sun behind thin things** (`through.gdshaderinc`, set by `RegionLightingController`): blossom, needles, grass, flowers, carp streamers, the paper of the parasol, the edge of sleeves, and skin (reddish). Strongest when looking towards the sun, off at night, weak under clouds. It does not know whether a house stands between.
+- **Paper**: windows and lamps are brightest seen straight on, lamps redder to the edge (`lamp_paper.gdshader`).
+
 ### Phase 2 M2.39 — Shade in gaps, corners and under feet `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card. Not in any build yet.

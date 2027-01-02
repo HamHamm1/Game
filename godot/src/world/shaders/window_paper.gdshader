@@ -18,5 +18,7 @@ void fragment() {
 	float shade = texture(leaves, vec2(p.x * 0.42 + sway * p.y, 1.0 - (p.y - 0.25) * 0.50)).r;
 	float fibre = texture(grain, p * vec2(3.0, 7.0)).r - 0.5;
 	float sky = mix(0.50, 1.0, smoothstep(0.3, 2.0, p.y));
-	ALBEDO = light.rgb * sky * (1.0 + fibre * 0.16) * mix(vec3(1.0), mix(vec3(0.34, 0.37, 0.33), vec3(1.0), shade), 0.35 + 0.60 * day);
+	// Brightest where the eye looks straight through the paper.
+	float through = mix(0.80, 1.08, smoothstep(0.1, 0.95, abs(dot(NORMAL, VIEW))));
+	ALBEDO = light.rgb * through * sky * (1.0 + fibre * 0.16) * mix(vec3(1.0), mix(vec3(0.34, 0.37, 0.33), vec3(1.0), shade), 0.35 + 0.60 * day);
 }

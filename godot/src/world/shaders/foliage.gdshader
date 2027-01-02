@@ -5,6 +5,7 @@ shader_type spatial;
 // a crown, light where leaves are thin and the sun is behind them.
 render_mode cull_disabled, world_vertex_coords;
 #include "res://src/world/shaders/clouds.gdshaderinc"
+#include "res://src/world/shaders/through.gdshaderinc"
 #include "res://src/world/shaders/wind.gdshaderinc"
 
 uniform float base_y = -0.95;    // the model's lowest point and height (mesh units)
@@ -70,6 +71,9 @@ void fragment() {
 	ALBEDO = c;
 	if (low > 0.5 && !FRONT_FACING) { NORMAL = -NORMAL; }
 	BACKLIGHT = c * mix(0.28, 0.20, low) * (1.0 - lie);
+	// Blades and petals with the sun behind them, most at the tips.
+	vec3 passes = c * mix(vec3(1.0), vec3(1.30, 1.18, 0.55), step(COLOR.r, COLOR.g));
+	EMISSION = passes * sun_through((INV_VIEW_MATRIX * vec4(-VIEW, 0.0)).xyz, smoothstep(0.45, 0.95, open) * (1.0 - lie) * mix(0.35, 0.85, low));
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.1;
 }

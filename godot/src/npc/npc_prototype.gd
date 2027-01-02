@@ -131,18 +131,10 @@ static func _lit(m: Material) -> Material:
 	if not m is StandardMaterial3D:
 		return m
 	if not _skins.has(m):
-		var s := m.duplicate() as StandardMaterial3D
-		s.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
-		s.roughness = 0.35     # how far the light wraps around
-		s.albedo_color = Color(0.80, 0.79, 0.79)   # faces keep their features in the noon sun
-		s.metallic = 0.0
-		s.metallic_specular = 0.08
-		s.rim_enabled = true
-		s.rim = 0.2
-		s.rim_tint = 0.6
-		s.ao_texture = ShadeMaps.of_body(m)      # folds, sleeves, under the chin
-		s.ao_enabled = s.ao_texture != null
-		s.ao_light_affect = 0.25
+		var s := ShaderMaterial.new()
+		s.shader = load("res://src/world/shaders/person.gdshader")
+		s.set_shader_parameter("look", (m as StandardMaterial3D).albedo_texture)
+		s.set_shader_parameter("open_sky", ShadeMaps.of_body(m))      # folds, sleeves, under the chin
 		_skins[m] = s
 	return _skins[m]
 

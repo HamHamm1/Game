@@ -19,7 +19,7 @@ const MUTE := {"wood": 0.74, "plaster": 0.80, "tatami": 0.76, "earth": 0.75, "st
 const DAY := &"house_day"
 
 static var _window: ShaderMaterial
-static var _lamp: StandardMaterial3D
+static var _lamp: ShaderMaterial
 
 static func window() -> ShaderMaterial:
 	if _window == null:
@@ -29,9 +29,11 @@ static func window() -> ShaderMaterial:
 		_window.set_shader_parameter("grain", SoftShade.grain())
 	return _window
 
-static func lamp() -> StandardMaterial3D:
+static func lamp() -> ShaderMaterial:
 	if _lamp == null:
-		_lamp = _paper()
+		_lamp = ShaderMaterial.new()
+		_lamp.shader = load("res://src/world/shaders/lamp_paper.gdshader")
+		_lamp.set_shader_parameter("grain", SoftShade.grain())
 	return _lamp
 
 ## The surfaces of one house; its floors know its windows.
@@ -93,12 +95,6 @@ static func halo(size: float) -> MeshInstance3D:
 	mi.add_to_group(HALO)
 	return mi
 
-static func _paper() -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	return m
-
 static func _grey() -> float:
 	return 0.0 if WeatherManager.current_state() == WeatherTypes.State.CLEAR else 1.0
 
@@ -109,7 +105,8 @@ static func update(minute: int) -> void:
 	window().set_shader_parameter("light", Color(0.97, 0.94, 0.86).lerp(gold, 0.6).lerp(Color(0.17, 0.20, 0.30), night))
 	window().set_shader_parameter("day", 1.0 - night)
 	RenderingServer.global_shader_parameter_set(DAY, Vector4(gold.r, gold.g, gold.b, (1.0 - night) * (1.0 - 0.3 * _grey())))
-	lamp().albedo_color = Color(0.86, 0.81, 0.70).lerp(Color(1.0, 0.80, 0.50) * 1.25, night)
+	lamp().set_shader_parameter("light", Color(0.86, 0.81, 0.70).lerp(Color(1.0, 0.80, 0.50) * 1.25, night))
+	lamp().set_shader_parameter("lit", night)
 	if _halo != null:
 		_halo.set_shader_parameter("strength", night)
 		for h: Node3D in (Engine.get_main_loop() as SceneTree).get_nodes_in_group(HALO):

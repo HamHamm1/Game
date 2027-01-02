@@ -4,7 +4,7 @@ extends RefCounted
 
 ## file name -> shader parameters
 const MOTION := {
-	"koinobori": {"along": Vector3(1, 0, 0), "from": 0.12, "to": 1.7, "amount": 0.22, "waves": 4.0, "speed": 3.2, "lift": 0.6},
+	"koinobori": {"along": Vector3(1, 0, 0), "from": 0.12, "to": 1.7, "amount": 0.22, "waves": 4.0, "speed": 3.2, "lift": 0.6, "cloth": 1.0},
 	"ayu": {"from": -0.08, "to": 0.13, "amount": 0.022, "waves": 16.0, "speed": 9.0},
 	"masu": {"from": -0.14, "to": 0.24, "amount": 0.035, "waves": 9.0, "speed": 7.0},
 	"namazu": {"from": -0.15, "to": 0.30, "amount": 0.055, "waves": 8.0, "speed": 5.0},

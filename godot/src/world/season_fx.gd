@@ -196,6 +196,7 @@ func _twin(m: BaseMaterial3D, sky: Texture2D = null) -> ShaderMaterial:
 		s.set_shader_parameter("tex", m.albedo_texture)
 		s.set_shader_parameter("tint", m.albedo_color)
 		s.set_shader_parameter("open_sky", sky)
+		s.set_shader_parameter("canopy", 1.5 if "parasol" in m.resource_path else 0.0)
 		s.set_shader_parameter("has_sky", 1.0 if sky != null else 0.0)
 		s.set_shader_parameter("painted", 1.0 if m.vertex_color_use_as_albedo else 0.0)
 		s.set_shader_parameter("bumps", m.normal_texture)

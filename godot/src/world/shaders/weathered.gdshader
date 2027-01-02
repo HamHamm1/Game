@@ -3,6 +3,7 @@ shader_type spatial;
 // years leave behind. Mud thrown up at the foot, rain running down the walls, dust, moss on
 // the shaded side and cracks. Each stands elsewhere, so no two look the same. Snow on top.
 #include "res://src/world/shaders/wear.gdshaderinc"
+#include "res://src/world/shaders/through.gdshaderinc"
 uniform float painted = 0.0;    // 1 = the model carries its colours in its vertices
 uniform float laid = 0.0;       // 1 = no picture at all: a plinth, laid of cut stones
 uniform sampler2D tex : source_color, hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -13,6 +14,7 @@ uniform float bump_depth = 1.0;
 uniform sampler2D open_sky : hint_default_white, filter_nearest, repeat_disable;   // ShadeMaps: one value a vertex
 uniform float has_sky = 0.0;
 uniform float rough = 1.0;
+uniform float canopy = 0.0;      // oiled paper from this height up (a parasol); 0 = none
 uniform float snow = 0.0;
 instance uniform float ground = -100.0;   // the height it stands on
 instance uniform float eaves = 0.0;       // 1 = a house: what is under its roof stays dry
@@ -131,6 +133,11 @@ void fragment() {
 	// Gaps, corners and the underside of eaves see less of the sky. Sunlight hardly minds.
 	AO = (1.0 - dent * 0.5) * mix(0.38, 1.0, sky);
 	AO_LIGHT_AFFECT = 0.25;
+	if (canopy > 0.0) {      // from below, the sun stands in the paper
+		float under = clamp(dot(-n * sign(dot(n, (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz)), sun_way.xyz), 0.0, 1.0);
+		float paper = smoothstep(canopy, canopy + 0.05, at.y - ground) * smoothstep(0.03, 0.12, c.r - c.g) * (1.0 - s);
+		EMISSION = c * vec3(1.0, 1.1, 1.0) * sun_tint.rgb * under * paper * 0.24;
+	}
 	METALLIC = 0.0;
 	SPECULAR = mix(sheen, 0.3, s);
 }
