@@ -1,0 +1,30 @@
+{
+  "id": "bag_stay",
+  "title": "ของก้นกระเป๋า",
+  "needs": [
+    {
+      "item": "petals",
+      "qty": 2,
+      "label": "กลีบซากุระ",
+      "where": "เก็บจากต้นซากุระ"
+    },
+    {
+      "item": "pinecone",
+      "qty": 1,
+      "label": "ลูกสน",
+      "where": "เก็บจากต้นสน"
+    },
+    {
+      "item": "stone",
+      "qty": 1,
+      "label": "หินเกลี้ยง",
+      "where": "เก็บจากกองหิน"
+    }
+  ],
+  "return_text": "เอาไปให้ Haruki",
+  "reward": [],
+  "affinity": {
+    "haruki": 3
+  },
+  "giver": "haruki"
+}

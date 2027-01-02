@@ -1,0 +1,12 @@
+{
+  "id": "miso",
+  "display_name": "Miso",
+  "label": "มิโซะ",
+  "category": "ingredient",
+  "stack_size": 30,
+  "base_value": 8,
+  "tags": [
+    "ingredient"
+  ],
+  "text": "มิโซะหมักสามฤดู Tetsu แบกข้ามเขามาทั้งไห"
+}

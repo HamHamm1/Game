@@ -1,0 +1,12 @@
+{
+  "id": "chestnut_rice",
+  "display_name": "Chestnut rice",
+  "label": "ข้าวอบเกาลัด",
+  "category": "dish",
+  "stack_size": 10,
+  "base_value": 32,
+  "tags": [
+    "dish"
+  ],
+  "text": "ข้าวหอมกับเกาลัดเนื้อนุ่ม"
+}

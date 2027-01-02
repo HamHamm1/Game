@@ -1,0 +1,12 @@
+{
+  "id": "pinecone",
+  "display_name": "Pine cone",
+  "label": "ลูกสน",
+  "category": "material",
+  "stack_size": 99,
+  "base_value": 2,
+  "tags": [
+    "material"
+  ],
+  "text": "ลูกสนแห้ง ขายได้นิดหน่อย"
+}

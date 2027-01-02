@@ -1,0 +1,12 @@
+{
+  "id": "cherry_sweet",
+  "display_name": "Cherries in syrup",
+  "label": "เชอร์รีเชื่อม",
+  "category": "dish",
+  "stack_size": 10,
+  "base_value": 24,
+  "tags": [
+    "dish"
+  ],
+  "text": "หวานอมเปรี้ยว สีสวยจนเสียดาย"
+}

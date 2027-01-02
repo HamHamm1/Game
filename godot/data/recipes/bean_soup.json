@@ -1,0 +1,33 @@
+{
+  "id": "bean_soup",
+  "order": 17,
+  "ingredients": [
+    {
+      "item": "bean",
+      "qty": 2
+    },
+    {
+      "item": "rice",
+      "qty": 1
+    },
+    {
+      "item": "firewood",
+      "qty": 1
+    }
+  ],
+  "steps": [
+    "แช่ถั่วให้นุ่ม",
+    "ต้มไฟอ่อนจนแตกเม็ด",
+    "ใส่ก้อนข้าวเหนียวตอนท้าย"
+  ],
+  "speed": 0.7,
+  "when": {
+    "flag": "read_sweet"
+  },
+  "locked_text": "มีเขียนไว้ในหนังสือสักเล่มที่บ้านหนังสือ",
+  "effect": {
+    "kind": "scholar",
+    "text": "เรียนกับอ่านได้มากขึ้นครึ่งหนึ่ง",
+    "minutes": 300
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "ren_strings",
+  "title": "สายที่สาม",
+  "giver": "ren",
+  "needs": [
+    {
+      "item": "pinecone",
+      "qty": 2,
+      "label": "ลูกสน",
+      "where": "เก็บจากต้นสน"
+    },
+    {
+      "item": "stone",
+      "qty": 1,
+      "label": "หินเกลี้ยง",
+      "where": "เก็บจากกองหิน"
+    }
+  ],
+  "return_text": "เอาไปให้ Ren",
+  "reward": [
+    {
+      "item": "mushroom",
+      "qty": 2,
+      "label": "เห็ดสน"
+    }
+  ],
+  "affinity": {
+    "ren": 1
+  }
+}

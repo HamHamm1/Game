@@ -1,0 +1,91 @@
+[
+  {
+    "id": "mio_flowers",
+    "when": {
+      "flag": "met_mio",
+      "affinity": {
+        "mio": 1
+      },
+      "weather": [
+        "CLEAR",
+        "OVERCAST",
+        "MIST"
+      ],
+      "minute_between": [
+        400,
+        1050
+      ]
+    },
+    "text": "ไปดงดอกไม้ทางเหนือด้วยกันตอนนี้",
+    "button": "ไปดงดอกไม้กัน",
+    "node": "plan_mio_flowers",
+    "plan": {
+      "place": "flowers",
+      "where": "ดงดอกไม้ทางทิศเหนือ",
+      "minutes": 110,
+      "goal": "near",
+      "need": 25,
+      "title": "ไปดงดอกไม้กับ Mio",
+      "goal_text": "อยู่ด้วยกัน (นาที)",
+      "done": "Mio: เห็นผึ้งตัวอ้วนนั่นไหม ฉันตั้งชื่อมันว่าลุง"
+    }
+  },
+  {
+    "id": "mio_cook",
+    "when": {
+      "flag": "met_mio",
+      "affinity": {
+        "mio": 1
+      },
+      "weather": [
+        "CLEAR",
+        "OVERCAST",
+        "MIST"
+      ],
+      "minute_between": [
+        400,
+        1200
+      ]
+    },
+    "text": "ไปทำกับข้าวที่เตาดินด้วยกันตอนนี้",
+    "button": "ไปทำกับข้าวกัน",
+    "node": "plan_mio_cook",
+    "plan": {
+      "place": "hearth",
+      "where": "เตาดิน",
+      "minutes": 150,
+      "goal": "cook",
+      "need": 1,
+      "title": "ทำกับข้าวกับ Mio",
+      "goal_text": "ทำอาหารด้วยกัน",
+      "done": "Mio: ฉันหั่นเองเลยนะชิ้นนั้น! ชิ้นที่ใหญ่ผิดปกติน่ะ"
+    }
+  },
+  {
+    "id": "mio_visit",
+    "when": {
+      "flag": "met_mio",
+      "affinity": {
+        "mio": 2
+      },
+      "comfort": 8,
+      "minute_between": [
+        360,
+        1240
+      ]
+    },
+    "text": "ชวนเธอไปนั่งเล่นที่บ้านของเขาตอนนี้",
+    "button": "ไปบ้านฉันไหม",
+    "node": "plan_mio_visit",
+    "plan": {
+      "place": "visit",
+      "where": "บ้านของฉันทางตะวันออก",
+      "minutes": 110,
+      "goal": "near",
+      "need": 20,
+      "title": "รับ Mio ที่บ้าน",
+      "goal_text": "อยู่ด้วยกันในบ้าน (นาที)",
+      "done": "Mio: สนุกจัง! คราวหน้าฉันเอาดอกไม้มาปักให้นะ"
+    }
+  }
+]

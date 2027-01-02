@@ -1,0 +1,12 @@
+{
+  "id": "winter_soup",
+  "display_name": "New year soup",
+  "label": "ซุปโมจิ",
+  "category": "dish",
+  "stack_size": 10,
+  "base_value": 34,
+  "tags": [
+    "dish"
+  ],
+  "text": "โมจิยืด ๆ ในน้ำซุปร้อน กินวันหิมะตก"
+}

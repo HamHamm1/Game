@@ -1,0 +1,12 @@
+{
+  "id": "bean",
+  "display_name": "Red beans",
+  "label": "ถั่วแดง",
+  "category": "ingredient",
+  "stack_size": 30,
+  "base_value": 7,
+  "tags": [
+    "ingredient"
+  ],
+  "text": "ถั่วแดงเม็ดเล็ก ต้มนาน ๆ แล้วหวานเอง"
+}

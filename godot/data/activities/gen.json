@@ -1,0 +1,64 @@
+[
+  {
+    "id": "gen_bridge_walk",
+    "when": {
+      "flag": "met_gen",
+      "affinity": {
+        "gen": 1
+      },
+      "weather": [
+        "CLEAR",
+        "OVERCAST",
+        "MIST"
+      ],
+      "minute_between": [
+        360,
+        1240
+      ]
+    },
+    "text": "ไปดูสะพานด้วยกันตอนนี้",
+    "button": "ไปดูสะพานกัน",
+    "node": "plan_gen_bridge",
+    "plan": {
+      "place": "bridge_side",
+      "where": "หัวสะพาน",
+      "minutes": 90,
+      "goal": "near",
+      "need": 25,
+      "title": "ฟังเสียงไม้กับ Gen",
+      "goal_text": "อยู่ด้วยกัน (นาที)",
+      "done": "Gen: ได้ยินไหม เสียงแน่น ๆ แบบนั้นแหละไม้ดี"
+    }
+  },
+  {
+    "id": "gen_hall",
+    "when": {
+      "flag": "met_gen",
+      "affinity": {
+        "gen": 1
+      },
+      "weather": [
+        "CLEAR",
+        "OVERCAST",
+        "MIST"
+      ],
+      "minute_between": [
+        420,
+        1000
+      ]
+    },
+    "text": "ไปดูศาลาใหญ่ทางเหนือด้วยกันตอนนี้",
+    "button": "ไปดูศาลาใหญ่กัน",
+    "node": "plan_gen_hall",
+    "plan": {
+      "place": "hall",
+      "where": "หน้าศาลาใหญ่ทิศเหนือ",
+      "minutes": 120,
+      "goal": "near",
+      "need": 25,
+      "title": "ดูศาลาใหญ่กับ Gen",
+      "goal_text": "อยู่ด้วยกัน (นาที)",
+      "done": "Gen: คนต่อไม้พวกนี้ไม่อยู่แล้ว แต่งานเขายังอยู่"
+    }
+  }
+]

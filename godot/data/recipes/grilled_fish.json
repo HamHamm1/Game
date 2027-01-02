@@ -1,0 +1,25 @@
+{
+  "id": "grilled_fish",
+  "order": 1,
+  "ingredients": [
+    {
+      "item": "fish",
+      "qty": 1
+    },
+    {
+      "item": "firewood",
+      "qty": 1
+    }
+  ],
+  "steps": [
+    "ก่อไฟให้แรงกำลังดี",
+    "พลิกปลาตอนหนังเริ่มเหลือง",
+    "ยกลงก่อนไหม้"
+  ],
+  "speed": 0.55,
+  "effect": {
+    "kind": "big_fish",
+    "text": "ปลาที่จับได้ตัวใหญ่ขึ้น",
+    "minutes": 240
+  }
+}

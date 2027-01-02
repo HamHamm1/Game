@@ -1,0 +1,91 @@
+[
+  {
+    "id": "sota_fish",
+    "when": {
+      "flag": "met_sota",
+      "affinity": {
+        "sota": 1
+      },
+      "weather": [
+        "CLEAR",
+        "OVERCAST",
+        "MIST"
+      ],
+      "minute_between": [
+        400,
+        1080
+      ]
+    },
+    "text": "ไปดูปลาริมลำธารด้วยกันตอนนี้",
+    "button": "ไปดูปลากัน",
+    "node": "plan_sota_fish",
+    "plan": {
+      "place": "river",
+      "where": "ริมลำธาร",
+      "minutes": 110,
+      "goal": "near",
+      "need": 20,
+      "title": "ดูปลากับ Sota",
+      "goal_text": "อยู่ด้วยกัน (นาที)",
+      "done": "Sota: ผมเงียบได้ตั้งนาน! ...ประมาณหนึ่งนาที"
+    }
+  },
+  {
+    "id": "sota_explore",
+    "when": {
+      "flag": "met_sota",
+      "affinity": {
+        "sota": 2
+      },
+      "weather": [
+        "CLEAR",
+        "OVERCAST",
+        "MIST"
+      ],
+      "minute_between": [
+        400,
+        1000
+      ]
+    },
+    "text": "ไปสำรวจดงดอกไม้ทางเหนือด้วยกันตอนนี้",
+    "button": "ไปสำรวจดงดอกไม้กัน",
+    "node": "plan_sota_explore",
+    "plan": {
+      "place": "flowers",
+      "where": "ดงดอกไม้ทางทิศเหนือ",
+      "minutes": 120,
+      "goal": "near",
+      "need": 25,
+      "title": "สำรวจกับ Sota",
+      "goal_text": "อยู่ด้วยกัน (นาที)",
+      "done": "Sota: ไม่เจอมังกร แต่เจอรอยเท้า ...รอยเท้าผมเอง"
+    }
+  },
+  {
+    "id": "sota_visit",
+    "when": {
+      "flag": "met_sota",
+      "affinity": {
+        "sota": 2
+      },
+      "comfort": 8,
+      "minute_between": [
+        400,
+        1140
+      ]
+    },
+    "text": "ชวนเขาไปเล่นที่บ้านของคนที่คุยด้วยตอนนี้",
+    "button": "ไปบ้านฉันไหม",
+    "node": "plan_sota_visit",
+    "plan": {
+      "place": "visit",
+      "where": "บ้านของฉันทางตะวันออก",
+      "minutes": 100,
+      "goal": "near",
+      "need": 20,
+      "title": "รับ Sota ที่บ้าน",
+      "goal_text": "อยู่ด้วยกันในบ้าน (นาที)",
+      "done": "Sota: ผมหาห้องลับไม่เจอ แปลว่าซ่อนดีมาก"
+    }
+  }
+]

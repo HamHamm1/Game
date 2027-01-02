@@ -1,0 +1,106 @@
+{
+  "goods": [
+    {
+      "item": "rice",
+      "price": 5,
+      "stock": 5
+    },
+    {
+      "item": "egg",
+      "price": 9,
+      "stock": 4
+    },
+    {
+      "item": "firewood",
+      "price": 4,
+      "stock": 6
+    },
+    {
+      "item": "miso",
+      "price": 14,
+      "stock": 3,
+      "when": {
+        "quest": {
+          "tetsu_shop": "done"
+        }
+      },
+      "locked": "มาเมื่อร้านเปิดเต็มตัว"
+    },
+    {
+      "item": "tofu",
+      "price": 10,
+      "stock": 3,
+      "when": {
+        "quest": {
+          "tetsu_shop": "done"
+        }
+      },
+      "locked": "มาเมื่อร้านเปิดเต็มตัว"
+    },
+    {
+      "item": "bean",
+      "price": 12,
+      "stock": 4,
+      "when": {
+        "quest": {
+          "tetsu_shop": "done"
+        }
+      },
+      "locked": "มาเมื่อร้านเปิดเต็มตัว"
+    },
+    {
+      "item": "mushroom",
+      "price": 28,
+      "stock": 2,
+      "when": {
+        "quest": {
+          "tetsu_road": "done"
+        }
+      },
+      "locked": "ต้องรอของจากอีกฝั่งเขา"
+    },
+    {
+      "item": "fish",
+      "price": 30,
+      "stock": 2,
+      "when": {
+        "quest": {
+          "tetsu_road": "done"
+        }
+      },
+      "locked": "ต้องรอของจากอีกฝั่งเขา"
+    }
+  ],
+  "specials": [
+    "andon",
+    "go_board",
+    "vase",
+    "kokeshi",
+    "screen",
+    "daruma",
+    "tea",
+    "bookcase",
+    "mirror",
+    "jar",
+    "step_chest",
+    "scroll",
+    "shamisen",
+    "hibachi",
+    "stone_lantern",
+    "kotatsu",
+    "fan",
+    "parasol"
+  ],
+  "wanted": [
+    "mushroom",
+    "flower",
+    "grilled_fish",
+    "pinecone",
+    "onigiri",
+    "ayu",
+    "stew",
+    "stone",
+    "masu",
+    "rice_porridge"
+  ]
+}

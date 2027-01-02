@@ -1,0 +1,20 @@
+{
+  "id": "village_meal",
+  "title": "มื้อเย็นของทั้งหมู่บ้าน",
+  "giver": "mio",
+  "needs": [
+    {
+      "dish": true,
+      "qty": 3,
+      "label": "อาหารที่ทำเอง",
+      "where": "ทำที่เตาดิน"
+    }
+  ],
+  "return_text": "เจอกันหลัง 17:00 ถ้าฝนไม่ตก",
+  "reward": [],
+  "affinity": {
+    "mio": 2,
+    "gen": 2,
+    "haruki": 2
+  }
+}

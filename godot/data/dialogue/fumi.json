@@ -1,0 +1,987 @@
+{
+  "id": "fumi",
+  "entries": [
+    {
+      "when": {
+        "not_flag": "met_fumi"
+      },
+      "node": "first_meet"
+    },
+    {
+      "when": {
+        "quest_ready": "fumi_pickle"
+      },
+      "node": "pickle_done"
+    },
+    {
+      "when": {
+        "quest": {
+          "fumi_pickle": "active"
+        }
+      },
+      "node": "pickle_remind"
+    },
+    {
+      "when": {
+        "quest_ready": "fumi_cloth"
+      },
+      "node": "cloth_done"
+    },
+    {
+      "when": {
+        "quest": {
+          "fumi_cloth": "active"
+        }
+      },
+      "node": "cloth_remind"
+    },
+    {
+      "when": {
+        "affinity": {
+          "fumi": 3
+        },
+        "quest": {
+          "fumi_pickle": "done",
+          "fumi_cloth": "none"
+        },
+        "not_flag": "fumi_cloth_asked"
+      },
+      "node": "cloth_ask"
+    },
+    {
+      "when": {
+        "doing": {
+          "fumi": "visit"
+        },
+        "not_flag": "seen_room_fumi"
+      },
+      "node": "at_home"
+    },
+    {
+      "when": {
+        "doing": {
+          "fumi": "visit"
+        }
+      },
+      "node": "at_home_again"
+    },
+    {
+      "when": {
+        "talked_today": "fumi"
+      },
+      "node": "again"
+    },
+    {
+      "node": "greet"
+    }
+  ],
+  "nodes": {
+    "first_meet": {
+      "do": {
+        "set_flag": "met_fumi"
+      },
+      "lines": [
+        "อ้าว คนนี้ยายไม่เคยเห็นหน้า งั้นก็ต้องเป็นคนที่ช่วย Gen ซ่อมสะพานสินะ",
+        "ยายชื่อ Fumi จ้ะ บ้านริมลำธารหลังนั้นเป็นของยายเอง ปิดไว้หกปี กุญแจยังอยู่ใต้ไหใบเดิมเลย",
+        "ถ้าเห็นเด็กตัวเล็กวิ่งผ่านไปเร็ว ๆ นั่นหลานยาย ชื่อ Sota ฝากมองด้วยอีกคนนะจ้ะ"
+      ],
+      "next": "hub"
+    },
+    "hub": {
+      "lines": [
+        [
+          {
+            "when": {
+              "affinity": {
+                "fumi": 5
+              }
+            },
+            "text": "มาพอดีเลยจ้ะ ยายกำลังคิดถึงอยู่"
+          },
+          {
+            "when": {
+              "quest": {
+                "fumi_pickle": "done"
+              }
+            },
+            "text": "ไหดองใบนั้นเริ่มส่งกลิ่นแล้วจ้ะ กลิ่นดีนะ ไม่ใช่กลิ่นเสีย"
+          },
+          {
+            "text": "ว่ามาสิจ้ะ ยายฟังอยู่"
+          }
+        ]
+      ],
+      "choices": [
+        {
+          "when": {
+            "favour_to": "fumi"
+          },
+          "text": "มีของฝากมาให้",
+          "next": "favour_give"
+        },
+        {
+          "when": {
+            "quest": {
+              "fumi_pickle": "none"
+            }
+          },
+          "text": "มีอะไรให้ช่วยไหม",
+          "next": "pickle_offer"
+        },
+        {
+          "when": {
+            "flag": "fumi_cloth_asked",
+            "quest": {
+              "fumi_cloth": "none"
+            }
+          },
+          "text": "เรื่องย้อมด้าย",
+          "next": "cloth_offer"
+        },
+        {
+          "when": {
+            "not_flag": "fumi_before"
+          },
+          "text": "เคยอยู่ที่นี่มาก่อนเหรอ",
+          "next": "before"
+        },
+        {
+          "when": {
+            "flag": "fumi_before",
+            "affinity": {
+              "fumi": 2
+            },
+            "not_flag": "fumi_why"
+          },
+          "text": "ทำไมถึงกลับมา",
+          "next": "why"
+        },
+        {
+          "when": {
+            "flag": "fumi_why",
+            "affinity": {
+              "fumi": 5
+            },
+            "not_flag": "fumi_daughter"
+          },
+          "text": "แม่ของ Sota เป็นยังไงบ้าง",
+          "next": "daughter"
+        },
+        {
+          "when": {
+            "flag": "fumi_before"
+          },
+          "text": "รู้จัก Haruki มานานไหม",
+          "next": "about_haruki"
+        },
+        {
+          "when": {
+            "flag": "met_kaede",
+            "not_flag": "fumi_shopfolk"
+          },
+          "text": "Tetsu บอกว่าตามกลิ่นไหดองมา",
+          "next": "shopfolk"
+        },
+        {
+          "when": {
+            "flag": "met_ren",
+            "not_flag": "fumi_traveller"
+          },
+          "text": "Ren ตามเสียงกี่ของยายมานะ",
+          "next": "traveller"
+        },
+        {
+          "when": {
+            "can_gift": "fumi"
+          },
+          "text": "ทำของกินมาฝาก",
+          "next": "gift"
+        },
+        {
+          "when": {
+            "can_do": "plan:fumi"
+          },
+          "text": "ไปทำอะไรด้วยกันไหม",
+          "next": "together"
+        },
+        {
+          "when": {
+            "season": [
+              "summer"
+            ],
+            "not_flag": "fumi_summer"
+          },
+          "text": "เข้าหน้าร้อนแล้วนะ",
+          "next": "season_summer"
+        },
+        {
+          "when": {
+            "season": [
+              "autumn"
+            ],
+            "not_flag": "fumi_autumn"
+          },
+          "text": "ใบไม้แดงหมดแล้ว",
+          "next": "season_autumn"
+        },
+        {
+          "when": {
+            "season": [
+              "winter"
+            ],
+            "not_flag": "fumi_winter"
+          },
+          "text": "หิมะตกแล้ว",
+          "next": "season_winter"
+        },
+        {
+          "when": {
+            "favour_from": "fumi"
+          },
+          "text": "มีอะไรฝากถึงใครไหม",
+          "next": "favour_ask"
+        },
+        {
+          "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
+          "next": "@live"
+        },
+        {
+          "text": "ไว้คุยกันใหม่",
+          "next": "bye"
+        }
+      ]
+    },
+    "hub_more": {
+      "lines": [
+        "มีอะไรอีกไหมจ้ะ"
+      ],
+      "choices": [
+        {
+          "when": {
+            "favour_to": "fumi"
+          },
+          "text": "มีของฝากมาให้",
+          "next": "favour_give"
+        },
+        {
+          "when": {
+            "quest": {
+              "fumi_pickle": "none"
+            }
+          },
+          "text": "มีอะไรให้ช่วยไหม",
+          "next": "pickle_offer"
+        },
+        {
+          "when": {
+            "flag": "fumi_cloth_asked",
+            "quest": {
+              "fumi_cloth": "none"
+            }
+          },
+          "text": "เรื่องย้อมด้าย",
+          "next": "cloth_offer"
+        },
+        {
+          "when": {
+            "not_flag": "fumi_before"
+          },
+          "text": "เคยอยู่ที่นี่มาก่อนเหรอ",
+          "next": "before"
+        },
+        {
+          "when": {
+            "flag": "fumi_before",
+            "affinity": {
+              "fumi": 2
+            },
+            "not_flag": "fumi_why"
+          },
+          "text": "ทำไมถึงกลับมา",
+          "next": "why"
+        },
+        {
+          "when": {
+            "flag": "fumi_why",
+            "affinity": {
+              "fumi": 5
+            },
+            "not_flag": "fumi_daughter"
+          },
+          "text": "แม่ของ Sota เป็นยังไงบ้าง",
+          "next": "daughter"
+        },
+        {
+          "when": {
+            "flag": "fumi_before"
+          },
+          "text": "รู้จัก Haruki มานานไหม",
+          "next": "about_haruki"
+        },
+        {
+          "when": {
+            "flag": "met_kaede",
+            "not_flag": "fumi_shopfolk"
+          },
+          "text": "Tetsu บอกว่าตามกลิ่นไหดองมา",
+          "next": "shopfolk"
+        },
+        {
+          "when": {
+            "flag": "met_ren",
+            "not_flag": "fumi_traveller"
+          },
+          "text": "Ren ตามเสียงกี่ของยายมานะ",
+          "next": "traveller"
+        },
+        {
+          "when": {
+            "can_gift": "fumi"
+          },
+          "text": "ทำของกินมาฝาก",
+          "next": "gift"
+        },
+        {
+          "when": {
+            "can_do": "plan:fumi"
+          },
+          "text": "ไปทำอะไรด้วยกันไหม",
+          "next": "together"
+        },
+        {
+          "when": {
+            "season": [
+              "summer"
+            ],
+            "not_flag": "fumi_summer"
+          },
+          "text": "เข้าหน้าร้อนแล้วนะ",
+          "next": "season_summer"
+        },
+        {
+          "when": {
+            "season": [
+              "autumn"
+            ],
+            "not_flag": "fumi_autumn"
+          },
+          "text": "ใบไม้แดงหมดแล้ว",
+          "next": "season_autumn"
+        },
+        {
+          "when": {
+            "season": [
+              "winter"
+            ],
+            "not_flag": "fumi_winter"
+          },
+          "text": "หิมะตกแล้ว",
+          "next": "season_winter"
+        },
+        {
+          "when": {
+            "favour_from": "fumi"
+          },
+          "text": "มีอะไรฝากถึงใครไหม",
+          "next": "favour_ask"
+        },
+        {
+          "text": "คุยอะไรก็ได้ (พิมพ์เอง)",
+          "next": "@live"
+        },
+        {
+          "text": "ไว้คุยกันใหม่",
+          "next": "bye"
+        }
+      ]
+    },
+    "pickle_offer": {
+      "lines": [
+        "บ้านที่ไม่มีไหดองก็เหมือนยังไม่มีคนอยู่จ้ะ",
+        "ยายมีไห มีเกลือ ขาดแต่เห็ดสนสามดอก กับหินเกลี้ยงสองก้อนไว้ทับ เข่ายายไม่ยอมให้ก้มเก็บแล้ว"
+      ],
+      "choices": [
+        {
+          "text": "เดี๋ยวหามาให้",
+          "next": "pickle_yes"
+        },
+        {
+          "text": "ไว้ก่อนนะ",
+          "next": "later"
+        }
+      ]
+    },
+    "pickle_yes": {
+      "do": {
+        "start_quest": "fumi_pickle"
+      },
+      "lines": [
+        "ขอบใจจ้ะ หินเอาก้อนที่ถือแล้วอุ่นมือนะ ก้อนแบบนั้นมันใจเย็น"
+      ]
+    },
+    "later": {
+      "lines": [
+        "ได้จ้ะ ของดองรอได้ ยายก็รอได้"
+      ]
+    },
+    "pickle_remind": {
+      "lines": [
+        "เห็ดสนสามดอก หินเกลี้ยงสองก้อน ไม่ต้องรีบนะจ้ะ"
+      ],
+      "next": "hub"
+    },
+    "pickle_done": {
+      "lines": [
+        "ได้มาครบเลยเหรอ ไหนขอยายดูหินหน่อย"
+      ],
+      "choices": [
+        {
+          "text": "นี่เลย ก้อนนี้อุ่นมือดี",
+          "next": "pickle_thanks"
+        },
+        {
+          "text": "ขอเก็บไว้ก่อน",
+          "next": "later"
+        }
+      ]
+    },
+    "pickle_thanks": {
+      "do": {
+        "complete_quest": "fumi_pickle"
+      },
+      "lines": [
+        "ก้อนนี้แหละ หน้าตาเหมือนก้อนเก่าของแม่ยายเลย",
+        "เอาข้าวสารไปจ้ะ ยายแบกมาจากในเมือง กลัวที่นี่ไม่มีกิน ที่ไหนได้ มีคนทำกับข้าวเก่งกว่ายายอยู่แล้ว"
+      ],
+      "next": "hub_more"
+    },
+    "before": {
+      "do": {
+        "set_flag": "fumi_before"
+      },
+      "lines": [
+        "เกิดที่นี่จ้ะ แต่งงานที่นี่ เลี้ยงลูกก็ที่นี่ จนเหลือบ้านที่จุดไฟอยู่ไม่กี่หลัง",
+        "ลูกสาวมารับไปอยู่ในเมือง ยายก็ไป ห้องเล็กแต่อุ่นดี แค่ตื่นมาแล้วไม่ได้ยินเสียงน้ำ"
+      ],
+      "next": "hub_more"
+    },
+    "why": {
+      "do": {
+        "set_flag": "fumi_why"
+      },
+      "lines": [
+        "Gen เขียนจดหมายไปจ้ะ สั้นมาก บอกว่า สะพานซ่อมแล้ว มีคนช่วย",
+        "ทั้งชีวิตเขาไม่เคยเขียนอะไรยาวกว่ารายการตะปู ยายอ่านแล้วก็รู้เลยว่ากลับได้",
+        "Sota ไม่เคยเห็นลำธารมาก่อน วันแรกเขายืนมองอยู่จนเย็น"
+      ],
+      "next": "hub_more"
+    },
+    "daughter": {
+      "do": {
+        "set_flag": "fumi_daughter"
+      },
+      "lines": [
+        "ทำงานโรงทอผ้าจ้ะ เครื่องจักรทอวันเดียวเท่ายายทอทั้งปี เขาส่งข่าวมาทุกเดือน",
+        "ตอนจะมา เขาถามว่ายายเหงาไหม ยายบอกว่าไม่ แล้วเราก็รู้กันทั้งคู่ว่าโกหก",
+        "สิ้นปีเขาว่าจะขึ้นมาดูลำธารกับลูก ยายเลยต้องทำบ้านให้เหมือนบ้านไว้ก่อน"
+      ],
+      "next": "hub_more"
+    },
+    "about_haruki": {
+      "lines": [
+        [
+          {
+            "when": {
+              "flag": "koi_named"
+            },
+            "text": "ปลาแก่ใต้สะพานมีชื่อแล้วเหรอ {koi} ชื่อดีจ้ะ ตอนเล็ก ๆ Haruki มาขอข้าวเย็นก้นหม้อยายไปโปรยให้มันทุกเช้า"
+          },
+          {
+            "text": "ตอนเล็ก ๆ เขาเดินผ่านหน้าบ้านยายทุกเช้า ไม่เคยทัก แต่ถ้าวันไหนยายไม่ออกมา เขาจะมายืนรอจนเห็นควันจากหลังคา"
+          }
+        ]
+      ],
+      "next": "hub_more"
+    },
+    "cloth_ask": {
+      "do": {
+        "set_flag": "fumi_cloth_asked"
+      },
+      "lines": [
+        "กี่ทอผ้าในห้องด้านในยังใช้ได้อยู่จ้ะ เมื่อคืนยายลองเหยียบดู มันบ่นนิดหน่อย แต่ก็ยอมทำงาน"
+      ],
+      "next": "cloth_offer"
+    },
+    "cloth_offer": {
+      "lines": [
+        "ยายอยากทอผ้าผืนแรกหลังกลับมา ให้เป็นสีของที่นี่ ต้องใช้ดอกไม้ป่าสี่ดอก กับลูกสนสามลูกต้มน้ำย้อม"
+      ],
+      "choices": [
+        {
+          "text": "เดี๋ยวไปเก็บให้",
+          "next": "cloth_yes"
+        },
+        {
+          "text": "ไว้ก่อนนะ",
+          "next": "later"
+        }
+      ]
+    },
+    "cloth_yes": {
+      "do": {
+        "start_quest": "fumi_cloth"
+      },
+      "lines": [
+        "ดอกที่โรยแล้วก็ใช้ได้นะจ้ะ สีมันลึกกว่าดอกสด คนก็เหมือนกัน"
+      ]
+    },
+    "cloth_remind": {
+      "lines": [
+        "ดอกไม้สี่ ลูกสนสาม ยายขึงด้ายรอไว้แล้วจ้ะ"
+      ],
+      "next": "hub"
+    },
+    "cloth_done": {
+      "lines": [
+        "เก็บมาครบแล้วเหรอจ้ะ หม้อน้ำกำลังเดือดพอดี"
+      ],
+      "choices": [
+        {
+          "text": "เอาไปย้อมได้เลย",
+          "next": "cloth_thanks"
+        },
+        {
+          "text": "ขอเก็บไว้ก่อน",
+          "next": "later"
+        }
+      ]
+    },
+    "cloth_thanks": {
+      "do": {
+        "complete_quest": "fumi_cloth",
+        "give_piece": "kimono"
+      },
+      "lines": [
+        "ดูสิ ตอนลงน้ำเป็นสีน้ำตาล พอโดนลมแล้วค่อยกลายเป็นสีดินตอนเช้า",
+        "ผืนแรกยายทอเผื่อไว้นานแล้วในใจ เลยเสร็จไว เอาไปแขวนในบ้านเธอนะจ้ะ",
+        "บ้านยายมีคนช่วยทำให้เหมือนบ้าน ยายก็อยากให้บ้านเธอมีของจากยายสักชิ้น"
+      ],
+      "next": "hub_more"
+    },
+    "greet": {
+      "lines": [
+        [
+          {
+            "when": {
+              "festival_open": "spring"
+            },
+            "text": "คืนนี้ลอยกลีบกันจ้ะ ปีก่อน ๆ ยายได้แต่นึกถึงจากในเมือง"
+          },
+          {
+            "when": {
+              "festival_open": "summer"
+            },
+            "text": "คืนนี้ลอยโคมจ้ะ ยายมีชื่อหนึ่งจะฝากไปด้วย"
+          },
+          {
+            "when": {
+              "festival_open": "autumn"
+            },
+            "text": "คืนนี้ชมจันทร์จ้ะ ยายเตรียมผ้าไว้ห่มหลานแล้ว เขาหลับก่อนทุกปี"
+          },
+          {
+            "when": {
+              "festival_open": "winter"
+            },
+            "text": "คืนสุดท้ายของปีแล้วจ้ะ มาผิงไฟกัน"
+          },
+          {
+            "when": {
+              "festival": "spring"
+            },
+            "text": "คืนนี้ยายไม่รีบกลับจ้ะ นั่งด้วยกันก่อน"
+          },
+          {
+            "when": {
+              "festival": "summer"
+            },
+            "text": "คืนนี้ยายไม่รีบกลับจ้ะ นั่งด้วยกันก่อน"
+          },
+          {
+            "when": {
+              "festival": "autumn"
+            },
+            "text": "คืนนี้ยายไม่รีบกลับจ้ะ นั่งด้วยกันก่อน"
+          },
+          {
+            "when": {
+              "festival": "winter"
+            },
+            "text": "คืนนี้ยายไม่รีบกลับจ้ะ นั่งด้วยกันก่อน"
+          },
+          {
+            "when": {
+              "weather": [
+                "LIGHT_RAIN"
+              ]
+            },
+            "text": "เข้ามาหลบฝนก่อนจ้ะ ผ้าเช็ดผมอยู่ตรงนั้น"
+          },
+          {
+            "when": {
+              "doing": {
+                "fumi": "herbs"
+              }
+            },
+            "text": "กลับด้านปลาอยู่จ้ะ Haruki ตากไว้ดี แต่ลืมกลับทุกที"
+          },
+          {
+            "when": {
+              "doing": {
+                "fumi": "front"
+              }
+            },
+            "text": "ยืนตรงนี้เห็นทั้งลำธาร ทั้งหลาน ทั้งหม้อบนเตา ที่ดีที่สุดในบ้านเลยจ้ะ"
+          },
+          {
+            "when": {
+              "doing": {
+                "fumi": "river"
+              }
+            },
+            "text": "มานั่งสิจ้ะ ม้านั่งนี้ยาวพอสำหรับสองคนกับเรื่องคุยอีกหนึ่งเรื่อง"
+          },
+          {
+            "when": {
+              "doing": {
+                "fumi": "hearth"
+              }
+            },
+            "text": "ไฟเตานี้ใครก่อจ้ะ ก่อเป็นนะเนี่ย"
+          },
+          {
+            "when": {
+              "doing": {
+                "fumi": "in_weave"
+              }
+            },
+            "text": "มาเงียบ ๆ เชียว กำลังทออยู่พอดี ดูได้จ้ะ แต่อย่าเพิ่งจามนะ"
+          },
+          {
+            "when": {
+              "doing": {
+                "fumi": "in_cook"
+              }
+            },
+            "text": "กินอะไรมาหรือยังจ้ะ"
+          },
+          {
+            "when": {
+              "block": [
+                "NIGHT_EARLY",
+                "NIGHT_LATE"
+              ]
+            },
+            "text": "ดึกแล้วนะจ้ะ ห่มผ้าหรือยัง"
+          },
+          {
+            "text": "วันนี้หน้าตาสดใสดีจ้ะ กินข้าวมาแล้วใช่ไหม"
+          }
+        ]
+      ],
+      "next": "hub"
+    },
+    "again": {
+      "lines": [
+        [
+          {
+            "when": {
+              "festival_open": "spring"
+            },
+            "text": "คืนนี้ลอยกลีบกันจ้ะ ปีก่อน ๆ ยายได้แต่นึกถึงจากในเมือง"
+          },
+          {
+            "when": {
+              "festival_open": "summer"
+            },
+            "text": "คืนนี้ลอยโคมจ้ะ ยายมีชื่อหนึ่งจะฝากไปด้วย"
+          },
+          {
+            "when": {
+              "festival_open": "autumn"
+            },
+            "text": "คืนนี้ชมจันทร์จ้ะ ยายเตรียมผ้าไว้ห่มหลานแล้ว เขาหลับก่อนทุกปี"
+          },
+          {
+            "when": {
+              "festival_open": "winter"
+            },
+            "text": "คืนสุดท้ายของปีแล้วจ้ะ มาผิงไฟกัน"
+          },
+          {
+            "when": {
+              "festival": "spring"
+            },
+            "text": "คืนนี้ยายไม่รีบกลับจ้ะ นั่งด้วยกันก่อน"
+          },
+          {
+            "when": {
+              "festival": "summer"
+            },
+            "text": "คืนนี้ยายไม่รีบกลับจ้ะ นั่งด้วยกันก่อน"
+          },
+          {
+            "when": {
+              "festival": "autumn"
+            },
+            "text": "คืนนี้ยายไม่รีบกลับจ้ะ นั่งด้วยกันก่อน"
+          },
+          {
+            "when": {
+              "festival": "winter"
+            },
+            "text": "คืนนี้ยายไม่รีบกลับจ้ะ นั่งด้วยกันก่อน"
+          },
+          {
+            "text": "กลับมาอีกแล้ว ดีจ้ะ บ้านเล็กต้องมีคนเดินผ่านบ่อย ๆ"
+          }
+        ]
+      ],
+      "next": "hub"
+    },
+    "gift": {
+      "do": {
+        "gift_dish": "fumi"
+      },
+      "lines": [
+        [
+          {
+            "when": {
+              "gift_is": "rice_porridge"
+            },
+            "text": "ข้าวต้ม... รู้ได้ยังไงจ้ะว่ายายชอบ แม่ยายต้มให้ทุกครั้งที่หิมะแรกตก"
+          },
+          {
+            "when": {
+              "gift_is": "mushroom_rice"
+            },
+            "text": "ข้าวอบเห็ดสน กลิ่นนี้แหละที่ในเมืองไม่มีขาย"
+          },
+          {
+            "text": "ทำมาให้ยายเหรอจ้ะ นาน ๆ จะได้กินของที่ไม่ต้องทำเองสักที"
+          }
+        ],
+        [
+          {
+            "when": {
+              "gift_quality": 4
+            },
+            "text": "ยายไม่มีอะไรจะสอนแล้วจ้ะ"
+          },
+          {
+            "when": {
+              "gift_quality": 3
+            },
+            "text": "อร่อยจ้ะ รสมือใจเย็นดี"
+          },
+          {
+            "text": "อุ่นดีจ้ะ ของอุ่นก็อร่อยไปครึ่งหนึ่งแล้ว"
+          }
+        ]
+      ],
+      "next": "hub_more"
+    },
+    "together": {
+      "lines": [
+        "ได้สิจ้ะ แต่เดินช้า ๆ หน่อยนะ"
+      ],
+      "choices": [
+        {
+          "when": {
+            "can_do": "fumi_cook"
+          },
+          "text": "ไปทำกับข้าวที่เตาดินกัน",
+          "next": "plan_fumi_cook"
+        },
+        {
+          "when": {
+            "can_do": "fumi_river"
+          },
+          "text": "ไปนั่งริมลำธารกัน",
+          "next": "plan_fumi_river"
+        },
+        {
+          "when": {
+            "can_do": "fumi_visit"
+          },
+          "text": "ไปบ้านฉันไหม",
+          "next": "plan_fumi_visit"
+        },
+        {
+          "text": "ไว้ก่อนดีกว่า",
+          "next": "bye"
+        }
+      ]
+    },
+    "plan_fumi_cook": {
+      "do": {
+        "plan": "fumi_cook"
+      },
+      "lines": [
+        "ยายจะยืนดูอยู่ข้าง ๆ นะจ้ะ ไม่พูดสักคำ ...เว้นแต่ไฟจะแรงไป"
+      ]
+    },
+    "plan_fumi_river": {
+      "do": {
+        "plan": "fumi_river"
+      },
+      "lines": [
+        "ไปจ้ะ ไปนั่งเฉย ๆ กัน ในเมืองไม่มีใครนั่งเฉย ๆ เป็นแล้ว"
+      ]
+    },
+    "plan_fumi_visit": {
+      "do": {
+        "plan": "fumi_visit"
+      },
+      "lines": [
+        "บ้านหลังนั้นยายเคยไปกินบะหมี่เมื่อสี่สิบปีก่อน อยากเห็นว่าเปลี่ยนไปแค่ไหน เดินนำไปเลยจ้ะ"
+      ]
+    },
+    "at_home": {
+      "do": {
+        "set_flag": "seen_room_fumi"
+      },
+      "lines": [
+        [
+          {
+            "when": {
+              "comfort": 24
+            },
+            "text": "อุ่นจริง ๆ จ้ะ เจ้าของเก่าเห็นคงยิ้ม"
+          },
+          {
+            "when": {
+              "comfort": 14
+            },
+            "text": "มีของมีมุมของมันแล้วนี่จ้ะ แบบนี้เรียกว่าบ้าน"
+          },
+          {
+            "text": "ยังโล่งอยู่ก็ไม่เป็นไรจ้ะ บ้านค่อย ๆ เต็มไปเองทีละเรื่อง"
+          }
+        ],
+        "เสาต้นนั้นมีรอยขีดวัดส่วนสูงเด็กอยู่นะ ลองหาดูสิ"
+      ],
+      "next": "hub"
+    },
+    "at_home_again": {
+      "lines": [
+        "ยายนั่งเพลินเลยจ้ะ เดี๋ยวก็ลุก เดี๋ยวจริง ๆ"
+      ],
+      "next": "hub"
+    },
+    "bye": {
+      "lines": [
+        [
+          {
+            "when": {
+              "block": [
+                "NIGHT_EARLY",
+                "NIGHT_LATE"
+              ]
+            },
+            "text": "นอนอุ่น ๆ นะจ้ะ"
+          },
+          {
+            "text": "เดินดี ๆ นะจ้ะ"
+          }
+        ]
+      ]
+    },
+    "season_summer": {
+      "do": {
+        "set_flag": "fumi_summer"
+      },
+      "lines": [
+        "หน้าร้อนที่นี่เย็นกว่าในเมืองเยอะจ้ะ ยายแช่แตงไว้ในลำธาร แล้ว Sota ก็ลงไปแช่เป็นเพื่อนแตง"
+      ],
+      "next": "hub_more"
+    },
+    "season_autumn": {
+      "do": {
+        "set_flag": "fumi_autumn"
+      },
+      "lines": [
+        "เปลือกไม้กับใบแดงต้มรวมกันได้สีที่ไม่มีชื่อจ้ะ ยายเรียกมันว่าสีสี่โมงเย็น"
+      ],
+      "next": "hub_more"
+    },
+    "season_winter": {
+      "do": {
+        "set_flag": "fumi_winter"
+      },
+      "lines": [
+        "หิมะแรกของ Sota จ้ะ เขาเก็บใส่ชามไว้จะให้แม่ดู ตื่นมาเหลือแต่น้ำ เขาก็ยังเก็บน้ำไว้"
+      ],
+      "next": "hub_more"
+    },
+    "shopfolk": {
+      "do": {
+        "set_flag": "fumi_shopfolk"
+      },
+      "lines": [
+        "เขาว่าอย่างนั้นเหรอจ้ะ คนขายของปากหวาน ...เดี๋ยวยายตักให้เขาอีกถ้วย",
+        "ครู Kaede มานั่งจดเรื่องเก่าของยายทุกบ่าย ยายเพิ่งรู้ว่าตัวเองมีเรื่องเยอะขนาดนี้"
+      ],
+      "next": "hub_more"
+    },
+    "traveller": {
+      "do": {
+        "set_flag": "fumi_traveller"
+      },
+      "lines": [
+        "ทอมาห้าสิบปี เพิ่งมีคนบอกว่ามันเป็นเพลง ยายเขินจนทอผิดไปสองแถว",
+        "คนที่บอกว่าจะไปทุกวันน่ะ แค่รอให้ใครสักคนบอกว่าอยู่ต่อก็ได้จ้ะ"
+      ],
+      "next": "hub_more"
+    },
+    "favour_ask": {
+      "lines": [
+        "{favour_ask}"
+      ],
+      "choices": [
+        {
+          "text": "ได้ เดี๋ยวเอาไปให้",
+          "next": "favour_yes"
+        },
+        {
+          "text": "ไว้ก่อนนะ",
+          "next": "favour_no"
+        }
+      ]
+    },
+    "favour_yes": {
+      "do": {
+        "carry": "fumi"
+      },
+      "lines": [
+        "ขอบใจจ้ะ เดินดี ๆ นะ"
+      ],
+      "next": "hub_more"
+    },
+    "favour_no": {
+      "lines": [
+        "ไม่เป็นไรจ้ะ ไม่ใช่ของร้อน"
+      ],
+      "next": "hub_more"
+    },
+    "favour_give": {
+      "do": {
+        "hand_over": "fumi"
+      },
+      "lines": [
+        "{favour_give}"
+      ],
+      "next": "hub_more"
+    }
+  }
+}

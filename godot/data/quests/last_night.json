@@ -1,0 +1,30 @@
+{
+  "id": "last_night",
+  "title": "คืนลอยกลีบซากุระ",
+  "needs": [
+    {
+      "item": "petals",
+      "qty": 3,
+      "label": "กลีบซากุระ",
+      "where": "เก็บจากต้นซากุระ"
+    },
+    {
+      "item": "flower",
+      "qty": 2,
+      "label": "ดอกไม้",
+      "where": "เก็บจากกอดอกไม้"
+    },
+    {
+      "dish": true,
+      "qty": 2,
+      "label": "อาหารที่ทำเอง",
+      "where": "ทำที่เตาดิน"
+    }
+  ],
+  "return_text": "ไปหา Haruki ริมลำธารหลังหกโมงครึ่ง",
+  "reward": [],
+  "affinity": {
+    "haruki": 4
+  },
+  "giver": "haruki"
+}

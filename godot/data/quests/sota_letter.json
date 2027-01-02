@@ -1,0 +1,25 @@
+{
+  "id": "sota_letter",
+  "title": "ห่อของถึงแม่",
+  "giver": "sota",
+  "needs": [
+    {
+      "dish": true,
+      "qty": 1,
+      "label": "อาหารที่ทำเอง",
+      "where": "ทำที่เตาดิน"
+    },
+    {
+      "item": "flower",
+      "qty": 2,
+      "label": "ดอกไม้ป่า",
+      "where": "เก็บจากกอดอกไม้"
+    }
+  ],
+  "return_text": "เอาไปให้ Sota ห่อ",
+  "reward": [],
+  "affinity": {
+    "sota": 3,
+    "fumi": 1
+  }
+}

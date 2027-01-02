@@ -1,0 +1,91 @@
+[
+  {
+    "id": "kaede_cook",
+    "when": {
+      "flag": "met_kaede",
+      "affinity": {
+        "kaede": 1
+      },
+      "weather": [
+        "CLEAR",
+        "OVERCAST",
+        "MIST"
+      ],
+      "minute_between": [
+        400,
+        1130
+      ]
+    },
+    "text": "ไปทำกับข้าวที่เตาดินด้วยกันตอนนี้",
+    "button": "ไปทำกับข้าวที่เตาดินกัน",
+    "node": "plan_kaede_cook",
+    "plan": {
+      "place": "hearth",
+      "where": "เตาดิน",
+      "minutes": 150,
+      "goal": "cook",
+      "need": 1,
+      "title": "ทำกับข้าวกับ Kaede",
+      "goal_text": "ทำอาหารด้วยกัน",
+      "done": "Kaede: ตำราสามสิบเล่มสู้ยืนดูครั้งเดียวไม่ได้เลยค่ะ"
+    }
+  },
+  {
+    "id": "kaede_flowers",
+    "when": {
+      "flag": "met_kaede",
+      "affinity": {
+        "kaede": 1
+      },
+      "weather": [
+        "CLEAR",
+        "OVERCAST",
+        "MIST"
+      ],
+      "minute_between": [
+        400,
+        1000
+      ]
+    },
+    "text": "ไปดูดอกไม้ทางเหนือด้วยกันตอนนี้",
+    "button": "ไปดูดอกไม้ทางเหนือกัน",
+    "node": "plan_kaede_flowers",
+    "plan": {
+      "place": "flowers",
+      "where": "ดงดอกไม้ทางทิศเหนือ",
+      "minutes": 120,
+      "goal": "near",
+      "need": 25,
+      "title": "ดูดอกไม้กับ Kaede",
+      "goal_text": "อยู่ด้วยกัน (นาที)",
+      "done": "Kaede: ฉันตั้งชื่อดอกนั้นว่า บ่ายวันนี้ ค่ะ"
+    }
+  },
+  {
+    "id": "kaede_visit",
+    "when": {
+      "flag": "met_kaede",
+      "affinity": {
+        "kaede": 2
+      },
+      "comfort": 8,
+      "minute_between": [
+        400,
+        1200
+      ]
+    },
+    "text": "ชวนไปนั่งเล่นที่บ้านของคนที่คุยด้วยตอนนี้",
+    "button": "ไปบ้านฉันไหม",
+    "node": "plan_kaede_visit",
+    "plan": {
+      "place": "visit",
+      "where": "บ้านของฉันทางตะวันออก",
+      "minutes": 110,
+      "goal": "near",
+      "need": 20,
+      "title": "รับ Kaede ที่บ้าน",
+      "goal_text": "อยู่ด้วยกันในบ้าน (นาที)",
+      "done": "Kaede: ขอบคุณที่ให้อ่านบ้านของคุณนะคะ"
+    }
+  }
+]

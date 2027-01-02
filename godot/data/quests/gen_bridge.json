@@ -1,0 +1,24 @@
+{
+  "id": "gen_bridge",
+  "title": "ซ่อมหัวสะพาน",
+  "giver": "gen",
+  "needs": [
+    {
+      "item": "stone",
+      "qty": 4,
+      "label": "หินเกลี้ยง",
+      "where": "เก็บจากกองหิน"
+    },
+    {
+      "item": "firewood",
+      "qty": 3,
+      "label": "ฟืน",
+      "where": "ชั้นฟืน"
+    }
+  ],
+  "return_text": "เอาไปให้ลุง Gen",
+  "reward": [],
+  "affinity": {
+    "gen": 3
+  }
+}

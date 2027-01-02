@@ -1,0 +1,12 @@
+{
+  "id": "chestnut",
+  "display_name": "Chestnut",
+  "label": "เกาลัด",
+  "category": "ingredient",
+  "stack_size": 99,
+  "base_value": 6,
+  "tags": [
+    "ingredient"
+  ],
+  "text": "ร่วงอยู่ใต้ต้นไม้ มีเฉพาะหน้าใบไม้ร่วง"
+}

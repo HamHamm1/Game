@@ -1,0 +1,45 @@
+{
+  "id": "old_koi",
+  "order": 4,
+  "label": "ปลาคาร์ปแก่ลายขาวแดง",
+  "size": [
+    78,
+    84
+  ],
+  "pulls": 4,
+  "speed": 0.7,
+  "release": true,
+  "after": 6,
+  "bites": [
+    {
+      "when": {
+        "not_flag": "caught_old_koi",
+        "affinity": {
+          "haruki": 2
+        },
+        "minute_between": [
+          300,
+          480
+        ]
+      },
+      "weight": 4
+    },
+    {
+      "when": {
+        "not_flag": "caught_old_koi",
+        "affinity": {
+          "haruki": 2
+        },
+        "weather": [
+          "MIST"
+        ]
+      },
+      "weight": 4
+    }
+  ],
+  "text": "มันมองหน้าเราอยู่ครู่หนึ่ง เหมือนจำคนได้ แล้วก็ว่ายกลับลงไปช้า ๆ",
+  "hint": "เงาใหญ่ใต้สะพาน เห็นตอนเช้ามืดหรือวันหมอกลง ต้องมือชำนาญก่อน",
+  "haruki": [
+    "...เดี๋ยวนะ ตัวนั้นมัน"
+  ]
+}

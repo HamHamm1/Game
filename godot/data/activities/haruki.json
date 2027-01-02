@@ -1,0 +1,202 @@
+[
+  {
+    "id": "fish",
+    "when": {
+      "flag": "has_rod",
+      "affinity": {
+        "haruki": 2
+      },
+      "quest": {
+        "haruki_supper": "done"
+      },
+      "weather": [
+        "CLEAR",
+        "OVERCAST",
+        "MIST"
+      ],
+      "minute_between": [
+        360,
+        1120
+      ]
+    },
+    "text": "ไปตกปลาริมลำธารด้วยกันตอนนี้",
+    "button": "ไปตกปลากัน",
+    "node": "plan_fish",
+    "plan": {
+      "place": "river",
+      "where": "ริมลำธาร",
+      "minutes": 150,
+      "goal": "fish",
+      "need": 1,
+      "title": "ตกปลากับ Haruki",
+      "goal_text": "จับปลาด้วยกัน",
+      "done": "Haruki: ตัวนี้นับเป็นของเราสองคนนะ ฉันช่วยนั่งเงียบ ๆ"
+    }
+  },
+  {
+    "id": "cook",
+    "when": {
+      "flag": "met_haruki",
+      "affinity": {
+        "haruki": 2
+      },
+      "quest": {
+        "haruki_supper": "done"
+      },
+      "weather": [
+        "CLEAR",
+        "OVERCAST",
+        "MIST"
+      ],
+      "minute_between": [
+        360,
+        1200
+      ]
+    },
+    "text": "ไปทำกับข้าวที่เตาดินด้วยกันตอนนี้",
+    "button": "ไปทำกับข้าวกัน",
+    "node": "plan_cook",
+    "plan": {
+      "place": "hearth",
+      "where": "เตาดิน",
+      "minutes": 120,
+      "goal": "cook",
+      "need": 1,
+      "title": "ทำกับข้าวกับ Haruki",
+      "goal_text": "ทำอาหารด้วยกัน",
+      "done": "Haruki: หอมไปถึงสะพานแน่ ทำกับข้าวสองคนไวกว่าเยอะ"
+    }
+  },
+  {
+    "id": "bridge",
+    "when": {
+      "flag": "met_haruki",
+      "affinity": {
+        "haruki": 2
+      },
+      "quest": {
+        "haruki_supper": "done"
+      },
+      "weather": [
+        "CLEAR",
+        "OVERCAST",
+        "MIST"
+      ],
+      "minute_between": [
+        360,
+        1280
+      ]
+    },
+    "text": "ไปยืนดูน้ำดูฟ้าแถวสะพานด้วยกันตอนนี้",
+    "button": "ไปดูวิวที่สะพานกัน",
+    "node": "plan_bridge",
+    "plan": {
+      "place": "bridge",
+      "where": "ใกล้สะพาน",
+      "minutes": 90,
+      "goal": "near",
+      "need": 25,
+      "title": "ดูวิวที่สะพานกับ Haruki",
+      "goal_text": "อยู่ด้วยกัน (นาที)",
+      "done": "Haruki: ไม่ได้พูดอะไรกันเลย แต่ก็ดีนะ"
+    }
+  },
+  {
+    "id": "stroll",
+    "when": {
+      "flag": "met_haruki",
+      "affinity": {
+        "haruki": 2
+      },
+      "quest": {
+        "haruki_supper": "done"
+      },
+      "weather": [
+        "CLEAR",
+        "OVERCAST",
+        "MIST"
+      ],
+      "minute_between": [
+        360,
+        1120
+      ]
+    },
+    "text": "ไปเดินเล่นทางทิศเหนือด้วยกันตอนนี้",
+    "button": "ไปเดินเล่นกัน",
+    "node": "plan_stroll",
+    "plan": {
+      "place": "lane",
+      "where": "ทางเดินทิศเหนือ",
+      "minutes": 120,
+      "goal": "near",
+      "need": 30,
+      "title": "เดินเล่นกับ Haruki",
+      "goal_text": "เดินด้วยกัน (นาที)",
+      "done": "Haruki: เดินทางเดิมทุกวัน วันนี้รู้สึกสั้นกว่าทุกที"
+    }
+  },
+  {
+    "id": "errand",
+    "when": {
+      "quest": {
+        "haruki_supper": "done",
+        "daily": "none"
+      }
+    },
+    "text": "ขอให้เขาช่วยงานเล็ก ๆ ประจำวันนี้ (รายละเอียดงานจะบอกหลังเขากดตกลง)",
+    "button": "มีอะไรให้ช่วยเหรอ",
+    "node": "daily_offer"
+  },
+  {
+    "id": "rod",
+    "when": {
+      "quest": {
+        "haruki_supper": "done"
+      },
+      "not_flag": "has_rod"
+    },
+    "text": "พูดเรื่องปลาในลำธารกับเบ็ดเก่าที่จะให้เขา",
+    "button": "เล่าเรื่องเบ็ดหน่อย",
+    "node": "rod"
+  },
+  {
+    "id": "dish",
+    "when": {
+      "flag": "met_haruki",
+      "can_gift": "haruki"
+    },
+    "text": "ชิมอาหารที่เขาทำมาและถืออยู่",
+    "button": "ชิมที่ฉันทำหน่อย",
+    "node": "gift"
+  },
+  {
+    "id": "haruki_visit",
+    "when": {
+      "flag": "met_haruki",
+      "affinity": {
+        "haruki": 3
+      },
+      "comfort": 8,
+      "quest": {
+        "haruki_supper": "done"
+      },
+      "minute_between": [
+        360,
+        1240
+      ]
+    },
+    "text": "ชวนเธอไปนั่งเล่นที่บ้านของเขาตอนนี้",
+    "button": "ไปบ้านฉันไหม",
+    "node": "plan_haruki_visit",
+    "plan": {
+      "place": "visit",
+      "where": "บ้านของฉันทางตะวันออก",
+      "minutes": 110,
+      "goal": "near",
+      "need": 20,
+      "title": "รับ Haruki ที่บ้าน",
+      "goal_text": "อยู่ด้วยกันในบ้าน (นาที)",
+      "done": "Haruki: ขอบใจที่ชวนนะ คราวหน้าฉันหิ้วของกินมาด้วย"
+    }
+  }
+]

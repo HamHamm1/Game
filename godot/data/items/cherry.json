@@ -1,0 +1,12 @@
+{
+  "id": "cherry",
+  "display_name": "Cherry",
+  "label": "เชอร์รี",
+  "category": "ingredient",
+  "stack_size": 99,
+  "base_value": 4,
+  "tags": [
+    "ingredient"
+  ],
+  "text": "ลูกเล็ก เปรี้ยวนำหวาน มีเฉพาะหน้าร้อน"
+}

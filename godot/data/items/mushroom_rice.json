@@ -1,0 +1,12 @@
+{
+  "id": "mushroom_rice",
+  "display_name": "Mushroom rice",
+  "label": "ข้าวอบเห็ดสน",
+  "category": "dish",
+  "stack_size": 10,
+  "base_value": 38,
+  "tags": [
+    "dish"
+  ],
+  "text": "หอมทั้งหม้อตั้งแต่ยังไม่เปิดฝา"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "mio_taste",
+  "title": "ขอชิมหน่อย",
+  "giver": "mio",
+  "needs": [
+    {
+      "dish": true,
+      "qty": 1,
+      "label": "อาหารที่ทำเอง",
+      "where": "ทำที่เตาดิน"
+    }
+  ],
+  "return_text": "เอาไปให้ Mio ชิม",
+  "reward": [],
+  "affinity": {
+    "mio": 3
+  }
+}

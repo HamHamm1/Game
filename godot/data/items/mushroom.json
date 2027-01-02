@@ -1,0 +1,12 @@
+{
+  "id": "mushroom",
+  "display_name": "Pine mushroom",
+  "label": "เห็ดสน",
+  "category": "ingredient",
+  "stack_size": 99,
+  "base_value": 15,
+  "tags": [
+    "ingredient"
+  ],
+  "text": "ขึ้นใต้ต้นสนบางต้น หอมมาก"
+}

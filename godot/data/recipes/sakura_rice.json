@@ -1,0 +1,31 @@
+{
+  "id": "sakura_rice",
+  "order": 21,
+  "secret": true,
+  "locked_text": "ยังไม่มีใครเคยทำ ลองผสมเองที่เตาดู",
+  "ingredients": [
+    {
+      "item": "rice",
+      "qty": 1
+    },
+    {
+      "item": "petals",
+      "qty": 1
+    },
+    {
+      "item": "firewood",
+      "qty": 1
+    }
+  ],
+  "steps": [
+    "คลุกกลีบกับเกลือ",
+    "ผสมลงในข้าว",
+    "ปั้นเบา ๆ"
+  ],
+  "speed": 0.65,
+  "effect": {
+    "kind": "leap",
+    "text": "กระโดดสูงขึ้น",
+    "minutes": 300
+  }
+}

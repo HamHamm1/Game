@@ -1,0 +1,35 @@
+{
+  "id": "miso_soup",
+  "order": 16,
+  "ingredients": [
+    {
+      "item": "miso",
+      "qty": 1
+    },
+    {
+      "item": "tofu",
+      "qty": 1
+    },
+    {
+      "item": "firewood",
+      "qty": 1
+    }
+  ],
+  "steps": [
+    "ตั้งน้ำให้ร้อนแต่ไม่เดือด",
+    "ละลายมิโซะช้า ๆ",
+    "ใส่เต้าหู้แล้วยกลง"
+  ],
+  "speed": 0.75,
+  "when": {
+    "quest": {
+      "tetsu_shop": "done"
+    }
+  },
+  "locked_text": "ช่วย Tetsu เปิดร้านก่อน",
+  "effect": {
+    "kind": "haggler",
+    "text": "ซื้อของที่ร้านถูกลง",
+    "minutes": 300
+  }
+}

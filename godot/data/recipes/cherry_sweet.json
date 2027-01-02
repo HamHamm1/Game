@@ -1,0 +1,27 @@
+{
+  "id": "cherry_sweet",
+  "order": 24,
+  "secret": true,
+  "locked_text": "ต้องใช้ของที่มีเฉพาะหน้าร้อน",
+  "ingredients": [
+    {
+      "item": "cherry",
+      "qty": 3
+    },
+    {
+      "item": "firewood",
+      "qty": 1
+    }
+  ],
+  "steps": [
+    "ล้างแล้วเด็ดก้าน",
+    "เคี่ยวจนน้ำข้น",
+    "ยกลงก่อนไหม้"
+  ],
+  "speed": 0.7,
+  "effect": {
+    "kind": "patient",
+    "text": "มีเวลาตวัดเบ็ดนานขึ้น",
+    "minutes": 300
+  }
+}

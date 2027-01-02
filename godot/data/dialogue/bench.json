@@ -1,0 +1,107 @@
+{
+  "id": "bench",
+  "speaker": "ม้านั่ง",
+  "entries": [
+    {
+      "node": "ask"
+    }
+  ],
+  "nodes": {
+    "ask": {
+      "lines": [
+        "นั่งพักตรงนี้ถึงเมื่อไหร่ดี"
+      ],
+      "choices": [
+        {
+          "when": {
+            "not_block": [
+              "NIGHT_EARLY"
+            ]
+          },
+          "text": "ถึงเช้าวันใหม่",
+          "next": "morning"
+        },
+        {
+          "when": {
+            "block": [
+              "NIGHT_EARLY"
+            ]
+          },
+          "text": "ถึงเช้า",
+          "next": "morning"
+        },
+        {
+          "when": {
+            "block": [
+              "NIGHT_EARLY",
+              "MORNING"
+            ]
+          },
+          "text": "ถึงบ่าย",
+          "next": "afternoon"
+        },
+        {
+          "when": {
+            "block": [
+              "MORNING",
+              "AFTERNOON"
+            ]
+          },
+          "text": "ถึงเย็น",
+          "next": "evening"
+        },
+        {
+          "when": {
+            "block": [
+              "AFTERNOON",
+              "EVENING"
+            ]
+          },
+          "text": "ถึงกลางคืน",
+          "next": "night"
+        },
+        {
+          "text": "ลุกดีกว่า",
+          "next": "up"
+        }
+      ]
+    },
+    "morning": {
+      "do": {
+        "rest_until": "MORNING"
+      },
+      "lines": [
+        "แสงเช้าส่องลอดกิ่งไม้ลงมา ได้เวลาเริ่มวันแล้ว"
+      ]
+    },
+    "afternoon": {
+      "do": {
+        "rest_until": "AFTERNOON"
+      },
+      "lines": [
+        "แดดบ่ายอุ่นกำลังดี นั่งฟังเสียงน้ำจนเพลิน"
+      ]
+    },
+    "evening": {
+      "do": {
+        "rest_until": "EVENING"
+      },
+      "lines": [
+        "แสงเริ่มเปลี่ยนเป็นสีทอง เย็นแล้ว"
+      ]
+    },
+    "night": {
+      "do": {
+        "rest_until": "NIGHT_LATE"
+      },
+      "lines": [
+        "ฟ้ามืดสนิท โคมในหมู่บ้านสว่างขึ้นทีละดวง"
+      ]
+    },
+    "up": {
+      "lines": [
+        "ลุกขึ้นยืดเส้นยืดสาย แล้วเดินต่อ"
+      ]
+    }
+  }
+}

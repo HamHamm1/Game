@@ -1,0 +1,14 @@
+{
+  "id": "masu",
+  "display_name": "Masu Trout",
+  "label": "ปลามาสึ",
+  "category": "ingredient",
+  "stack_size": 20,
+  "base_value": 24,
+  "tags": [
+    "ingredient",
+    "fish",
+    "perishable"
+  ],
+  "text": "ปลาตัวโต แรงเยอะ เนื้อสีส้ม"
+}

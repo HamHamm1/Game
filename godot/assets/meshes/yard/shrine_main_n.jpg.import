@@ -1,0 +1,39 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://bkvvii1na63t5"
+path.s3tc="res://.godot/imported/shrine_main_n.jpg-167f92547e777bdd46d85d2306ac8953.s3tc.ctex"
+path.etc2="res://.godot/imported/shrine_main_n.jpg-167f92547e777bdd46d85d2306ac8953.etc2.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "5a5a5486cb8c8bf04d4c4848fb7b5276"
+}
+
+[deps]
+
+source_file="res://assets/meshes/yard/shrine_main_n.jpg"
+dest_files=["res://.godot/imported/shrine_main_n.jpg-167f92547e777bdd46d85d2306ac8953.s3tc.ctex", "res://.godot/imported/shrine_main_n.jpg-167f92547e777bdd46d85d2306ac8953.etc2.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=1
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=0

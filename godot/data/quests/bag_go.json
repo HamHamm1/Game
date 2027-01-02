@@ -1,0 +1,24 @@
+{
+  "id": "bag_go",
+  "title": "เสบียงเดินทาง",
+  "needs": [
+    {
+      "item": "onigiri",
+      "qty": 2,
+      "label": "ข้าวปั้น",
+      "where": "ทำที่เตาดิน"
+    },
+    {
+      "item": "stone",
+      "qty": 1,
+      "label": "หินเกลี้ยง",
+      "where": "เก็บจากกองหิน"
+    }
+  ],
+  "return_text": "เอาไปให้ Haruki ก่อนออกเดินทาง",
+  "reward": [],
+  "affinity": {
+    "haruki": 3
+  },
+  "giver": "haruki"
+}

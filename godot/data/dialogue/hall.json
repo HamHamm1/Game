@@ -1,0 +1,1290 @@
+{
+  "id": "hall",
+  "speaker": "ทุกคน",
+  "entries": [
+    {
+      "when": {
+        "hall_talk": "first"
+      },
+      "node": "first"
+    },
+    {
+      "when": {
+        "hall_talk": "frog"
+      },
+      "node": "frog"
+    },
+    {
+      "when": {
+        "hall_talk": "dishes"
+      },
+      "node": "dishes"
+    },
+    {
+      "when": {
+        "hall_talk": "roads"
+      },
+      "node": "roads"
+    },
+    {
+      "when": {
+        "hall_talk": "drum"
+      },
+      "node": "drum"
+    },
+    {
+      "when": {
+        "hall_talk": "snow"
+      },
+      "node": "snow"
+    },
+    {
+      "when": {
+        "hall_talk": "heat"
+      },
+      "node": "heat"
+    },
+    {
+      "when": {
+        "hall_talk": "names"
+      },
+      "node": "names"
+    },
+    {
+      "when": {
+        "hall_talk": "first_night"
+      },
+      "node": "first_night"
+    },
+    {
+      "node": "quiet"
+    }
+  ],
+  "nodes": {
+    "first": {
+      "lines": [
+        {
+          "who": "sota",
+          "text": "สิบสองที่! นับแล้ว มีคนเก้าคน เหลือสาม",
+          "when": {
+            "doing": {
+              "sota": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "fumi",
+          "text": "สามที่นั้นก็มีเจ้าของจ้ะ แค่ไม่ได้มาวันนี้",
+          "when": {
+            "doing": {
+              "fumi": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "gen",
+          "text": "เมื่อก่อนตรงนี้ที่ของพ่อลุง ห้ามใครนั่ง ...วันนี้ลุงนั่งเอง",
+          "when": {
+            "doing": {
+              "gen": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "mio",
+          "text": "แล้วที่ของฉันล่ะ เมื่อก่อนฉันนั่งไหน",
+          "when": {
+            "doing": {
+              "mio": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "haruki",
+          "text": "ใต้โต๊ะ",
+          "when": {
+            "doing": {
+              "haruki": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "mio",
+          "text": "จริงเหรอ!",
+          "when": {
+            "doing": {
+              "mio": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "haruki",
+          "text": "เธอบอกว่าตรงนั้นได้ยินทุกคน",
+          "when": {
+            "doing": {
+              "haruki": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "kaede",
+          "text": "ขอจดไว้นะคะ ใต้โต๊ะ ได้ยินทุกคน",
+          "when": {
+            "doing": {
+              "kaede": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "tetsu",
+          "text": "กับข้าวจะเย็นแล้วทุกคน พี่พูดในฐานะคนหิว",
+          "when": {
+            "doing": {
+              "tetsu": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "ren",
+          "text": "เธอเป็นคนเรียกทุกคนมา เธอเริ่มสิ"
+        }
+      ],
+      "choices": [
+        {
+          "text": "กินข้าวกันเถอะ",
+          "next": "first_0"
+        },
+        {
+          "text": "ขอบใจที่มากันครบ",
+          "next": "first_1"
+        }
+      ]
+    },
+    "first_0": {
+      "lines": [
+        {
+          "who": "gen",
+          "text": "สั้นดี ลุงชอบ"
+        },
+        {
+          "who": "mio",
+          "text": "กินละนะ!"
+        }
+      ],
+      "next": "end"
+    },
+    "first_1": {
+      "lines": [
+        {
+          "who": "haruki",
+          "text": "...ก็เรียกแล้วนี่"
+        },
+        {
+          "who": "tetsu",
+          "text": "เรียกทีเดียวมาหมด ร้านพี่ยังทำไม่ได้เลย"
+        }
+      ],
+      "next": "end"
+    },
+    "frog": {
+      "lines": [
+        {
+          "who": "mio",
+          "text": "เมื่อคืนมีเสียงอะไรก็ไม่รู้ ใต้พื้นศาลา แกรก แกรก",
+          "when": {
+            "doing": {
+              "mio": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "sota",
+          "text": "ผี!",
+          "when": {
+            "doing": {
+              "sota": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "gen",
+          "text": "หนู",
+          "when": {
+            "doing": {
+              "gen": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "kaede",
+          "text": "ในตำนานมีเรื่องคนเฝ้าศาลาที่ไม่ยอมกลับบ้านด้วยค่ะ",
+          "when": {
+            "doing": {
+              "kaede": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "sota",
+          "text": "เห็นไหม ผี!",
+          "when": {
+            "doing": {
+              "sota": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "fumi",
+          "text": "Sota กบของหลานหายไปกี่ตัวแล้วจ้ะ",
+          "when": {
+            "doing": {
+              "fumi": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "sota",
+          "text": "...ตัวเดียว ตัวใหญ่",
+          "when": {
+            "doing": {
+              "sota": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "ren",
+          "text": "มันร้องคีย์ต่ำ เราเล่นคู่กับมันอยู่สองคืนแล้ว",
+          "when": {
+            "doing": {
+              "ren": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "tetsu",
+          "text": "พี่เอาผักไปวางไว้ให้ตรงบันไดทุกคืน นึกว่าเลี้ยงเจ้าที่",
+          "when": {
+            "doing": {
+              "tetsu": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "sota",
+          "text": "พี่ว่ามันอยากกลับไปลำธารไหม"
+        }
+      ],
+      "choices": [
+        {
+          "text": "ปล่อยให้อยู่ที่นี่ก็ได้",
+          "next": "frog_0"
+        },
+        {
+          "text": "พากลับลำธารเถอะ",
+          "next": "frog_1"
+        }
+      ]
+    },
+    "frog_0": {
+      "lines": [
+        {
+          "who": "sota",
+          "text": "งั้นมันเป็นคนที่สิบ!"
+        },
+        {
+          "who": "gen",
+          "text": "เก็บค่าเช่าด้วย"
+        }
+      ],
+      "next": "end"
+    },
+    "frog_1": {
+      "lines": [
+        {
+          "who": "sota",
+          "text": "ครับ ...แต่ให้มันฟังเพลงคืนนี้ก่อนนะ"
+        },
+        {
+          "who": "ren",
+          "text": "ได้ เราจะเล่นช้าหน่อย"
+        }
+      ],
+      "next": "end"
+    },
+    "dishes": {
+      "lines": [
+        {
+          "who": "tetsu",
+          "text": "มาถึงคำถามสำคัญของคืนนี้ ใครล้างจาน",
+          "when": {
+            "doing": {
+              "tetsu": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "mio",
+          "text": "คนที่กินเยอะสุด!",
+          "when": {
+            "doing": {
+              "mio": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "haruki",
+          "text": "เธอนั่นแหละ",
+          "when": {
+            "doing": {
+              "haruki": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "gen",
+          "text": "ลุงทำโต๊ะ ลุงไม่ล้าง",
+          "when": {
+            "doing": {
+              "gen": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "sota",
+          "text": "ผมตัวเล็ก",
+          "when": {
+            "doing": {
+              "sota": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "kaede",
+          "text": "ฉันยินดีล้างค่ะ",
+          "when": {
+            "doing": {
+              "kaede": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "fumi",
+          "text": "ครูล้างเมื่อคราวก่อนแล้วจ้ะ ชามหายไปสองใบ",
+          "when": {
+            "doing": {
+              "fumi": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "kaede",
+          "text": "มันลื่นค่ะ...",
+          "when": {
+            "doing": {
+              "kaede": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "ren",
+          "text": "เป่ายิงฉุบไหม เราแพ้ทุกที จะได้จบเร็ว",
+          "when": {
+            "doing": {
+              "ren": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "tetsu",
+          "text": "หรือให้เจ้าภาพตัดสิน ว่ามาเลยน้อง"
+        }
+      ],
+      "choices": [
+        {
+          "text": "ล้างด้วยกันหมด",
+          "next": "dishes_0"
+        },
+        {
+          "text": "เป่ายิงฉุบ",
+          "next": "dishes_1"
+        }
+      ]
+    },
+    "dishes_0": {
+      "lines": [
+        {
+          "who": "haruki",
+          "text": "แถวเดียวเรียงกันไป ส่งต่อ ๆ ก็เสร็จ"
+        },
+        {
+          "who": "sota",
+          "text": "ผมจับเวลา!"
+        }
+      ],
+      "next": "end"
+    },
+    "dishes_1": {
+      "lines": [
+        {
+          "who": "ren",
+          "text": "...เห็นไหม แพ้แล้ว"
+        },
+        {
+          "who": "mio",
+          "text": "เขาออกช้ากว่าเพื่อนทุกทีเลย จงใจหรือเปล่าเนี่ย"
+        }
+      ],
+      "next": "end"
+    },
+    "roads": {
+      "lines": [
+        {
+          "who": "tetsu",
+          "text": "ข้าวเมืองท่าแพงแต่เม็ดสั้น",
+          "when": {
+            "doing": {
+              "tetsu": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "ren",
+          "text": "แต่ตอนเช้ามีหมอก เรือทุกลำร้องคนละเสียง",
+          "when": {
+            "doing": {
+              "ren": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "tetsu",
+          "text": "ใช่! พี่ตื่นมาขายของไม่เห็นลูกค้า เห็นแต่ขา",
+          "when": {
+            "doing": {
+              "tetsu": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "sota",
+          "text": "ผมอยากไปดูเรือ",
+          "when": {
+            "doing": {
+              "sota": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "mio",
+          "text": "ในเมืองที่ฉันอยู่ไม่มีเรือ มีแต่คนเดินเร็ว",
+          "when": {
+            "doing": {
+              "mio": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "kaede",
+          "text": "ฉันอยู่เมืองเดียวกันสิบปี ไม่เคยเงยหน้าเลยค่ะ",
+          "when": {
+            "doing": {
+              "kaede": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "gen",
+          "text": "ลุงเงย หลังคารั่วทั้งเมือง",
+          "when": {
+            "doing": {
+              "gen": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "fumi",
+          "text": "แล้วที่ไหนดีที่สุดล่ะจ้ะ",
+          "when": {
+            "doing": {
+              "fumi": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "haruki",
+          "text": "...ฉันไม่เคยไปไหนเลย",
+          "when": {
+            "doing": {
+              "haruki": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "ren",
+          "text": "เธอล่ะ ข้างนอกนั่นคิดถึงอะไรบ้างไหม"
+        }
+      ],
+      "choices": [
+        {
+          "text": "คิดถึงเป็นบางวัน",
+          "next": "roads_0"
+        },
+        {
+          "text": "ไม่ค่อยแล้ว",
+          "next": "roads_1"
+        }
+      ]
+    },
+    "roads_0": {
+      "lines": [
+        {
+          "who": "ren",
+          "text": "บางวันกำลังดี ทุกวันหนักไป"
+        },
+        {
+          "who": "fumi",
+          "text": "คิดถึงได้จ้ะ แล้วก็กินข้าวได้ด้วย พร้อมกันเลย"
+        }
+      ],
+      "next": "end"
+    },
+    "roads_1": {
+      "lines": [
+        {
+          "who": "haruki",
+          "text": "...อืม"
+        },
+        {
+          "who": "mio",
+          "text": "เขายิ้มด้วย! ทุกคนเห็นไหม"
+        }
+      ],
+      "next": "end"
+    },
+    "drum": {
+      "lines": [
+        {
+          "who": "gen",
+          "text": "รู้ไหมกลองบนเวทีนั่น มีคนตีผิดจังหวะทุกปี",
+          "when": {
+            "doing": {
+              "gen": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "mio",
+          "text": "ปู่ของ Haruki!",
+          "when": {
+            "doing": {
+              "mio": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "haruki",
+          "text": "ปู่บอกว่าตีเผื่อคนเดินช้า",
+          "when": {
+            "doing": {
+              "haruki": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "fumi",
+          "text": "เขาตีเร็วทุกครั้งที่ยายเดินเข้ามาน่ะจ้ะ",
+          "when": {
+            "doing": {
+              "fumi": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "gen",
+          "text": "...อ้าว",
+          "when": {
+            "doing": {
+              "gen": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "haruki",
+          "text": "...อ้าว",
+          "when": {
+            "doing": {
+              "haruki": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "tetsu",
+          "text": "สามสิบปีเพิ่งรู้! ข่าวนี้ราคาแพงมาก",
+          "when": {
+            "doing": {
+              "tetsu": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "kaede",
+          "text": "หน้าใหม่ของบันทึกเลยค่ะ ขออนุญาตนะคะ",
+          "when": {
+            "doing": {
+              "kaede": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "fumi",
+          "text": "เขียนไปเถอะจ้ะ เขาคงเขินพอแล้วป่านนี้",
+          "when": {
+            "doing": {
+              "fumi": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "ren",
+          "text": "คืนนี้ให้ใครตีดี"
+        }
+      ],
+      "choices": [
+        {
+          "text": "ให้ Haruki ตี",
+          "next": "drum_0"
+        },
+        {
+          "text": "เดี๋ยวฉันตีเอง",
+          "next": "drum_1"
+        }
+      ]
+    },
+    "drum_0": {
+      "lines": [
+        {
+          "who": "haruki",
+          "text": "ฉันตีผิดแน่"
+        },
+        {
+          "who": "fumi",
+          "text": "ก็ดีสิจ้ะ"
+        }
+      ],
+      "next": "end"
+    },
+    "drum_1": {
+      "lines": [
+        {
+          "who": "gen",
+          "text": "เอาให้หลังคาสั่น ลุงจะได้รู้ว่าแผ่นไหนหลวม"
+        },
+        {
+          "who": "ren",
+          "text": "ได้ เราจะรอจังหวะเธอ"
+        }
+      ],
+      "next": "end"
+    },
+    "snow": {
+      "lines": [
+        {
+          "who": "tetsu",
+          "text": "ข้างนอกขาวหมดแล้วทุกคน ร้านพี่เหลือแต่ป้าย",
+          "when": {
+            "doing": {
+              "tetsu": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "sota",
+          "text": "ผมปั้นตุ๊กตาหิมะเป็นลุง Gen!",
+          "when": {
+            "doing": {
+              "sota": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "gen",
+          "text": "ทำไมมันหน้าบูด",
+          "when": {
+            "doing": {
+              "gen": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "sota",
+          "text": "ก็เหมือนไง",
+          "when": {
+            "doing": {
+              "sota": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "mio",
+          "text": "เท้าฉันเย็นมาก ใครก็ได้ ขอยืมไฟหน่อย",
+          "when": {
+            "doing": {
+              "mio": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "fumi",
+          "text": "มานั่งตรงนี้มาจ้ะ ผ้าผืนนี้คลุมได้สามคน",
+          "when": {
+            "doing": {
+              "fumi": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "kaede",
+          "text": "ในหนังสือว่าหิมะทำให้เสียงเดินทางสั้นลงค่ะ",
+          "when": {
+            "doing": {
+              "kaede": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "ren",
+          "text": "จริง คืนนี้เพลงจะออกไปไม่ถึงสะพาน มีแต่พวกเราได้ยิน",
+          "when": {
+            "doing": {
+              "ren": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "haruki",
+          "text": "ฟืนพอถึงเช้า ไม่ต้องรีบกลับก็ได้"
+        }
+      ],
+      "choices": [
+        {
+          "text": "งั้นอยู่จนไฟมอด",
+          "next": "snow_0"
+        },
+        {
+          "text": "ไปดูตุ๊กตาหิมะกันก่อน",
+          "next": "snow_1"
+        }
+      ]
+    },
+    "snow_0": {
+      "lines": [
+        {
+          "who": "mio",
+          "text": "เย้! ใครหลับก่อนแพ้"
+        },
+        {
+          "who": "fumi",
+          "text": "ยายยอมแพ้ตั้งแต่ตอนนี้เลยจ้ะ"
+        }
+      ],
+      "next": "end"
+    },
+    "snow_1": {
+      "lines": [
+        {
+          "who": "gen",
+          "text": "เออ จะได้รู้ว่าเหมือนตรงไหน"
+        },
+        {
+          "who": "sota",
+          "text": "เหมือนทุกตรงครับ!"
+        }
+      ],
+      "next": "end"
+    },
+    "heat": {
+      "lines": [
+        {
+          "who": "mio",
+          "text": "ร้อน... เปิดประตูครบทุกบานแล้วใช่ไหม",
+          "when": {
+            "doing": {
+              "mio": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "gen",
+          "text": "เปิดแล้ว ยุงก็เข้าครบทุกตัวแล้ว",
+          "when": {
+            "doing": {
+              "gen": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "tetsu",
+          "text": "พี่มีพัดขาย เอ้ย มีพัดให้ยืม",
+          "when": {
+            "doing": {
+              "tetsu": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "kaede",
+          "text": "วันนี้ Sota อ่านหนังสือในลำธารค่ะ ทั้งตัวเลย",
+          "when": {
+            "doing": {
+              "kaede": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "sota",
+          "text": "ครูก็เอาเท้าลงเหมือนกัน",
+          "when": {
+            "doing": {
+              "sota": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "kaede",
+          "text": "...นั่นเป็นการสอนค่ะ",
+          "when": {
+            "doing": {
+              "kaede": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "fumi",
+          "text": "เมื่อก่อนหน้าร้อนเรานอนกันในศาลานี่แหละจ้ะ ทั้งหมู่บ้าน เรียงกันเหมือนปลาตากแห้ง",
+          "when": {
+            "doing": {
+              "fumi": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "haruki",
+          "text": "จำได้ ลุง Gen กรน",
+          "when": {
+            "doing": {
+              "haruki": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "ren",
+          "text": "คืนนี้ลมดี เล่นเบา ๆ น่าจะหลับกันหมด"
+        }
+      ],
+      "choices": [
+        {
+          "text": "นอนที่นี่กันไหม",
+          "next": "heat_0"
+        },
+        {
+          "text": "ไปแช่เท้าที่ลำธารกัน",
+          "next": "heat_1"
+        }
+      ]
+    },
+    "heat_0": {
+      "lines": [
+        {
+          "who": "sota",
+          "text": "นอน! ผมจองใต้กลอง"
+        },
+        {
+          "who": "gen",
+          "text": "อย่าให้ใครตีตอนเช้าแล้วกัน"
+        }
+      ],
+      "next": "end"
+    },
+    "heat_1": {
+      "lines": [
+        {
+          "who": "mio",
+          "text": "ไป! เดี๋ยวนี้เลย เอาชามไปด้วย"
+        },
+        {
+          "who": "haruki",
+          "text": "...กินให้หมดก่อน"
+        }
+      ],
+      "next": "end"
+    },
+    "quiet": {
+      "lines": [
+        {
+          "who": "ren",
+          "text": "ลองไม่พูดกันสักสิบนับไหม แล้วบอกว่าได้ยินอะไร",
+          "when": {
+            "doing": {
+              "ren": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "sota",
+          "text": "หนึ่ง สอง...",
+          "when": {
+            "doing": {
+              "sota": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "gen",
+          "text": "นับในใจสิ",
+          "when": {
+            "doing": {
+              "gen": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "mio",
+          "text": "ฉันได้ยินท้องตัวเอง",
+          "when": {
+            "doing": {
+              "mio": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "fumi",
+          "text": "ยายได้ยินไม้ในเตาแตกจ้ะ",
+          "when": {
+            "doing": {
+              "fumi": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "kaede",
+          "text": "ฉันได้ยินคนพยายามไม่พูดเจ็ดคนค่ะ",
+          "when": {
+            "doing": {
+              "kaede": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "tetsu",
+          "text": "พี่ได้ยินเหรียญตก! ...ของพี่เอง",
+          "when": {
+            "doing": {
+              "tetsu": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "haruki",
+          "text": "ลำธาร ไกล ๆ",
+          "when": {
+            "doing": {
+              "haruki": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "ren",
+          "text": "แล้วเธอล่ะ"
+        }
+      ],
+      "choices": [
+        {
+          "text": "ได้ยินทุกคนหายใจ",
+          "next": "quiet_0"
+        },
+        {
+          "text": "ไม่ได้ยินอะไรเลย",
+          "next": "quiet_1"
+        }
+      ]
+    },
+    "quiet_0": {
+      "lines": [
+        {
+          "who": "ren",
+          "text": "...อืม ท่อนนั้นแหละที่เราหาอยู่"
+        },
+        {
+          "who": "kaede",
+          "text": "ฉันเว้นบรรทัดไว้ให้แล้วค่ะ"
+        }
+      ],
+      "next": "end"
+    },
+    "quiet_1": {
+      "lines": [
+        {
+          "who": "haruki",
+          "text": "ก็ดีเหมือนกัน"
+        },
+        {
+          "who": "ren",
+          "text": "ดีที่สุดเลยล่ะ"
+        }
+      ],
+      "next": "end"
+    },
+    "names": {
+      "lines": [
+        {
+          "who": "kaede",
+          "text": "วันนี้มีการบ้านค่ะ ถ้าหมู่บ้านนี้มีชื่อ จะชื่ออะไร",
+          "when": {
+            "doing": {
+              "kaede": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "sota",
+          "text": "หมู่บ้านกบ!",
+          "when": {
+            "doing": {
+              "sota": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "gen",
+          "text": "มันก็มีชื่ออยู่แล้ว ป้ายมันหาย",
+          "when": {
+            "doing": {
+              "gen": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "mio",
+          "text": "ชื่ออะไรลุง",
+          "when": {
+            "doing": {
+              "mio": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "gen",
+          "text": "...ลืมแล้ว",
+          "when": {
+            "doing": {
+              "gen": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "fumi",
+          "text": "ยายจำได้นะ แต่อยากฟังของใหม่ก่อน",
+          "when": {
+            "doing": {
+              "fumi": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "tetsu",
+          "text": "หมู่บ้านดูฟรี",
+          "when": {
+            "doing": {
+              "tetsu": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "ren",
+          "text": "หมู่บ้านพรุ่งนี้ค่อยไป",
+          "when": {
+            "doing": {
+              "ren": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "haruki",
+          "text": "แค่เรียกว่า บ้าน ก็พอมั้ง",
+          "when": {
+            "doing": {
+              "haruki": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "kaede",
+          "text": "เจ้าของหน้าแรกว่ายังไงคะ"
+        }
+      ],
+      "choices": [
+        {
+          "text": "บ้าน ก็ดีแล้ว",
+          "next": "names_0"
+        },
+        {
+          "text": "หมู่บ้านพรุ่งนี้ค่อยไป",
+          "next": "names_1"
+        }
+      ]
+    },
+    "names_0": {
+      "lines": [
+        {
+          "who": "fumi",
+          "text": "...นั่นแหละจ้ะ ชื่อเดิมของมันก็แปลว่าแบบนั้น"
+        },
+        {
+          "who": "gen",
+          "text": "เออ! ใช่ ลุงนึกออกแล้ว"
+        }
+      ],
+      "next": "end"
+    },
+    "names_1": {
+      "lines": [
+        {
+          "who": "ren",
+          "text": "เราพูดเล่น ...แต่ก็เอานะ"
+        },
+        {
+          "who": "tetsu",
+          "text": "ป้ายยาวไปนิด ไม้แพง"
+        }
+      ],
+      "next": "end"
+    },
+    "first_night": {
+      "lines": [
+        {
+          "who": "mio",
+          "text": "Ren! วันนี้วันอะไรรู้ไหม",
+          "when": {
+            "doing": {
+              "mio": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "ren",
+          "text": "วันที่ยังไม่ได้ไป",
+          "when": {
+            "doing": {
+              "ren": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "sota",
+          "text": "ผมนับไว้ คืนที่แปดผ่านมานานแล้ว",
+          "when": {
+            "doing": {
+              "sota": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "haruki",
+          "text": "ผ้าห่มผืนหนา ไม่ต้องคืนนะ",
+          "when": {
+            "doing": {
+              "haruki": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "tetsu",
+          "text": "พี่ลบชื่อออกจากบัญชีลูกค้าขาจรแล้ว ย้ายมาหน้าขาประจำ",
+          "when": {
+            "doing": {
+              "tetsu": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "fumi",
+          "text": "ยายทอที่รองนั่งให้ใหม่ ผืนที่เก้าจ้ะ",
+          "when": {
+            "doing": {
+              "fumi": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "kaede",
+          "text": "ฉันเขียนในหน้าผู้คนไปแล้วด้วยค่ะ ด้วยหมึกที่ลบไม่ได้",
+          "when": {
+            "doing": {
+              "kaede": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "gen",
+          "text": "หลังคาบ้านรับแขก ลุงดูให้แล้ว ไม่รั่ว อีกยี่สิบปี",
+          "when": {
+            "doing": {
+              "gen": "in_hall"
+            }
+          }
+        },
+        {
+          "who": "ren",
+          "text": "...เธอ ช่วยพูดอะไรแทนเราหน่อย"
+        }
+      ],
+      "choices": [
+        {
+          "text": "Ren บอกว่าขอบใจ",
+          "next": "first_night_0"
+        },
+        {
+          "text": "Ren บอกว่ากินข้าวเถอะ",
+          "next": "first_night_1"
+        }
+      ]
+    },
+    "first_night_0": {
+      "lines": [
+        {
+          "who": "ren",
+          "text": "...อืม แบบนั้นแหละ"
+        },
+        {
+          "who": "mio",
+          "text": "ร้องไห้ได้นะ ฉันร้องนำแล้ว"
+        }
+      ],
+      "next": "end"
+    },
+    "first_night_1": {
+      "lines": [
+        {
+          "who": "gen",
+          "text": "พูดเหมือนคนที่นี่แล้ว"
+        },
+        {
+          "who": "ren",
+          "text": "...เล่นให้ฟังดีกว่า เราพูดไม่เก่ง"
+        }
+      ],
+      "next": "end"
+    },
+    "end": {
+      "do": {
+        "linger_until": "1185"
+      },
+      "lines": [
+        {
+          "who": "ren",
+          "text": "กินหมดแล้ว งั้นถึงตาเรา"
+        }
+      ]
+    }
+  }
+}

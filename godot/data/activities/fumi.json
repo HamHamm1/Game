@@ -1,0 +1,91 @@
+[
+  {
+    "id": "fumi_cook",
+    "when": {
+      "flag": "met_fumi",
+      "affinity": {
+        "fumi": 1
+      },
+      "weather": [
+        "CLEAR",
+        "OVERCAST",
+        "MIST"
+      ],
+      "minute_between": [
+        400,
+        1130
+      ]
+    },
+    "text": "ไปทำกับข้าวที่เตาดินด้วยกันตอนนี้",
+    "button": "ไปทำกับข้าวที่เตาดินกัน",
+    "node": "plan_fumi_cook",
+    "plan": {
+      "place": "hearth",
+      "where": "เตาดิน",
+      "minutes": 150,
+      "goal": "cook",
+      "need": 1,
+      "title": "ทำกับข้าวกับยาย Fumi",
+      "goal_text": "ทำอาหารด้วยกัน",
+      "done": "Fumi: ยายพูดไปแค่เจ็ดคำเองนะจ้ะ"
+    }
+  },
+  {
+    "id": "fumi_river",
+    "when": {
+      "flag": "met_fumi",
+      "affinity": {
+        "fumi": 1
+      },
+      "weather": [
+        "CLEAR",
+        "OVERCAST",
+        "MIST"
+      ],
+      "minute_between": [
+        400,
+        1080
+      ]
+    },
+    "text": "ไปนั่งม้านั่งร่มแดงริมลำธารด้วยกันตอนนี้",
+    "button": "ไปนั่งริมลำธารกัน",
+    "node": "plan_fumi_river",
+    "plan": {
+      "place": "river",
+      "where": "ม้านั่งร่มแดงริมลำธาร",
+      "minutes": 110,
+      "goal": "near",
+      "need": 25,
+      "title": "นั่งริมลำธารกับยาย Fumi",
+      "goal_text": "อยู่ด้วยกัน (นาที)",
+      "done": "Fumi: นั่งเฉย ๆ เก่งนะเรา หายากนะจ้ะ"
+    }
+  },
+  {
+    "id": "fumi_visit",
+    "when": {
+      "flag": "met_fumi",
+      "affinity": {
+        "fumi": 2
+      },
+      "comfort": 8,
+      "minute_between": [
+        360,
+        1200
+      ]
+    },
+    "text": "ชวนเธอไปนั่งเล่นที่บ้านของเขาตอนนี้",
+    "button": "ไปบ้านฉันไหม",
+    "node": "plan_fumi_visit",
+    "plan": {
+      "place": "visit",
+      "where": "บ้านของฉันทางตะวันออก",
+      "minutes": 110,
+      "goal": "near",
+      "need": 20,
+      "title": "รับยาย Fumi ที่บ้าน",
+      "goal_text": "อยู่ด้วยกันในบ้าน (นาที)",
+      "done": "Fumi: คราวหน้ายายเอาผักดองมาฝากนะจ้ะ"
+    }
+  }
+]

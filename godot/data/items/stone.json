@@ -1,0 +1,12 @@
+{
+  "id": "stone",
+  "display_name": "Smooth stone",
+  "label": "หินเกลี้ยง",
+  "category": "material",
+  "stack_size": 99,
+  "base_value": 3,
+  "tags": [
+    "material"
+  ],
+  "text": "หินที่น้ำกลิ้งจนเรียบ"
+}
