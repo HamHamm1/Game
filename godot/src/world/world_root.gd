@@ -244,11 +244,10 @@ func _setup_environment() -> void:
 	_environment.fog_light_color = Color(0.62, 0.68, 0.74)
 	# Colours stay near what the textures and the light make them; only a little depth is added.
 	_environment.adjustment_enabled = true
-	_environment.adjustment_saturation = 1.10
-	_environment.adjustment_contrast = 1.06
+	_environment.adjustment_saturation = 1.18
+	_environment.adjustment_contrast = 1.0
 	_environment.adjustment_color_correction = _grade()
-	_environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	_environment.tonemap_exposure = 1.06
+	_environment.tonemap_mode = Environment.TONE_MAPPER_ACES
 	_environment.tonemap_white = 2.0      # the phone's buffer holds no more
 	# Nothing near the eye is veiled; from there the air thickens. Density = the most it hides.
 	_environment.fog_mode = Environment.FOG_MODE_DEPTH
@@ -272,12 +271,13 @@ func _setup_environment() -> void:
 	_sun.light_energy = 1.2
 	add_child(_sun)
 
-## The colours of the whole picture: shadows lean a little blue, lights a little warm.
+## The last touch, after the film curve: that curve sinks shadows, so they are opened again
+## until dark wood shows its grain. Shadows lean a little blue, lights a little warm.
 static func _grade() -> GradientTexture1D:
 	var g := Gradient.new()
-	g.offsets = PackedFloat32Array([0.0, 0.25, 0.5, 0.75, 1.0])
-	g.colors = PackedColorArray([Color(0.010, 0.014, 0.030), Color(0.240, 0.246, 0.262),
-		Color(0.506, 0.500, 0.492), Color(0.772, 0.755, 0.728), Color(1.0, 0.988, 0.955)])
+	g.offsets = PackedFloat32Array([0.0, 0.04, 0.10, 0.22, 0.45, 0.75, 1.0])
+	g.colors = PackedColorArray([Color(0.006, 0.009, 0.020), Color(0.064, 0.066, 0.078), Color(0.137, 0.139, 0.150),
+		Color(0.262, 0.262, 0.268), Color(0.484, 0.476, 0.466), Color(0.775, 0.758, 0.730), Color(1.0, 0.988, 0.955)])
 	var t := GradientTexture1D.new()
 	t.gradient = g
 	t.width = 256

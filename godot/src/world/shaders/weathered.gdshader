@@ -133,10 +133,13 @@ void fragment() {
 	// Gaps, corners and the underside of eaves see less of the sky. Sunlight hardly minds.
 	AO = (1.0 - dent * 0.5) * mix(0.38, 1.0, sky);
 	AO_LIGHT_AFFECT = 0.25;
+	// Sunlit ground throws warm light back at walls and the underside of eaves, most low down.
+	float back = (0.55 - 0.45 * n.y) * (1.0 - 0.45 * smoothstep(0.0, 4.5, at.y - ground)) * step(-50.0, ground);
+	EMISSION = ALBEDO * sun_tint.rgb * vec3(0.62, 0.50, 0.36) * mix(0.4, 1.0, worn) * back * (1.0 - dent * 0.6) * mix(0.55, 1.0, sky);
 	if (canopy > 0.0) {      // from below, the sun stands in the paper
 		float under = clamp(dot(-n * sign(dot(n, (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz)), sun_way.xyz), 0.0, 1.0);
 		float paper = smoothstep(canopy, canopy + 0.05, at.y - ground) * smoothstep(0.03, 0.12, c.r - c.g) * (1.0 - s);
-		EMISSION = c * vec3(1.0, 1.1, 1.0) * sun_tint.rgb * under * paper * 0.24;
+		EMISSION += c * vec3(1.0, 1.1, 1.0) * sun_tint.rgb * under * paper * 0.24;
 	}
 	METALLIC = 0.0;
 	SPECULAR = mix(sheen, 0.3, s);

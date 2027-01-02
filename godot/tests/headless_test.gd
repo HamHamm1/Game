@@ -2157,6 +2157,7 @@ func _test_lighting_controller() -> void:
 	_check((-under.basis.z).is_equal_approx(Vector3(ahead.x, -ahead.y, ahead.z)), "it looks up where the eye looks down")
 	var costs := GraphicsManager.PRESETS
 	_check(not costs["LOW"]["glow"] and costs["MEDIUM"]["glow"], "lanterns bloom on phones, not on weak ones")
+	_check(RegionLightingController.exposure(true, 720, 0.0) > RegionLightingController.exposure(false, 720, 0.0) and RegionLightingController.exposure(false, 720, 1.0) < 0.9, "the eye opens indoors and narrows over snow")
 	_check(costs["LOW"]["mirror"] == 0.0 and costs["MEDIUM"]["mirror"] > 0.0 and costs["MEDIUM"]["mirror_every"] > 1, "phones get a small mirror, weak ones none")
 	_check(MistBanks.of_hour(360) > 0.9 and MistBanks.of_hour(720) < 0.1 and MistBanks.of_hour(1140) > 0.3, "mist lies thick at dawn, thin in the evening, hardly at noon")
 	var hours_even := true

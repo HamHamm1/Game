@@ -8,7 +8,7 @@ uniform sampler2D open_sky : hint_default_white, filter_linear_mipmap, repeat_en
 
 void fragment() {
 	vec3 c = texture(look, UV).rgb;
-	ALBEDO = min(c * 1.25, vec3(0.80));        // faces keep their features in the noon sun
+	ALBEDO = min(c * 1.06, vec3(0.68));        // faces keep their features in the noon sun
 	ROUGHNESS = 0.35;                          // how far the light wraps around
 	METALLIC = 0.0;
 	SPECULAR = 0.08;

@@ -13,6 +13,17 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.44 — ACES film curve, opened shadows, light thrown back by the ground `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card. Not in any build yet.
+
+- **ACES** instead of the filmic curve. On phones the picture before it holds at most twice white, so white sits at 2.0.
+- **Shadows** sink with ACES, so the last colour step opens them again; colours are a little fuller to make up for it.
+- **Exposure** follows the place: wider indoors and at night, narrower over snow.
+- **Houses in the shade** (Haruki's front was nearly black at noon): sunlit ground now throws warm light back at walls and the underside of eaves. None at night.
+- **Faces** are set a little darker, so that the steeper curve does not burn them out at noon.
+- Motion blur (item 11 of the owner's list) was skipped at the owner's word.
+
 ### Phase 2 M2.43 — Lanterns and the sun on the water bloom, nothing else `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card. Not in any build yet.

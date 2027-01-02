@@ -137,6 +137,13 @@ func _refresh() -> void:
 		_read_context_from(_region_loader.active() if _region_loader != null else null)
 	_apply_current()
 
+## How far the eye opens: wider indoors and at night, less over sunlit snow.
+static func exposure(interior: bool, minute: int, snow: float) -> float:
+	if interior:
+		return 1.12
+	var night := NightLamps.strength(minute)
+	return lerpf(lerpf(1.04, 0.80, snow), 1.12, night)
+
 ## What can shine through leaves and cloth (through.gdshaderinc): nothing indoors or from the moon.
 static func through_light(p: LightingProfile, interior: bool, minute: int) -> Vector4:
 	if interior:
@@ -200,6 +207,7 @@ func apply_for_minute(minute: int) -> void:
 	_environment.background_mode = Environment.BG_COLOR if _interior else Environment.BG_SKY
 	_environment.background_color = p.bg_color.darkened(0.75) if _interior else p.bg_color
 	_environment.fog_light_color = p.fog_color
+	_environment.tonemap_exposure = exposure(_interior, minute, float(Seasons.season()["look"]["snow"]))
 	# Misty hours and weather bring the haze nearer, and a low sun lights it up.
 	var thick := maxf(MistBanks.of_hour(minute), _haze) if not _interior else 0.0
 	_environment.fog_depth_end = lerpf(130.0, 48.0, thick)
