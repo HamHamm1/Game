@@ -65,6 +65,7 @@ static func material_for(path: String, aabb: AABB, part: String = "") -> ShaderM
 		elif part == "body":
 			m.shader = load("res://src/world/shaders/tree_wood.gdshader")
 			m.set_shader_parameter("wear_map", load(HouseGlow.WEAR))
+			m.set_shader_parameter("wear_relief", load(HouseGlow.RELIEF))
 			m.set_shader_parameter("grain", SoftShade.grain())
 		else:
 			m.shader = load("res://src/world/shaders/foliage.gdshader")

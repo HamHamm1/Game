@@ -13,6 +13,15 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.35 — Small dents and grain catch the light `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card; the cost on a phone is unknown. Not in any build yet.
+
+- **Slopes of the worn surfaces** (`assets/textures/fx/wear_relief.png`, same script and same picture as `wear.png`): cracks, grit and shallow dents tilt the surface on houses, things, rooms and bark. Cracks are about 1 cm wide, grit a few millimetres; gone beyond some metres. Stones of a plinth are round at their edges.
+- **Ground** (`terrain_splat.gdshader`): had no relief. Pebbles and soil now get theirs from the photo that shows most at that spot, within about ten metres; weaker in grass and under snow. Off on LOW.
+- **Rooms and furniture by day**: their daylight is baked, so the normal maps they already had did nothing until evening. They now lighten and darken with the side the windows are on.
+- **Bark**: real slopes instead of screen differences, which drew a fine grid.
+
 ### Phase 2 M2.34 — Worn surfaces instead of flat ones `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card; what the extra texture reads cost a phone is unknown. Not in any build yet. No model changed its shape.

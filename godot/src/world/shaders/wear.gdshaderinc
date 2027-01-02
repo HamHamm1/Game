@@ -24,3 +24,20 @@ vec4 wear_at(vec2 p) {
 	o.w = m.g * smoothstep(0.50, 0.62, o.x * 0.6 + texture(wear_map, TURN_B * p * 0.23 + 0.4).r * 0.4);
 	return o;
 }
+
+uniform sampler2D wear_relief : filter_linear_mipmap, repeat_enable;   // slopes: rg cracks, ba grit
+
+// How the surface tilts there, along the two ways of wear_side. `crack` = w of wear_at.
+vec2 wear_slope(vec2 p, float crack) {
+	vec4 t = texture(wear_relief, TURN_B * p * 0.61) * 2.0 - 1.0;
+	vec2 split = t.rg * TURN_B;
+	vec2 dent = t.ba * TURN_B;
+	vec2 grit = texture(wear_relief, p * 2.3).ba * 2.0 - 1.0;
+	return split * min(crack * 3.0, 1.0) * 1.3 + dent * 0.35 + grit * 0.45;
+}
+
+// The same tilt as a direction in the world, to be taken from the normal.
+vec3 wear_tilt(vec2 slope, vec3 n) {
+	vec3 w = abs(n);
+	return w.y > max(w.x, w.z) ? vec3(slope.x, 0.0, slope.y) : (w.x > w.z ? vec3(0.0, slope.y, slope.x) : vec3(slope, 0.0));
+}

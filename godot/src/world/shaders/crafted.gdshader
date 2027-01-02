@@ -34,7 +34,8 @@ void fragment() {
 	c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, mute);
 	c *= mix(0.38, 1.0, smoothstep(0.0, clamp(tall * 0.45, 0.03, 0.22), at.y));   // dark where it meets the floor
 	if (lit.w > 0.0) {
-		vec3 n = normalize(turned);
+		vec2 nm = (texture(relief, UV).rg * 2.0 - 1.0) * 1.15;
+		vec3 n = normalize(turned + (INV_VIEW_MATRIX * vec4(TANGENT * nm.x + BINORMAL * nm.y, 0.0)).xyz);
 		float side = dot(n, normalize(vec3(lit.y, 0.35, lit.z)));
 		float open = 0.34 + 0.50 * max(side, 0.0) + 0.24 * max(n.y, 0.0) - 0.20 * max(-n.y, 0.0);
 		EMISSION = c * room_daylight(lit.x) * open;

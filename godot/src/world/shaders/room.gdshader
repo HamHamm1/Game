@@ -38,6 +38,7 @@ void fragment() {
 	c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, mute);
 	float old = 0.0;       // how dull the years have made it
 	float split = 0.0;
+	vec3 tilt = vec3(0.0);
 	if (worn > 0.0) {
 		vec4 w = wear_at(flat_uv + house);
 		float near = 1.0 - smoothstep(2.5, 7.0, -VERTEX.z);
@@ -58,6 +59,7 @@ void fragment() {
 		c *= 1.0 + scratch * 0.22;
 		split = w.w * age.x * (0.35 + 0.65 * near);
 		c *= 1.0 - split * 0.62;
+		tilt = wear_tilt(wear_slope(flat_uv + house, w.w), up) * near * age.x * 0.5;
 		old = dust * 0.25 + (w.y - 0.5) * 0.3 * (age.w + 0.3) - scratch * 0.1;
 	}
 	NORMAL_MAP = texture(relief, UV).rgb;
@@ -70,6 +72,21 @@ void fragment() {
 	float touch = foot.r * max(on_floor, on_wall * 0.75);
 	c *= 1.0 - touch * 0.82;
 	vec3 day = room_daylight(COLOR.a) * (1.0 - foot.b * on_floor * 0.68);
+	// The daylight is baked, so it is told here which way the little dents face.
+	vec2 nm = (texture(relief, UV).rg * 2.0 - 1.0) * depth;
+	NORMAL = normalize(NORMAL - (VIEW_MATRIX * vec4(tilt, 0.0)).xyz);
+	vec3 dents = (INV_VIEW_MATRIX * vec4(TANGENT * nm.x + BINORMAL * nm.y, 0.0)).xyz - tilt;
+	vec3 from = vec3(0.0);
+	for (int i = 0; i < panes; i++) {
+		vec2 inside = step(pane_room[i].xy - 0.1, place.xz) * step(place.xz, pane_room[i].zw + 0.1);
+		vec3 to = pane_at[i].xyz - place;
+		from += to / (0.4 + dot(to, to)) * inside.x * inside.y * pane_at[i].w;
+	}
+	float l = length(from);
+	if (l > 0.001) {
+		float catches = dot(dents, from / l) * smoothstep(0.0, 0.25, l);
+		day *= clamp(1.0 + catches * 0.9, 0.55, 1.5);
+	}
 	ALBEDO = c;
 	ROUGHNESS = clamp(rough + old + (0.5 - t.g) * 0.4 + (patina - 0.5) * 0.25, 0.1, 1.0);
 	SPECULAR = 0.3;

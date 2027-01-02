@@ -26,6 +26,7 @@ uniform sampler2D tex_path : source_color, filter_linear_mipmap, repeat_disable;
 uniform float snow = 0.0;
 uniform vec3 ground_tint = vec3(1.0);
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
+uniform float relief = 1.0;      // small stones and hollows catch the light (0 on LOW)
 uniform float wet = 0.0;         // rain soaked in
 // What stands on the ground (GroundShade): r = shade at its foot, g = how thick the grass is.
 uniform sampler2D stood : hint_default_black, filter_linear, repeat_disable;
@@ -67,6 +68,20 @@ vec3 patch_tap(sampler2D t, vec2 local, vec2 dx, vec2 dy, vec3 h, float width) {
 	vec2 centre = mix(margin, 1.0 - margin, h.xy);
 	// A little sharper than the exact mip: the phone draws below full resolution.
 	return textureGrad(t, centre + local / size, dx * 0.6 / size, dy * 0.6 / size).rgb;
+}
+
+// How bright the photo of one zone is there: pebbles and blades stand out light from the dark.
+float zone_light(int zone, vec2 l, vec2 dx, vec2 dy, vec3 h) {
+	vec3 t;
+	if (zone == 0) { t = patch_tap(tex_grass, l, dx, dy, h, 3.2); }
+	else if (zone == 1) { t = patch_tap(tex_dry, l, dx, dy, h, 3.6); }
+	else if (zone == 2) { t = patch_tap(tex_gravel, l, dx, dy, h, 3.2); }
+	else if (zone == 3) { t = patch_tap(tex_moist, l, dx, dy, h, 3.6); }
+	else if (zone == 4) { t = patch_tap(tex_farming, l, dx, dy, h, 3.2); }
+	else if (zone == 5) { t = patch_tap(tex_leaves, l, dx, dy, h, 3.2); }
+	else if (zone == 6) { t = patch_tap(tex_river, l, dx, dy, h, 3.6); }
+	else { t = patch_tap(tex_path, l, dx, dy, h, 3.8); }
+	return sqrt(dot(t, vec3(0.3, 0.55, 0.15)));
 }
 
 void fragment() {
@@ -125,6 +140,27 @@ void fragment() {
 	if (near > 0.0) {
 		float lump = texture(grain, world_uv * 0.37).r * 0.45 + texture(grain, world_uv * 1.3).r * 0.55;
 		c *= mix(1.0, 0.72 + 0.56 * lump, near);
+	}
+	if (relief > 0.0 && near > 0.0) {
+		// From the photo that shows most here: how its light changes a centimetre on.
+		int k = bary.x > max(bary.y, bary.z) ? 0 : (bary.y > bary.z ? 1 : 2);
+		int zone = 0;
+		float most = 0.0;
+		for (int i = 0; i < 4; i++) {
+			if (wl[i] > most) { most = wl[i]; zone = i; }
+			if (wh[i] > most) { most = wh[i]; zone = i + 4; }
+		}
+		vec2 centre = vec2(id[k].x + id[k].y * 0.5, id[k].y * 0.8660254) * CELL;
+		vec3 h = hash3(id[k] + 57.0);
+		float a = h.z * 6.2831853;
+		mat2 r = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a)));
+		vec2 l = r * (world_uv - centre);
+		const float STEP = 0.012;
+		float here = zone_light(zone, l, r * gx, r * gy, h);
+		vec2 rise = vec2(zone_light(zone, l + r * vec2(STEP, 0.0), r * gx, r * gy, h), zone_light(zone, l + r * vec2(0.0, STEP), r * gx, r * gy, h)) - here;
+		float stony = zone == 0 || zone == 5 ? 0.55 : 1.0;
+		vec2 slope = clamp(rise * 1.4, -0.45, 0.45) * most * smoothstep(0.34, 0.7, bary[k]) * stony * near * relief * (1.0 - snow * 0.8);
+		NORMAL = normalize(NORMAL - (VIEW_MATRIX * vec4(slope.x, 0.0, slope.y, 0.0)).xyz);
 	}
 	vec2 foot = texture(stood, (world_uv - stood_area.xy) / stood_area.zw).rg;
 	c = mix(c, c * vec3(0.58, 0.74, 0.34), foot.g * (1.0 - snow));

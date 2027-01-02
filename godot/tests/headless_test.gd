@@ -1103,13 +1103,20 @@ func _test_wear() -> void:
 	print("[wear]")
 	var map: Texture2D = load(HouseGlow.WEAR)
 	_check(map != null and map.get_image().has_mipmaps(), "the noise is there, with smaller copies for the distance")
+	var relief: Image = (load(HouseGlow.RELIEF) as Texture2D).get_image()
+	relief.decompress()
+	var mean := Vector4.ZERO
+	for i in 4096:
+		var px := relief.get_pixel((i % 64) * 8, (i / 64) * 8)
+		mean += Vector4(px.r, px.g, px.b, px.a) / 4096.0
+	_check(relief.has_mipmaps() and (mean - Vector4.ONE * 0.5).length() < 0.03, "its slopes are level on the whole %s" % mean)
 	_check(HouseGlow.AGE.keys() == HouseGlow.SURFACES.keys() and HouseGlow.AGE.values().all(func(a): return a.size() == 4), "every indoor surface knows how it ages")
 	var fx := SeasonFx.new()
 	fx._look = SeasonFx._target()
 	var plain := StandardMaterial3D.new()
 	plain.albedo_texture = map
 	var twin := fx._twin(plain)
-	_check(twin == fx._twin(plain) and twin.get_shader_parameter("tex") == map and twin.get_shader_parameter("laid") == 0.0, "one aged twin for each material, with its own picture")
+	_check(twin == fx._twin(plain) and twin.get_shader_parameter("tex") == map and twin.get_shader_parameter("wear_relief") != null and twin.get_shader_parameter("laid") == 0.0, "one aged twin for each material, with its own picture")
 	_check(fx._twin(MaterialLibrary.get_mat(&"stone")).get_shader_parameter("laid") == 1.0, "a plinth is laid of stones")
 	fx.free()
 

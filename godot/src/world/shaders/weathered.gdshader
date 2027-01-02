@@ -50,6 +50,7 @@ void fragment() {
 	float r = texture(rough_tex, UV).g * rough;
 	float dent = 0.0;
 	float wave = 0.0;
+	float joint = 0.0;
 	if (worn > 0.0) {
 		vec2 p = wear_side(at, n);
 		vec4 w = wear_at(p);
@@ -64,6 +65,7 @@ void fragment() {
 			c *= (0.62 + 0.34 * s.x) * mix(vec3(1.03, 1.0, 0.94), vec3(0.94, 0.99, 1.02), s.x);
 			c *= 1.0 - s.y * 0.62;
 			dent = s.y;
+			joint = s.y;
 		}
 		float grey = dot(c, vec3(0.3, 0.55, 0.15));
 		// Large: sun-bleached and darker parts. Middle: blotches. Fine: grit, close by.
@@ -85,6 +87,14 @@ void fragment() {
 		float crack = w.w * near * mix(0.35, 0.85, smoothstep(0.06, 0.25, grey)) * (1.0 - moss);
 		c *= 1.0 - crack * 0.72 * worn;
 		dent = max(dent, crack);
+		if (near > 0.0) {       // dents, grit, cracks and joints catch the light
+			vec2 tilt = wear_slope(p, w.w) * 0.55 * (1.0 - moss * 0.5);
+			if (laid > 0.0 && n.y < 0.7) {       // each stone is round at its edges
+				float e = 0.008;
+				tilt += vec2(joint - stones(p + vec2(e, 0.0), w.y).y, joint - stones(p + vec2(0.0, e), w.y).y) * 0.55;
+			}
+			NORMAL = normalize(NORMAL - (VIEW_MATRIX * vec4(wear_tilt(tilt, n), 0.0)).xyz * near * worn);
+		}
 		r = clamp(r + (w.y - 0.5) * 0.35 + dust * 0.3 + moss * 0.3, 0.25, 1.0);
 	}
 	float s = snow * smoothstep(0.38, 0.62, n.y + wave * 0.4);

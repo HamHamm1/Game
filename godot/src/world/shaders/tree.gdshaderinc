@@ -19,6 +19,7 @@ varying float shine;
 #else
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
 uniform sampler2D wear_map : filter_linear_mipmap, repeat_enable;   // tools/make_wear.py
+uniform sampler2D wear_relief : filter_linear_mipmap, repeat_enable;
 varying vec3 at;
 varying flat float big;
 #endif
@@ -114,8 +115,14 @@ void fragment() {
 	bark = mix(bark, vec3(0.20, 0.24, 0.13) * (0.6 + 0.8 * fine), moss * 0.55);
 	c = mix(bark, inner, crown);
 	float lie = snow * smoothstep(0.35, 0.9, up_dir.y);
-	vec3 bump = vec3(dFdx(crack + fine * 0.5), dFdy(crack + fine * 0.5), 0.0);
-	NORMAL = normalize(NORMAL - bump * vec3(0.45, -0.45, 0.0) * (1.0 - crown) * clamp(2.0 / -VERTEX.z, 0.0, 1.0));
+	// Plates stand out between the cracks: how the bark changes a little to the side.
+	vec2 side_uv = part.x > 0.5 ? pa : pb;
+	float next = texture(grain, (side_uv + vec2(0.012, 0.0)) * vec2(3.4, 0.62)).r;
+	float here = texture(grain, side_uv * vec2(3.4, 0.62)).r;
+	vec2 rough_slope = (texture(wear_relief, side_uv * vec2(4.1, 1.5)).ba * 2.0 - 1.0) * 0.5;
+	rough_slope.x += clamp((next - here) * 5.0, -0.7, 0.7);
+	vec3 tilt = part.x > 0.5 ? vec3(0.0, rough_slope.y, rough_slope.x) : vec3(rough_slope, 0.0);
+	NORMAL = normalize(NORMAL - (VIEW_MATRIX * vec4(tilt, 0.0)).xyz * (1.0 - crown) * clamp(4.0 / -VERTEX.z, 0.0, 1.0));
 #endif
 	c *= open * mix(vec3(0.90, 0.96, 1.06), vec3(1.0), COLOR.a);
 	c = mix(c, vec3(0.60, 0.64, 0.70), lie * 0.9);

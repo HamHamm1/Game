@@ -30,6 +30,7 @@ func _ready() -> void:
 	WorldEvents.time_skipped.connect(func(): snap.call_deferred())
 	WorldEvents.placed_changed.connect(func(_u: String): _dress.call_deferred())
 	GraphicsManager.changed.connect(_age)
+	_age()
 	WorldEvents.location_entered.connect(func(_p: String): _indoors = true)
 	WorldEvents.location_exited.connect(func(): _indoors = false)
 	snap()
@@ -168,6 +169,7 @@ func _dress() -> void:
 
 ## LOW keeps the houses as the models came.
 func _age() -> void:
+	TerrainBuilder.material().set_shader_parameter("relief", 0.0 if GraphicsManager.preset_name() == "LOW" else 1.0)
 	for m: ShaderMaterial in _twins.values():
 		m.set_shader_parameter("worn", 0.0 if GraphicsManager.preset_name() == "LOW" else 1.0)
 
@@ -183,6 +185,7 @@ func _twin(m: BaseMaterial3D) -> ShaderMaterial:
 		var s := ShaderMaterial.new()
 		s.shader = load(SKIN)
 		s.set_shader_parameter("wear_map", load(HouseGlow.WEAR))
+		s.set_shader_parameter("wear_relief", load(HouseGlow.RELIEF))
 		s.set_shader_parameter("laid", 1.0 if m.albedo_texture == null and not m.vertex_color_use_as_albedo else 0.0)
 		s.set_shader_parameter("worn", 0.0 if GraphicsManager.preset_name() == "LOW" else 1.0)
 		s.set_shader_parameter("tex", m.albedo_texture)

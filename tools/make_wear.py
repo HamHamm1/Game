@@ -2,7 +2,8 @@
 """Draws assets/textures/fx/wear.png, the noise behind the worn surfaces (wear.gdshaderinc).
 
 r = soft clouds (stains, dust, moss), g = hairline cracks (0 none), b = fine grit.
-Repeats without a seam; the shaders read it at sizes that never line up.
+wear_relief.png beside it holds the slopes of the same picture, for the light to catch:
+r, g = the cracks, b, a = grit and shallow dents. Repeats without a seam; the shaders read it at sizes that never line up.
 Run from godot/: python3 ../tools/make_wear.py
 """
 import numpy as np
@@ -40,5 +41,16 @@ def cracks(cells, width, kept):
 soft = clouds(1.45)
 lines = np.maximum(cracks(16, 3.2, 0.52), cracks(60, 2.2, 0.36) * 0.7)
 grit = np.clip(clouds(0.45, 24) * 0.8 + clouds(0.9, 12) * 0.2, 0, 1)
+
+
+def slope(height):
+    """How steep it is to the right and down, 0.5 = level."""
+    dx = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) / 2
+    dy = (np.roll(height, -1, 0) - np.roll(height, 1, 0)) / 2
+    return [np.clip(0.5 + d, 0, 1) for d in (dx, dy)]
+
+
+relief = np.stack(slope(-lines * 0.9) + slope(soft * 5.0 + grit * 1.1), -1)
+Image.fromarray((relief * 255).round().astype(np.uint8)).save("assets/textures/fx/wear_relief.png", optimize=True)
 img = np.stack([soft, lines, grit], -1)
 Image.fromarray((img * 255).round().astype(np.uint8)).save("assets/textures/fx/wear.png", optimize=True)
