@@ -2041,6 +2041,16 @@ func _test_lighting_profiles() -> void:
 	_check((evening.sun_color.r - evening.sun_color.b) > (midday.sun_color.r - midday.sun_color.b),
 		"evening sun warmer than midday")
 
+	for m: int in [375, 1095]:   # golden hour: one low warm sun, a cool fill
+		var g := LightingProfile.exterior_at(m)
+		_check(absf(g.sun_pitch_deg + 10.0) < 1.5 and g.golden() > 0.95, "the sun stands about 10 degrees up at minute %d" % m)
+		_check(g.sun_color.r - g.sun_color.b > 0.4 and g.ambient_color.b > g.ambient_color.r, "warm sun, cool shade at minute %d" % m)
+	_check(midday.golden() == 0.0 and night.golden() == 0.0 and LightingProfile.exterior_at(1000).golden() == 0.0, "golden only then")
+	for m in 1440:
+		var p := LightingProfile.exterior_at(m)
+		var q := LightingProfile.exterior_at(m + 1)
+		if absf(p.ambient_energy - q.ambient_energy) > 0.02 or absf(p.sun_energy - q.sun_energy) > 0.04:
+			_check(false, "the light never jumps (minute %d)" % m)
 	# Continuity across a keyframe boundary (no abrupt jump).
 	var a := LightingProfile.exterior_at(715)
 	var b := LightingProfile.exterior_at(725)

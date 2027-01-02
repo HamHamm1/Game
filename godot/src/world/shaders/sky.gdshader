@@ -30,7 +30,7 @@ void sky() {
 	// Near the ground the air is thick: paler all round, and lit up under a low sun.
 	float haze = pow(1.0 - up, 9.0);
 	float low_sun = 1.0 - smoothstep(0.08, 0.5, LIGHT0_DIRECTION.y);
-	col = mix(col, mix(horizon, glow, 0.55) * 1.08, haze * low_sun * (0.25 + 0.75 * s * s) * day * 0.8);
+	col = mix(col, mix(horizon, glow, 0.55) * 1.08, haze * low_sun * (0.08 + 0.92 * s * s) * day * 0.8);
 	col += glow * (pow(s, 6.0) * 0.16 + pow(s, 60.0) * 0.25 + pow(s, 500.0) * 0.35) * day;
 	col += vec3(0.30, 0.36, 0.50) * (pow(s, 40.0) * 0.10 + pow(s, 400.0) * 0.18) * night;
 	if (d.y > 0.0) {

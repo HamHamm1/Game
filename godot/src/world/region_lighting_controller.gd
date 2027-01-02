@@ -25,6 +25,7 @@ var _mystery: float = 0.0
 
 # Weather (M2.3): a crossfade between the previous and current weather look.
 const SKY_FILL := 0.5
+const GOLDEN_SKY_FILL := 0.85   # under a low sun nearly all of the fill comes from the sky
 const WEATHER_FADE_SECONDS := 3.0
 var _wmod_from: WeatherTypes.LightMod = WeatherTypes.LightMod.new()
 var _wmod_to: WeatherTypes.LightMod = WeatherTypes.LightMod.new()
@@ -163,6 +164,10 @@ func apply_for_minute(minute: int) -> void:
 		_current_wmod(), 1.0)
 	if not _interior:
 		p = LightingProfile.clamp_readability(LightingProfile.apply_weather(p, _season_mod(), 1.0), false)
+		# Clouds hide most of a low sun: what is left is the grey of the sky.
+		var hidden := p.golden() * smoothstep(0.7, 0.95, _cover)
+		p.sun_energy *= 1.0 - 0.55 * hidden
+		p.sun_color = p.sun_color.lerp(Color(0.95, 0.88, 0.82), 0.5 * hidden)
 	# Mood-only writes. GraphicsManager owns shadows/fog-density/glow/ssao/etc.
 	_sun.rotation_degrees = Vector3(p.sun_pitch_deg, p.sun_yaw_deg, 0.0)
 	_sun.light_energy = p.sun_energy
@@ -170,7 +175,7 @@ func apply_for_minute(minute: int) -> void:
 	_environment.ambient_light_color = p.ambient_color
 	_environment.ambient_light_energy = p.ambient_energy
 	# Outdoors half the fill comes from the sky itself: blue from above, warm from the ground.
-	_environment.ambient_light_sky_contribution = 0.0 if _interior else SKY_FILL
+	_environment.ambient_light_sky_contribution = 0.0 if _interior else lerpf(SKY_FILL, GOLDEN_SKY_FILL, p.golden())
 	# Indoors there is no sky: it would sparkle through the hairlines between floor boards.
 	_environment.background_mode = Environment.BG_COLOR if _interior else Environment.BG_SKY
 	_environment.background_color = p.bg_color.darkened(0.75) if _interior else p.bg_color

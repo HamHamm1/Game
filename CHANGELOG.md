@@ -13,6 +13,15 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.37 — Golden hour `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card. Not in any build yet.
+
+- **A low warm sun**: about 10 degrees up around 06:15 and from 17:45 to 18:45 (`lighting_profile.gd`). Sky, haze and shade were all one beige in the evening; now the shade and the sky away from the sun are cool, and warmth comes from the sun alone.
+- **No flat fill then**: 85 % of the fill comes from the sky instead of half (`GOLDEN_SKY_FILL`).
+- **Overcast evenings**: clouds hide most of the low sun.
+- Noon and night as before. Costs nothing more to draw.
+
 ### Phase 2 M2.36 — Dull where dusty, bright where wet or polished `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card. Not in any build yet.

@@ -68,26 +68,32 @@ static func _mk(pitch: float, energy: float, sun_c: Color, amb_c: Color,
 static func _build_ext() -> void:
 	if not _ext_min.is_empty():
 		return
-	_ext_min = [150, 330, 420, 720, 1020, 1110, 1215, 1350]
+	_ext_min = [150, 330, 375, 440, 720, 1000, 1065, 1125, 1215, 1350]
 	_ext_prof = [
 		# 02:30 deep night — cool moon fill, ambient at floor, still navigable
 		_mk(-58.0, 0.16, Color(0.58, 0.63, 0.74), Color(0.34, 0.38, 0.46), 0.30,
 			Color(0.06, 0.08, 0.13), Color(0.10, 0.13, 0.20)),
 		# 05:30 first light — soft cool->warm dawn
-		_mk(-8.0, 0.55, Color(0.98, 0.86, 0.78), Color(0.46, 0.48, 0.54), 0.42,
-			Color(0.40, 0.46, 0.56), Color(0.56, 0.57, 0.60)),
-		# 07:00 morning — fresh, cool-neutral, gentle shadows
+		_mk(-4.0, 0.55, Color(1.00, 0.76, 0.62), Color(0.43, 0.48, 0.58), 0.42,
+			Color(0.36, 0.44, 0.60), Color(0.56, 0.56, 0.62)),
+		# 06:15 golden morning — a low warm sun, and only the cool sky to fill the shade
+		_mk(-10.0, 1.70, Color(1.00, 0.76, 0.50), Color(0.50, 0.56, 0.66), 0.92,
+			Color(0.42, 0.53, 0.73), Color(0.66, 0.66, 0.70)),
+		# 07:20 morning — fresh, cool-neutral, gentle shadows
 		_mk(-26.0, 1.35, Color(1.00, 0.93, 0.82), Color(0.54, 0.58, 0.64), 0.44,
 			Color(0.56, 0.66, 0.78), Color(0.66, 0.72, 0.78)),
 		# 12:00 day — neutral-bright, readable
 		_mk(-58.0, 1.60, Color(1.00, 0.96, 0.89), Color(0.56, 0.59, 0.64), 0.48,
 			Color(0.53, 0.64, 0.80), Color(0.68, 0.74, 0.82)),
-		# 17:00 late afternoon — warming, longer shadows
+		# 16:40 late afternoon — warming, longer shadows
 		_mk(-30.0, 1.50, Color(1.00, 0.91, 0.77), Color(0.55, 0.56, 0.60), 0.46,
 			Color(0.60, 0.63, 0.71), Color(0.72, 0.71, 0.70)),
-		# 18:30 evening HERO — golden, warm directional, long shadows
-		_mk(-12.0, 1.50, Color(1.00, 0.80, 0.58), Color(0.54, 0.50, 0.52), 0.45,
-			Color(0.66, 0.56, 0.50), Color(0.74, 0.64, 0.56)),
+		# 17:45 and 18:45 golden hour HERO — one low warm sun about 10 degrees up, long
+		# shadows, and a soft cool fill from the sky and nowhere else
+		_mk(-12.5, 1.90, Color(1.00, 0.74, 0.46), Color(0.50, 0.56, 0.66), 0.92,
+			Color(0.42, 0.50, 0.69), Color(0.68, 0.64, 0.66)),
+		_mk(-8.5, 1.80, Color(1.00, 0.69, 0.42), Color(0.49, 0.53, 0.64), 0.90,
+			Color(0.39, 0.45, 0.65), Color(0.67, 0.59, 0.62)),
 		# 20:15 dusk — dimming warm->cool
 		_mk(-2.0, 0.50, Color(0.80, 0.68, 0.66), Color(0.44, 0.44, 0.50), 0.40,
 			Color(0.30, 0.32, 0.42), Color(0.42, 0.42, 0.50)),
@@ -116,6 +122,10 @@ static func exterior_at(minute: int) -> LightingProfile:
 			p.sun_yaw_deg = _yaw_at(m)
 			return p
 	return (_ext_prof[0] as LightingProfile).copy()
+
+## 1 while a low sun lights the village (about 06:00-06:45 and 17:30-19:00), else 0.
+func golden() -> float:
+	return smoothstep(-20.0, -13.0, sun_pitch_deg) * smoothstep(0.6, 1.3, sun_energy)
 
 ## Where the light comes from: the sun rises in the east, stands a little west of south at
 ## noon and sets in the west, so shadows turn through the day; the moon is in the east.
