@@ -254,9 +254,15 @@ func _setup_environment() -> void:
 	_environment.fog_mode = Environment.FOG_MODE_DEPTH
 	_environment.fog_depth_begin = 7.0
 	_environment.fog_aerial_perspective = 0.35
-	_environment.glow_intensity = 0.7
-	_environment.glow_bloom = 0.03
-	_environment.glow_hdr_threshold = 0.95
+	# Only what is far brighter than white blooms: lit lanterns, flames, the sun and its glints.
+	_environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+	_environment.glow_intensity = 0.9
+	_environment.glow_strength = 1.0
+	_environment.glow_bloom = 0.0
+	_environment.glow_hdr_threshold = 1.25    # lit blossom and snow stay below it
+	_environment.glow_hdr_scale = 2.0
+	for i in 7:       # a small bright ring and a wide faint one
+		_environment.set_glow_level(i, [0.0, 0.7, 1.0, 1.0, 0.6, 0.0, 0.0][i])
 	world_env.environment = _environment
 	add_child(world_env)
 

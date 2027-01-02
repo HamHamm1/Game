@@ -82,7 +82,7 @@ func _process(delta: float) -> void:
 	var want: Array[Node] = []
 	var drift: Array = Seasons.season().get("drift", [])   # nothing falls in summer and winter
 	if not drift.is_empty():
-		_skin.albedo_color = Color(drift[0], drift[1], drift[2])
+		_skin.albedo_color = Color(drift[0], drift[1], drift[2]) * 0.8
 		_skin.emission = _skin.albedo_color * 0.11
 	if not _indoors and not drift.is_empty():
 		want = get_tree().get_nodes_in_group(GROUP)

@@ -4,6 +4,7 @@ shader_type spatial;
 // into the ribbon), a broken line of foam along the banks, and the sky on top.
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
+#include "res://src/world/shaders/through.gdshaderinc"
 #include "res://src/world/shaders/mirror.gdshaderinc"
 
 uniform vec4 shallow_color : source_color = vec4(0.34, 0.40, 0.33, 0.12);
@@ -69,5 +70,8 @@ void fragment() {
 	float whole = gives + ALPHA * (1.0 - gives);
 	ALBEDO *= ALPHA * (1.0 - gives) / max(whole, 0.001);
 	EMISSION = seen.rgb * gives / max(whole, 0.001);
+	// The sun itself, on the ripples that happen to face it: points brighter than white.
+	vec3 lively = normalize(mix(wn, vec3(0.0, 1.0, 0.0), 0.55));
+	EMISSION += sun_tint.rgb * pow(max(dot(reflect(look, lively), sun_way.xyz), 0.0), 700.0) * 2.2;
 	ALPHA = whole * smoothstep(0.0, 0.02, depth);
 }

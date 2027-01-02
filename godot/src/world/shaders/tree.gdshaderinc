@@ -93,12 +93,15 @@ void fragment() {
 	pine *= mix(vec3(0.78, 0.95, 1.10), vec3(1.22, 1.06, 0.78), bough * 0.7 + own * 0.3);
 	c = mix(bloom, pine, needles) * (1.0 + shine * 0.16);     // a gust turns the leaves' pale side
 	float lie = snow * smoothstep(0.1, 0.8, up_dir.y) * mix(0.9, smoothstep(0.75, 0.35, UV.y), needles);
-	BACKLIGHT = c * mix(0.45, 0.22, needles) * open;
+	// A low sun strikes blossom full on: it stays a flower and does not turn into a lamp.
+	float struck = (1.0 - needles) * (1.0 - smoothstep(0.18, 0.45, sun_way.y)) * smoothstep(0.3, 1.2, sun_tint.r);
+	c *= 1.0 - 0.24 * struck * smoothstep(0.25, 0.7, c.r);
+	BACKLIGHT = c * mix(0.45, 0.22, needles) * open * (1.0 - 0.5 * struck);
 	// Thin at the rim of the crown, thick in its middle.
 	float rim = 1.0 - abs(dot(NORMAL, VIEW));
 	float thin = smoothstep(0.35, 0.95, COLOR.a) * mix(0.35, 1.0, rim) * (1.0 - lie);
 	vec3 passes = c * mix(vec3(1.10, 0.90, 0.82), vec3(1.35, 1.20, 0.55), max(needles, green));
-	EMISSION = passes * cloud * sun_through((INV_VIEW_MATRIX * vec4(-VIEW, 0.0)).xyz, thin * mix(1.10, 0.65, needles));
+	EMISSION = passes * cloud * (1.0 - 0.55 * struck) * sun_through((INV_VIEW_MATRIX * vec4(-VIEW, 0.0)).xyz, thin * mix(1.10, 0.65, needles));
 #else
 	float crown = mix(smoothstep(0.58, 0.68, COLOR.r) * smoothstep(0.50, 0.58, COLOR.b / max(COLOR.r, 0.01)), smoothstep(0.0, 0.03, COLOR.g - COLOR.r), needles);
 	vec3 inner = mix(mix(vec3(0.30, 0.165, 0.18), petal * 0.28, petal_mix), vec3(0.018, 0.036, 0.020), needles);

@@ -19,7 +19,7 @@ const PRESETS: Dictionary = {
 	},
 	"MEDIUM": {
 		"shadows": true, "shadow_max_distance": 40.0, "shadow_splits": 0, "shadow_map": 2048, "shadow_filter": 2, "shadow_blur": 1.0, "view_distance": 160.0,
-		"fog": true, "fog_density": 0.62, "glow": false, "ssao": false,
+		"fog": true, "fog_density": 0.62, "glow": true, "ssao": false,
 		"scale_3d": 0.85, "msaa": 1,
 		"mirror": 0.33, "mirror_every": 3, "vegetation": 0.7, "lod_px": 4.0, "effects": 0.7,
 	},

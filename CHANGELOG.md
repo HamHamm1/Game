@@ -13,6 +13,15 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.43 — Lanterns and the sun on the water bloom, nothing else `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card. Not in any build yet.
+
+- **Bloom** is now on for MEDIUM too (off on LOW). Only what is far brighter than white takes part: lit lanterns, the sun's disc (not caught in any picture yet) and its glints on the stream. Checked by drawing the bloom alone: house walls, snow, sky and blossom add nothing.
+- Lit lantern paper and the heart of each lantern's light are brighter than white now; the stream has real points of sunlight on its ripples.
+- **Blossom** struck by a low sun no longer burns out to orange-white.
+- **Cost:** a few extra blurs of a shrinking picture each frame. Not measured on a phone.
+
 ### Phase 2 M2.42 — Mist that thickens with distance and catches the sun `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card. Not in any build yet.
