@@ -13,6 +13,15 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.42 — Mist that thickens with distance and catches the sun `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card. Not in any build yet.
+
+- **Air:** nothing within 7 m of the camera is veiled; from there the haze thickens. Near at dawn and on misty or rainy days, far off at noon. It takes the colour of a low sun when one looks towards it. The mountains' feet sink in it, their tops stand out.
+- **Banks of mist** (`mist_banks.gd`, `mist.gdshader`) lie over the stream and creep up its banks, drift slowly, and take real sunlight, shadows and lantern light. They fade out around the camera, so the player stays clear. Thick at dawn, thin in the evening and at night, nearly none at noon.
+- They replace three flat white squares that showed with hard edges on misty days.
+- **Cost:** one draw call for up to 34 see-through sheets (24 on MEDIUM, none on LOW, which keeps the haze). Not measured on a phone.
+
 ### Phase 2 M2.41 — The stream, puddles, metal and the looking-glass reflect what is there `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card. Not in any build yet.

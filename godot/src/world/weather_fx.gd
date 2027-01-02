@@ -1,18 +1,17 @@
 class_name WeatherFX
 extends Node3D
 ## Exterior weather visuals for M2.3 (M2.3_WEATHER_DESIGN.md §5/§6): one
-## player-following rain emitter and a few localized mist planes. Preset- and
+## player-following rain emitter and banks of mist (MistBanks). Preset- and
 ## interior-gated — LOW spawns nothing. Contains NO Environment or light writes
 ## and NO per-object rain; it only reads WeatherManager/GraphicsManager data.
 
 const RAIN_MAX := 300
 const RAIN_HEIGHT := 7.0
-const MIST_MAX_ALPHA := 0.22
 
 var _player: Node3D
 var _rain: CPUParticles3D
 var _snow: CPUParticles3D
-var _mist_root: Node3D
+var _mist: MistBanks
 var _interior: bool = false
 
 func setup(player: Node3D) -> void:
@@ -89,26 +88,17 @@ func _build_rain() -> void:
 	_snow.position = Vector3(0.0, 5.0, 0.0)
 
 func _build_mist() -> void:
-	_mist_root = Node3D.new()
-	_mist_root.name = "Mist"
-	add_child(_mist_root)
-	# Localized patches near water/park (blockout_town layout, approximate;
-	# tunable). Never a global fog volume.
-	var spots := [Vector3(-8.0, 0.4, 8.0), Vector3(10.0, 0.4, 2.0), Vector3(-4.0, 0.4, -6.0)]
-	for i in spots.size():
-		var plane := MeshInstance3D.new()
-		var pm := PlaneMesh.new()
-		pm.size = Vector2(10.0, 10.0)
-		plane.mesh = pm
-		plane.position = spots[i]
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.albedo_color = Color(0.86, 0.89, 0.93, 0.0)
-		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		plane.material_override = mat
-		plane.visible = false
-		_mist_root.add_child(plane)
+	_mist = MistBanks.new()
+	_mist.name = "Mist"
+	add_child(_mist)
+	WorldEvents.region_loaded.connect(func(_p: String): _lay_mist())
+	_lay_mist()
+
+func _lay_mist() -> void:
+	var region := get_tree().get_first_node_in_group(&"stream_region")
+	if region != null:
+		_mist.lay(region.STREAM)
+		_refresh()
 
 func _on_weather_changed(_old: int, _new_state: int) -> void:
 	_refresh()
@@ -136,7 +126,7 @@ func _refresh() -> void:
 	var snowing := Seasons.is_snowing()
 	_snow.emitting = allow and snowing
 	_apply_rain((fx.rain if allow and not snowing else 0.0), effects)
-	_apply_mist(fx.mist if allow else 0.0)
+	_mist.weather(fx.mist, float(GraphicsManager.get_params()["vegetation"]) if allow else 0.0)
 
 func _apply_rain(intensity: float, effects: float) -> void:
 	if _rain == null:
@@ -146,18 +136,3 @@ func _apply_rain(intensity: float, effects: float) -> void:
 		return
 	_rain.amount = int(clampf(float(RAIN_MAX) * intensity * effects, 1.0, float(RAIN_MAX)))
 	_rain.emitting = true
-
-func _apply_mist(intensity: float) -> void:
-	if _mist_root == null:
-		return
-	var alpha := clampf(intensity, 0.0, 1.0) * MIST_MAX_ALPHA
-	for child in _mist_root.get_children():
-		var mi := child as MeshInstance3D
-		if mi == null:
-			continue
-		mi.visible = intensity > 0.0
-		var mat := mi.material_override as StandardMaterial3D
-		if mat != null:
-			var c := mat.albedo_color
-			c.a = alpha
-			mat.albedo_color = c

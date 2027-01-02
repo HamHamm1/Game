@@ -2157,6 +2157,20 @@ func _test_lighting_controller() -> void:
 	_check((-under.basis.z).is_equal_approx(Vector3(ahead.x, -ahead.y, ahead.z)), "it looks up where the eye looks down")
 	var costs := GraphicsManager.PRESETS
 	_check(costs["LOW"]["mirror"] == 0.0 and costs["MEDIUM"]["mirror"] > 0.0 and costs["MEDIUM"]["mirror_every"] > 1, "phones get a small mirror, weak ones none")
+	_check(MistBanks.of_hour(360) > 0.9 and MistBanks.of_hour(720) < 0.1 and MistBanks.of_hour(1140) > 0.3, "mist lies thick at dawn, thin in the evening, hardly at noon")
+	var hours_even := true
+	for m in range(0, 1440, 5):
+		if absf(MistBanks.of_hour(m) - MistBanks.of_hour((m + 5) % 1440)) > 0.08:
+			hours_even = false
+	_check(hours_even, "mist comes and goes slowly, over midnight too")
+	var banks := MistBanks.new()
+	get_tree().root.add_child(banks)
+	banks.lay(PackedVector2Array([Vector2(-20, 10), Vector2(0, 12), Vector2(20, 14)]))
+	banks.weather(0.0, 0.0)
+	_check(not banks.visible, "no mist banks where effects are off")
+	banks.weather(0.8, 0.7)
+	_check(banks.visible and banks.multimesh.visible_instance_count < banks.multimesh.instance_count, "phones get fewer sheets of mist")
+	banks.free()
 	var spots := GroundShade.new(Vector2(-10, -10), Vector2(10, 10))
 	spots.spot(Vector2(2, 3), 1.0, 0.8)
 	spots.box(Transform2D(Vector2(4, 0), Vector2(0, 2), Vector2(-8, -8)), 1.0, 0.6)

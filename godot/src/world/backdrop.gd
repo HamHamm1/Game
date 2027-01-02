@@ -58,3 +58,9 @@ static func air(p: LightingProfile, cover: float, night: float) -> void:
 		m.set_shader_parameter("mist", lerpf(0.45, 0.9, cover))
 		m.set_shader_parameter("to_sun", to_sun)
 		m.set_shader_parameter("low_sun", (1.0 - smoothstep(0.08, 0.5, to_sun.y)) * (1.0 - night))
+
+## Misty air (RegionLightingController), in step with the fog in the village.
+static func thicken(by: float) -> void:
+	_make()
+	for m: ShaderMaterial in [_land, _woods]:
+		m.set_shader_parameter("thick", by)

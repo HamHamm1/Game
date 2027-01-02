@@ -250,8 +250,10 @@ func _setup_environment() -> void:
 	_environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	_environment.tonemap_exposure = 1.06
 	_environment.tonemap_white = 2.0      # the phone's buffer holds no more
+	# Nothing near the eye is veiled; from there the air thickens. Density = the most it hides.
+	_environment.fog_mode = Environment.FOG_MODE_DEPTH
+	_environment.fog_depth_begin = 7.0
 	_environment.fog_aerial_perspective = 0.35
-	_environment.fog_sun_scatter = 0.18
 	_environment.glow_intensity = 0.7
 	_environment.glow_bloom = 0.03
 	_environment.glow_hdr_threshold = 0.95
@@ -277,7 +279,7 @@ static func _grade() -> GradientTexture1D:
 
 ## Apply the resolved graphics preset (GraphicsManager) to the scene's sun,
 ## environment, camera view distance, and 3D resolution scale (MOBILE_FIRST.md
-## §5). Future systems (vegetation, reflections) read their intent from
+## §5). Future systems (vegetation) read their intent from
 ## GraphicsManager when they exist — nothing expensive is created here just to
 ## have a toggle.
 func _apply_graphics() -> void:

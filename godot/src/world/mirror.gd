@@ -7,7 +7,7 @@ extends SubViewport
 
 const SKIPPED := 1 << 19            # render layer of what is left out: grass, the water itself
 const COPIED: Array[StringName] = [&"ambient_light_color", &"ambient_light_energy", &"ambient_light_sky_contribution",
-	&"background_mode", &"background_color", &"fog_enabled", &"fog_density", &"fog_light_color", &"fog_aerial_perspective"]
+	&"background_mode", &"background_color", &"fog_enabled", &"fog_mode", &"fog_depth_begin", &"fog_depth_end", &"fog_depth_curve", &"fog_sun_scatter", &"fog_density", &"fog_light_color", &"fog_aerial_perspective"]
 
 var height := TerrainField.WATER_Y  # of the water it is right for
 var _eye := Camera3D.new()

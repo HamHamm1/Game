@@ -34,6 +34,11 @@ var _wtween: Tween
 var _sky := SkyDome.new()
 ## Cloud cover per WeatherTypes.State (clear, overcast, light rain, mist).
 const CLOUD_COVER: Array[float] = [0.35, 0.95, 1.0, 0.65]
+## How thick each makes the air.
+const HAZE: Array[float] = [0.0, 0.3, 0.5, 1.0]
+var _haze := 0.0
+var _haze_from := 0.0
+var _haze_to := 0.0
 var _cover: float = CLOUD_COVER[0]
 var _cover_from: float = CLOUD_COVER[0]
 var _cover_to: float = CLOUD_COVER[0]
@@ -85,6 +90,8 @@ func _on_weather_changed(_old: int, new_state: int) -> void:
 	_wmod_to = WeatherTypes.light_mod(new_state)
 	_cover_from = _cover
 	_cover_to = CLOUD_COVER[new_state]
+	_haze_from = _haze
+	_haze_to = HAZE[new_state]
 	_wt = 0.0
 	if _wtween != null and _wtween.is_valid():
 		_wtween.kill()
@@ -94,6 +101,7 @@ func _on_weather_changed(_old: int, new_state: int) -> void:
 func _set_wt(v: float) -> void:
 	_wt = v
 	_cover = lerpf(_cover_from, _cover_to, v)
+	_haze = lerpf(_haze_from, _haze_to, v)
 	_apply_current()
 
 ## Snap the weather look to the current WeatherManager state (no fade).
@@ -102,6 +110,7 @@ func _snap_weather() -> void:
 	_wmod_from = mod
 	_wmod_to = mod
 	_cover = CLOUD_COVER[WeatherManager.current_state()]
+	_haze = HAZE[WeatherManager.current_state()]
 	_wt = 1.0
 
 ## The season's air, as subtle as the weather's.
@@ -191,5 +200,11 @@ func apply_for_minute(minute: int) -> void:
 	_environment.background_mode = Environment.BG_COLOR if _interior else Environment.BG_SKY
 	_environment.background_color = p.bg_color.darkened(0.75) if _interior else p.bg_color
 	_environment.fog_light_color = p.fog_color
+	# Misty hours and weather bring the haze nearer, and a low sun lights it up.
+	var thick := maxf(MistBanks.of_hour(minute), _haze) if not _interior else 0.0
+	_environment.fog_depth_end = lerpf(130.0, 48.0, thick)
+	_environment.fog_depth_curve = lerpf(1.3, 0.85, thick)
+	_environment.fog_sun_scatter = lerpf(0.10, 0.22, p.golden()) * (1.0 - smoothstep(0.5, 0.95, _cover)) * (1.0 - NightLamps.strength(minute))
 	_sky.apply(p, _cover)
+	Backdrop.thicken(thick)
 	_sky.set_moon(float(Seasons.season()["festival"].get("moon", 1.0)) if Seasons.is_festival() else 1.0)
