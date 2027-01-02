@@ -2150,6 +2150,13 @@ func _test_lighting_controller() -> void:
 	var coat := NpcPrototype._lit((boy.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).get_active_material(0)) as ShaderMaterial
 	_check(coat != null and coat.get_shader_parameter("look") != null and coat.get_shader_parameter("open_sky") != null, "a villager is lit by the village, not from within")
 	boy.free()
+	var eye := Transform3D(Basis.from_euler(Vector3(-0.3, 0.8, 0.0)), Vector3(3.0, 2.0, 5.0))
+	var under := Mirror.below(eye, -0.5)
+	_check(under.origin.is_equal_approx(Vector3(3.0, -3.0, 5.0)) and under.basis.determinant() > 0.99, "the water is seen by a real camera as far below it as the eye is above")
+	var ahead := -eye.basis.z
+	_check((-under.basis.z).is_equal_approx(Vector3(ahead.x, -ahead.y, ahead.z)), "it looks up where the eye looks down")
+	var costs := GraphicsManager.PRESETS
+	_check(costs["LOW"]["mirror"] == 0.0 and costs["MEDIUM"]["mirror"] > 0.0 and costs["MEDIUM"]["mirror_every"] > 1, "phones get a small mirror, weak ones none")
 	var spots := GroundShade.new(Vector2(-10, -10), Vector2(10, 10))
 	spots.spot(Vector2(2, 3), 1.0, 0.8)
 	spots.box(Transform2D(Vector2(4, 0), Vector2(0, 2), Vector2(-8, -8)), 1.0, 0.6)

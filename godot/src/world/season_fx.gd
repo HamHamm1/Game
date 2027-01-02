@@ -107,6 +107,7 @@ func _soak(delta: float) -> void:
 		Foliage.wet = next
 		for m: ShaderMaterial in _twins.values():
 			m.set_shader_parameter("wet", next)
+	TerrainBuilder.material().set_shader_parameter("rain", clampf(rain, 0.0, 1.0))
 	for m: MeshInstance3D in get_tree().get_nodes_in_group(&"stream_water"):
 		(m.material_override as ShaderMaterial).set_shader_parameter("rain", clampf(rain, 0.0, 1.0))
 

@@ -74,6 +74,11 @@ pointing/emulate_touch_from_mouse=true
 
 [rendering]
 
+reflections/reflection_atlas/reflection_size=256
+reflections/reflection_atlas/reflection_size.mobile=256
+reflections/reflection_atlas/reflection_count=6
+reflections/reflection_atlas/reflection_count.mobile=6
+
 ; Desktop preview uses Forward+; Android uses the Mobile renderer
 ; (MOBILE_FIRST.md §5/§6). Per-platform override.
 renderer/rendering_method="forward_plus"
@@ -84,6 +89,14 @@ textures/vram_compression/import_etc2_astc=true
 
 [shader_globals]
 
+mirror_view={
+"type": "mat4",
+"value": Projection(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+}
+mirror_on={
+"type": "float",
+"value": 0.0
+}
 cloud_shade={
 "type": "float",
 "value": 0.0

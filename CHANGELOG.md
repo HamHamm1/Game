@@ -13,6 +13,15 @@ Status labels follow AI_RULES.md Rule 11:
 
 ## [Unreleased]
 
+### Phase 2 M2.41 — The stream, puddles, metal and the looking-glass reflect what is there `NEEDS TESTING`
+
+**NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card. Not in any build yet.
+
+- **Stream and puddles** (`mirror.gd`, `mirror.gdshaderinc`): the village is drawn a second time, small, as the water sees it. Nearly a mirror seen flat, clear seen from above; ripples and foam break it up. Grass is left out. Off when no water is in view, and on LOW (blurred sky as before).
+- **Puddles** have their own shape now (a step or two across, in bare hollows), grow as it rains, show rings of drops, dry from the edge.
+- **Indoors** (`room_mirrors.gd`): each room is photographed when one comes in and every half hour of the day; pots, kettles, glaze, lacquer and the looking-glass show it. People who move do not appear in it.
+- **Cost:** on MEDIUM the second picture is a third of the size, every third frame, but such a frame draws about half as many triangles again, its shadows included. Not measured on a phone.
+
 ### Phase 2 M2.40 — Light through thin things; villagers no longer glow `NEEDS TESTING`
 
 **NOT** ANDROID VERIFIED. Seen only in renders on a computer without a graphics card. Not in any build yet.

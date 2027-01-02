@@ -13,6 +13,7 @@ var people: HousePeople
 var _home: Dictionary
 var _daylight: Array[OmniLight3D] = []
 var _sunlight: WindowLight
+var _mirrors: RoomMirrors
 var _tick: float = 0.0
 var _leaving: bool = false
 
@@ -83,6 +84,10 @@ func _ready() -> void:
 	people.plan = plan
 	people.pieces = pieces
 	add_child(people)
+	_mirrors = RoomMirrors.new()
+	_mirrors.name = "RoomMirrors"
+	_mirrors.setup(plan)
+	add_child(_mirrors)
 	_sunlight = WindowLight.new()
 	_sunlight.name = "WindowLight"
 	_sunlight.plan = plan
@@ -113,6 +118,7 @@ func _update() -> void:
 		l.visible = day > 0.0
 		l.light_energy = 2.3 * day
 	_sunlight.update(TimeManager.minutes_into_day)
+	_mirrors.update(TimeManager.minutes_into_day)
 	people.update()
 	var who := Homes.asleep(Homes.here)
 	if who != "" and not _leaving and not GameInput.is_panel_open():

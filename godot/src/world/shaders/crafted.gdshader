@@ -7,6 +7,7 @@ uniform sampler2D finish : filter_linear_mipmap;      // g = roughness, b = meta
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
 uniform float tall = 1.0;
 uniform float mute = 0.82;
+uniform float glass = 0.0;      // 1 = the dressing table with its looking-glass
 // In a room: how much daylight gets here, where it comes from (x, z), 1. Zero elsewhere.
 instance uniform vec4 lit = vec4(0.0);
 #include "res://src/world/shaders/daylight.gdshaderinc"
@@ -48,11 +49,18 @@ void fragment() {
 		AO = mix(1.0, 0.30, house_day.a);
 		AO_LIGHT_AFFECT = 0.0;
 	}
-	ALBEDO = c;
+	float silver = 0.0;
+	if (glass > 0.0) {       // the pane of tools/furniture/more.py mirror(): a rounded oblong
+		vec2 pane = pow(abs(vec2(at.x, at.y - 0.60) / vec2(0.180, 0.258)), vec2(4.0));
+		silver = (1.0 - smoothstep(0.97, 1.0, pane.x + pane.y)) * step(0.9, face.z) * (1.0 - smoothstep(0.03, 0.08, c.r - c.b));   // not the cloth over it
+	}
+	EMISSION *= 1.0 - silver;
+	ALBEDO = mix(c, vec3(0.80, 0.84, 0.84), silver);
 	NORMAL_MAP = texture(relief, UV).rgb;
-	NORMAL_MAP_DEPTH = 1.15;
-	ROUGHNESS = f.x;
-	METALLIC = f.y;
+	NORMAL_MAP_DEPTH = 1.15 * (1.0 - silver);
+	ROUGHNESS = mix(f.x, 0.02, silver);
+	METALLIC = max(f.y, silver);
+	AO = mix(AO, 1.0, max(METALLIC, 1.0 - f.x) * step(0.5, lit.w));     // what shines shows the room (RoomMirrors)
 	SPECULAR = 0.4;
 }
 

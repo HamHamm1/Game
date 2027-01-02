@@ -20,6 +20,7 @@ static func dress(path: String, inst: Node3D) -> void:
 			m.set_shader_parameter("finish", old.roughness_texture)
 			m.set_shader_parameter("grain", SoftShade.grain())
 			m.set_shader_parameter("tall", mi.mesh.get_aabb().end.y)
+			m.set_shader_parameter("glass", 1.0 if path.get_file() == "mirror.glb" else 0.0)
 			_made[path] = m
 		mi.material_override = _made[path]
 

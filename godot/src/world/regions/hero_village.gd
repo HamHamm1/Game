@@ -384,6 +384,7 @@ func _glb_house(path: String, pos: Vector3, yaw_deg: float,
 		entry.home = home
 		trigger.add_child(entry)
 		var plate := Label3D.new()   # whose house, read from close by
+		Mirror.skip(plate)
 		var name_it := func() -> void:
 			plate.text = Homes.label(home)
 			entry.prompt = "เข้า" + plate.text
@@ -536,6 +537,7 @@ func _build_water_ribbon() -> void:
 	mi.add_to_group(&"stream_water")
 	mi.mesh = mesh
 	mi.material_override = _water_material()
+	Mirror.skip(mi)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 

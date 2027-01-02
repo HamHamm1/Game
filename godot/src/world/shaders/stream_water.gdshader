@@ -4,6 +4,8 @@ shader_type spatial;
 // into the ribbon), a broken line of foam along the banks, and the sky on top.
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
+#include "res://src/world/shaders/mirror.gdshaderinc"
+
 uniform vec4 shallow_color : source_color = vec4(0.34, 0.40, 0.33, 0.12);
 uniform vec4 deep_color : source_color = vec4(0.075, 0.145, 0.125, 0.74);
 uniform sampler2D bumps : hint_normal, repeat_enable, filter_linear_mipmap;
@@ -55,5 +57,17 @@ void fragment() {
 	ROUGHNESS = mix(water_roughness, 0.7, foam);
 	METALLIC = 0.0;
 	SPECULAR = 0.35;
-	ALPHA = clamp(mix(body.a, 0.95, fres) + foam * 0.35, 0.0, 1.0) * smoothstep(0.0, 0.02, depth);
+	ALPHA = clamp(mix(body.a, 0.95, fres) + foam * 0.35, 0.0, 1.0);
+	// The banks, the bridge and the sky, broken up by the ripples; less so far off, where many
+	// ripples share a pixel. Little when seen from above, nearly a mirror when seen flat.
+	vec3 look = (INV_VIEW_MATRIX * vec4(-VIEW, 0.0)).xyz;
+	vec3 calm = normalize(mix(wn, vec3(0.0, 1.0, 0.0), 0.72 + 0.16 * smoothstep(6.0, 30.0, -VERTEX.z)));
+	vec4 seen = mirrored(reflect(look, calm), 1.0);
+	float graze = 1.0 - clamp(-dot(look, calm), 0.0, 1.0);
+	float gives = (0.05 + 0.95 * pow(graze, 3.6)) * (1.0 - foam) * seen.a;
+	RADIANCE = vec4(0.0, 0.0, 0.0, seen.a);      // the blurred sky is no longer needed
+	float whole = gives + ALPHA * (1.0 - gives);
+	ALBEDO *= ALPHA * (1.0 - gives) / max(whole, 0.001);
+	EMISSION = seen.rgb * gives / max(whole, 0.001);
+	ALPHA = whole * smoothstep(0.0, 0.02, depth);
 }

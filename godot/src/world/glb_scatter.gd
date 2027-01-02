@@ -78,6 +78,7 @@ static func from_points(path: String, xforms: Array[Transform3D], tints: PackedC
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		mmi.add_to_group(GROUP)
+		Mirror.skip(mmi)
 		mmi.set_meta("reach", tile * 0.71)
 		mmi.set_meta("at", ids.map(func(i: int) -> Transform3D: return xforms[i]))
 		mmi.set_meta("base", base)

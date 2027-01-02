@@ -145,6 +145,11 @@ func _ready() -> void:
 	_weather_fx.setup(player)
 	add_child(_weather_fx)
 
+	var mirror := Mirror.new()
+	mirror.name = "Mirror"
+	mirror.setup(player, _environment)
+	add_child(mirror)
+
 	var lamps := NightLamps.new()
 	lamps.name = "NightLamps"
 	lamps.setup(player)

@@ -12,6 +12,7 @@ shader_type spatial;
 // negligible are skipped, so a typical pixel takes ~2-6 taps, not 24.
 render_mode diffuse_burley;
 #include "res://src/world/shaders/clouds.gdshaderinc"
+#include "res://src/world/shaders/mirror.gdshaderinc"
 
 uniform sampler2D tex_grass : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D tex_dry : source_color, filter_linear_mipmap, repeat_disable;
@@ -28,6 +29,7 @@ uniform vec3 ground_tint = vec3(1.0);
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform float relief = 1.0;      // small stones and hollows catch the light (0 on LOW)
 uniform float wet = 0.0;         // rain soaked in
+uniform float rain = 0.0;        // falling now
 // What stands on the ground (GroundShade): r = shade at its foot, g = how thick the grass is.
 uniform sampler2D stood : hint_default_black, filter_linear, repeat_disable;
 uniform vec4 stood_area = vec4(0.0, 0.0, 1.0, 1.0);   // x, z, width, depth in metres
@@ -170,7 +172,13 @@ void fragment() {
 	vec2 foot = texture(stood, (world_uv - stood_area.xy) / stood_area.zw).rg;
 	c = mix(c, c * vec3(0.58, 0.74, 0.34), foot.g * (1.0 - snow));
 	float soaked = wet * (1.0 - snow);
-	float pool = smoothstep(0.60, 0.72, macro + foot.r * 0.1) * clamp(wl.b + wh.a + wl.g + wl.a, 0.0, 1.0) * soaked;
+	float pool = 0.0;
+	if (soaked > 0.05) {        // puddles a step or two across, in the bare hollows
+		float bare = clamp(wl.b + wh.a + wl.g + wl.a, 0.0, 1.0);
+		float low = vnoise(world_uv * 0.62 + 5.0) * 0.72 + vnoise(world_uv * 1.9) * 0.22 + vnoise(world_uv * 6.0) * 0.06;
+		float from = mix(0.80, 0.585, soaked);       // they grow as it rains, and dry from the edge
+		pool = smoothstep(from, from + 0.045, low) * smoothstep(0.45, 0.8, bare);
+	}
 	c *= mix(1.0, 0.55, soaked);
 	if (snow > 0.0) {   // deep on the meadow, trodden thin on paths and yards
 		float worn = clamp(wl.b + wh.a + wh.b * 0.6 + wl.g * 0.5, 0.0, 1.0);
@@ -185,6 +193,25 @@ void fragment() {
 	float damp = (wl.a + wh.b * 0.7) * smoothstep(0.38, 0.62, macro) * (1.0 - snow);
 	float trod = (wh.a + wl.b * 0.4) * smoothstep(0.10, 0.30, fine) * (1.0 - snow);
 	float dull = mix(1.0 - damp * 0.48 - trod * 0.30, 0.66 - smoothstep(0.05, 0.25, fine) * 0.22, soaked);
+	if (pool > 0.01) {          // standing water is flat, whatever lies under it
+		vec3 flat_up = vec3(0.0, 1.0, 0.0);
+		if (rain > 0.0) {       // rings of the drops
+			vec2 cell = floor(world_uv * 3.4);
+			vec3 h = hash3(cell);
+			vec2 o = fract(world_uv * 3.4) - 0.5 - 0.3 * (h.xy - 0.5);
+			float age = fract(TIME * 1.2 + h.z * 17.0);
+			float d = length(o);
+			flat_up.xz = o / max(d, 0.01) * smoothstep(0.07, 0.0, abs(d - age * 0.40)) * (1.0 - age) * step(h.x, rain) * near * 0.35;
+			flat_up = normalize(flat_up);
+		}
+		NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(flat_up, 0.0)).xyz, pool));
+		vec3 look = (INV_VIEW_MATRIX * vec4(-VIEW, 0.0)).xyz;
+		vec4 seen = mirrored(reflect(look, flat_up), pool);
+		float gives = (0.08 + 0.92 * pow(1.0 - clamp(-dot(look, flat_up), 0.0, 1.0), 2.4)) * seen.a;
+		RADIANCE = vec4(0.0, 0.0, 0.0, seen.a);
+		ALBEDO = mix(ALBEDO, mix(ALBEDO, vec3(0.085, 0.068, 0.050), 0.72) * 0.75, pool) * (1.0 - gives);
+		EMISSION = seen.rgb * gives;
+	}
 	ROUGHNESS = mix(dull, 0.06, pool);
 	SPECULAR = mix(max(0.5 * soaked, damp * 0.40 + trod * 0.28), 0.6, pool);
 	METALLIC = 0.0;
